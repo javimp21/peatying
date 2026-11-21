@@ -1,0 +1,112 @@
+name: Deploy
+
+# Despliega en producción al subir un tag de versión:
+#   git tag v119 && git push origin v119
+# Un push normal a main no despliega nada (solo pasa los tests en ci.yml).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# Nunca dos despliegues a la vez, y uno empezado no se cancela a medias.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: chmod +x mvnw && ./mvnw -B -ntp verify
+
+  deploy:
+    needs: test
+    # El servidor es ARM (Graviton): con un runner ARM la imagen se construye sin emulación.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write   # para pedir a AWS credenciales temporales (OIDC); no hay claves guardadas en GitHub
+    env:
+      TAG: ${{ github.ref_name }}
+      AWS_REGION: eu-west-1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # El rol solo acepta workflows de este repo lanzados por un tag v* (aws/github-deploy-trust-policy.json)
+      # y solo puede subir la imagen y ejecutar el despliegue (aws/github-deploy-policy.json).
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      # Los logs de Actions son públicos (repo público): el número de cuenta, el servidor y la base salen como ***.
+      - name: Mask account details in the logs
+        run: |
+          echo "::add-mask::$(aws sts get-caller-identity --query Account --output text)"
+          echo "::add-mask::$(aws rds describe-db-instances --db-instance-identifier ragpeat-db --query 'DBInstances[0].Endpoint.Address' --output text)"
+          echo "::add-mask::$(aws ec2 describe-instances --filters Name=tag:Name,Values=ragpeat-web --query 'Reservations[0].Instances[0].InstanceId' --output text)"
+
+      - name: Build and push image
+        run: |
+          REGISTRY=$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com
+          # Una versión publicada no se sobrescribe: para volver a ella hay que poder confiar en que es la misma.
+          if aws ecr describe-images --repository-name rag-peat --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "::error::La imagen $TAG ya existe en ECR. Usa un número de versión nuevo."
+            exit 1
+          fi
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+          docker build -t "$REGISTRY/rag-peat:$TAG" .
+          docker push "$REGISTRY/rag-peat:$TAG"
+
+      # Lo mismo que aws/deploy.ps1: copia aws/deploy/* al servidor y ejecuta deploy.sh con SSM (sin SSH).
+      - name: Deploy on the server
+        run: |
+          INSTANCE=$(aws ec2 describe-instances \
+            --filters Name=tag:Name,Values=ragpeat-web Name=instance-state-name,Values=running \
+            --query "Reservations[0].Instances[0].InstanceId" --output text)
+          DB_HOST=$(aws rds describe-db-instances --db-instance-identifier ragpeat-db \
+            --query "DBInstances[0].Endpoint.Address" --output text)
+
+          COMMANDS=("mkdir -p /opt/ragpeat")
+          for f in docker-compose.yml Caddyfile deploy.sh; do
+            COMMANDS+=("echo $(base64 -w0 "aws/deploy/$f") | base64 -d > /opt/ragpeat/$f")
+          done
+          COMMANDS+=("chmod +x /opt/ragpeat/deploy.sh" "/opt/ragpeat/deploy.sh $DB_HOST $TAG")
+          jq -n '{commands: $ARGS.positional}' --args "${COMMANDS[@]}" > params.json
+
+          ID=$(aws ssm send-command --instance-ids "$INSTANCE" --document-name AWS-RunShellScript \
+            --comment "deploy rag-peat $TAG (GitHub Actions)" --parameters file://params.json \
+            --query Command.CommandId --output text)
+          echo "Desplegando $TAG ($ID)..."
+
+          # El waiter de la CLI se rinde a los 100 s; bajar la imagen puede tardar más.
+          for i in $(seq 1 60); do
+            sleep 10
+            STATUS=$(aws ssm get-command-invocation --command-id "$ID" --instance-id "$INSTANCE" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$STATUS" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$ID" --instance-id "$INSTANCE" \
+            --query "[StandardOutputContent, StandardErrorContent]" --output text
+          echo "Estado: $STATUS"
+          [ "$STATUS" = "Success" ]
+
+      - name: Check the site answers
+        run: |
+          for i in $(seq 1 12); do
+            if curl -sf -o /dev/null https://peatying.com/; then echo "peatying.com responde"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::peatying.com no responde tras el despliegue"
+          exit 1
