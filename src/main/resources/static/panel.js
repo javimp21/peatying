@@ -132,17 +132,16 @@ function renderAiBots(rows) {
 }
 
 function renderSummary({ visits, daily, referrers, locations, aiBots, votes }) {
-  const last30 = (rows) => rows.filter((r) => new Date(r.day) > Date.now() - 30 * 864e5);
   const sum = (rows, key) => rows.reduce((total, r) => total + Number(r[key] || 0), 0);
-  const visitors = sum(last30(visits), "visitors");
+  const visitors = sum(visits, "visitors");
   const kpis = [
-    ["Visitantes", num(sum(last30(visits), "visitors"))],
-    ["Conversaciones", num(sum(last30(daily), "conversations"))],
-    ["Preguntas", num(sum(last30(daily), "questions"))],
-    ["Coste IA", sum(last30(daily), "cost").toLocaleString("es-ES", { style: "currency", currency: "USD" })],
+    ["Visitantes", num(visitors)],
+    ["Conversaciones", num(sum(daily, "conversations"))],
+    ["Preguntas", num(sum(daily, "questions"))],
+    ["Coste IA", sum(daily, "cost").toLocaleString("es-ES", { style: "currency", currency: "USD" })],
     ["Votos 👍 / 👎", `${num(votes.up)} / ${num(votes.down)}`],
     // De la suma de los días, no la media de porcentajes: un día de 5 visitantes no pesa como uno de 200.
-    ["Visitantes que preguntan",visitors ? `${Math.round(100 * sum(last30(visits), "askers") / visitors)} %` : "–"],
+    ["Visitantes que preguntan", visitors ? `${Math.round(100 * sum(visits, "askers") / visitors)} %` : "–"],
   ];
   $("kpis").replaceChildren(...kpis.map(([label, value]) => {
     const box = document.createElement("div");
@@ -153,7 +152,7 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes }) {
     box.append(v, l);
     return box;
   }));
-  renderChart(last30(visits));
+  renderChart(visits);
   fillTable($("referrers"), referrers.map((r) => [r.origin, r.visitors]));
   fillTable($("locations"), locations.map((r) => [r.country, r.visitors]));
   // Con el desplegable cerrado, los tres primeros se ven igualmente en la cabecera.

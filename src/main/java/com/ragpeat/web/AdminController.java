@@ -147,7 +147,6 @@ public class AdminController {
                        (SELECT count(DISTINCT c.visitor_hash) FROM conversations c
                          WHERE c.created_at::date = v.day AND NOT c.internal) AS askers
                 FROM page_views v
-                WHERE v.day > CURRENT_DATE - 60
                 GROUP BY v.day ORDER BY v.day
                 """).query().listOfRows());
         List<Map<String, Object>> daily = jdbc.sql("""
@@ -158,7 +157,7 @@ public class AdminController {
                        coalesce(sum(m.input_tokens), 0) AS input_tokens,
                        coalesce(sum(m.output_tokens), 0) AS output_tokens
                 FROM conversations c JOIN chat_messages m ON m.conversation_id = c.id
-                WHERE NOT c.internal AND c.created_at > now() - interval '60 days'
+                WHERE NOT c.internal
                 GROUP BY 1 ORDER BY 1
                 """).query().listOfRows();
         for (Map<String, Object> d : daily) {
@@ -168,17 +167,17 @@ public class AdminController {
         result.put("daily", daily);
         result.put("referrers", jdbc.sql("""
                 SELECT coalesce(referrer, 'directo') AS origin, count(*) AS visitors
-                FROM page_views WHERE day > CURRENT_DATE - 30
+                FROM page_views
                 GROUP BY 1 ORDER BY 2 DESC LIMIT 100
                 """).query().listOfRows());
         result.put("locations", jdbc.sql("""
                 SELECT coalesce(country, 'Desconocido') AS country, count(*) AS visitors
-                FROM page_views WHERE day > CURRENT_DATE - 30
+                FROM page_views
                 GROUP BY 1 ORDER BY 2 DESC LIMIT 250   -- todos los países (hay unos 200)
                 """).query().listOfRows());
         result.put("aiBots", jdbc.sql("""
                 SELECT bot, page, sum(hits) AS hits
-                FROM ai_bot_hits WHERE day > CURRENT_DATE - 30
+                FROM ai_bot_hits
                 GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 500
                 """).query().listOfRows());
         result.put("votes", jdbc.sql("""

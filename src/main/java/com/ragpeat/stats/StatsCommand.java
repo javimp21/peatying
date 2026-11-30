@@ -122,12 +122,11 @@ public class StatsCommand implements CommandLineRunner {
         }
     }
 
-    /** De qué webs llega la gente (últimos 30 días). "directo": sin web de origen (enlace pegado, apps, WhatsApp...). */
+    /** De qué webs llega la gente (desde el principio). "directo": sin web de origen (enlace pegado, apps, WhatsApp...). */
     private void printReferrers() {
         List<Map<String, Object>> rows = jdbc.sql("""
                 SELECT coalesce(referrer, 'directo') AS origen, count(*) AS visitantes
                 FROM page_views
-                WHERE day > CURRENT_DATE - 30
                 GROUP BY 1
                 ORDER BY 2 DESC
                 LIMIT 15
@@ -135,7 +134,7 @@ public class StatsCommand implements CommandLineRunner {
                 .query()
                 .listOfRows();
 
-        System.out.println("\n=== De dónde llegan (últimos 30 días)");
+        System.out.println("\n=== De dónde llegan");
         for (Map<String, Object> r : rows) {
             System.out.printf("%-30s %6s%n", r.get("origen"), r.get("visitantes"));
         }
@@ -149,7 +148,6 @@ public class StatsCommand implements CommandLineRunner {
         List<Map<String, Object>> rows = jdbc.sql("""
                 SELECT coalesce(country, 'desconocido') AS pais, count(*) AS visitantes
                 FROM page_views
-                WHERE day > CURRENT_DATE - 30
                 GROUP BY 1
                 ORDER BY 2 DESC, 1
                 LIMIT 20
@@ -157,7 +155,7 @@ public class StatsCommand implements CommandLineRunner {
                 .query()
                 .listOfRows();
 
-        System.out.println("\n=== De dónde son (últimos 30 días)");
+        System.out.println("\n=== De dónde son");
         for (Map<String, Object> r : rows) {
             System.out.printf("%-24s %6s%n", r.get("pais"), r.get("visitantes"));
         }
