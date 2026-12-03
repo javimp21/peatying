@@ -20,13 +20,15 @@ public class VoyageClient {
 
     private static final Logger log = LoggerFactory.getLogger(VoyageClient.class);
     private static final String MODEL = "voyage-4";
-    private static final String RERANK_MODEL = "rerank-2.5";
     public static final int DIMENSIONS = 1024; // tiene que coincidir con vector(1024) de la migración V2
 
     private final RestClient http;
+    private final String rerankModel;
 
     // @Value lee la propiedad voyage.api-key de application.properties (que a su vez sale de la variable de entorno).
-    public VoyageClient(RestClient.Builder builder, @Value("${voyage.api-key}") String apiKey) {
+    public VoyageClient(RestClient.Builder builder, @Value("${voyage.api-key}") String apiKey,
+                        @Value("${voyage.rerank-model}") String rerankModel) {
+        this.rerankModel = rerankModel;
         this.http = builder
                 .baseUrl("https://api.voyageai.com/v1")
                 .defaultHeader("Authorization", "Bearer " + apiKey)
@@ -51,7 +53,7 @@ public class VoyageClient {
     public double[] rerank(String query, List<String> texts) {
         RerankResponse response = http.post()
                 .uri("/rerank")
-                .body(new RerankRequest(query, texts, RERANK_MODEL))
+                .body(new RerankRequest(query, texts, rerankModel))
                 .retrieve()
                 .body(RerankResponse.class);
         double[] scores = new double[texts.size()];
