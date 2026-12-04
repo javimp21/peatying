@@ -1541,3 +1541,9 @@ li .source-panel { margin: 8px 0 4px; }
   .support-card { gap: 12px; padding: 12px 14px; }
   .support-card img { width: 64px; }
 }
+
+/* Easter egg «Bro...»: búsquedas anti-Peat sin resultados */
+.shop-bro { max-width: 360px; margin: 24px auto 28px; text-align: center; }
+.shop-bro[hidden] { display: none; }
+.shop-bro img { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+.shop-bro p { margin: 0; font: 700 1.4rem/1.2 var(--shop-font); color: var(--ink); }

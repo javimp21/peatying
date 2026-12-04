@@ -11,6 +11,7 @@ const els = {
   tierAll: document.getElementById("shop-tier-all"),
   tierLimpio: document.getElementById("shop-tier-limpio"),
   q: document.getElementById("shop-q"),
+  bro: document.getElementById("shop-bro"),
   count: document.getElementById("shop-count"),
   sectionTitle: document.getElementById("shop-section-title"),
   clear: document.getElementById("shop-clear"),
@@ -965,6 +966,22 @@ function renderChunk() {
   els.more.textContent = `Mostrar más (quedan ${left})`;
 }
 
+const ANTI_PEAT = /\b(margarina|girasol|colza|nabina|canola|aceite de soja|aceite de maiz|aceite de semillas|semillas|palma|palmiste|leche de soja|bebida de soja|soja|tofu|seitan|tempeh|edamame|leche de avena|bebida de avena|leche de almendra|bebida vegetal|avena|sardina|sardinas|salmon|caballa|boqueron|boquerones|anchoa|anchoas|omega ?3|aceite de pescado|coca ?cola zero|zero|edulcorante|aspartamo|sucralosa|sacarina|stevia|estevia|eritritol|maltitol|monster|sugarfree|nuez|nueces|pipas|chia|lino|sesamo|cacahuete|crema de cacahuete|frutos secos|almendras|pistachos|donut|donuts|bollycao|oreo|nutella|nocilla|doritos|pringles|cheetos|phoskito|pantera rosa|galletas maria|lenteja|lentejas|garbanzo|garbanzos|alubia|alubias|hummus|legumbre|legumbres|fabada|cocido)\b/;
+
+function renderBro(show) {
+  if (!show) {
+    els.bro.hidden = true;
+    els.bro.replaceChildren();
+    return;
+  }
+  const img = document.createElement("img");
+  img.src = "/img/bro.webp";
+  img.alt = "";
+  img.loading = "lazy";
+  els.bro.replaceChildren(img, el("p", null, "Bro..."));
+  els.bro.hidden = false;
+}
+
 function applyFilters() {
   const scores = new Map();
   filtered = products.filter((p) => {
@@ -985,7 +1002,9 @@ function applyFilters() {
 
   els.count.textContent = filtered.length === 1 ? "1 producto" : `${filtered.length} productos`;
   els.clear.hidden = !hasFilters();
-  els.status.hidden = filtered.length > 0;
+  const bro = !filtered.length && Boolean(filters.q) && ANTI_PEAT.test(normalize(filters.q));
+  renderBro(bro);
+  els.status.hidden = filtered.length > 0 || bro;
   if (!filtered.length) els.status.textContent = "Ningún producto coincide con estos filtros. Prueba a quitar alguno.";
 
   const category = catalog.categories.find((c) => c.id === filters.cat);

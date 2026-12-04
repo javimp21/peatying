@@ -887,7 +887,7 @@
             "target": "name_or_ingredients",
             "match": "\\b(8[6-9]|9\\d|100)\\s*%",
             "unless": "\\bmiel\\b",
-            "matiz": "Cacao muy alto (>85 %, más oxalatos/metales)"
+            "matiz": "Cacao muy alto (>85 %, más hierro/metales y casi sin azúcar)"
           },
           {
             "target": "ingredients",

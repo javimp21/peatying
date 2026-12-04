@@ -75,7 +75,7 @@ Sé MUY estricto: un falso positivo (colar un ultraprocesado o un producto con O
   - Mermelada/confitura solo con fruta y azúcar (y zumo de limón), sin pectina añadida ni conservantes.
 - `con_matiz`:
   - Miel 100 % pura pero `"Origen UE / no UE o sin especificar"`
-  - Chocolate limpio pero `"Lleva lecitina de girasol"` o `"Lleva aroma natural de vainilla"` o `"Cacao muy alto (>85 %, más oxalatos/metales)"`
+  - Chocolate limpio pero `"Lleva lecitina de girasol"` o `"Lleva aroma natural de vainilla"` o `"Cacao muy alto (>85 %, más hierro/metales y casi sin azúcar)"`
   - Mermelada limpia pero `"Lleva pectina / ácido cítrico"` o `"Lleva zumo de limón concentrado"`.
 - `descartar`: cualquier producto con lecitina de soja, E-476, aceites vegetales/palma, jarabe de glucosa-fructosa, edulcorantes, conservantes (E-202) o miel mezclada con jarabes.
 
