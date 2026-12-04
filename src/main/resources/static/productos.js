@@ -246,6 +246,110 @@ function buildCard(p) {
   return item;
 }
 
+// --- why:start (redacción natural de la pregunta «¿Por qué? →», sin DOM para poder probarla con Node)
+const SINGULAR_S = /^(?:burgos|oikos|hummus|couscous|cuscús|maíz|arroz|kefir|kéfir)$/i;
+
+function isPluralName(name) {
+  const first = String(name || "").trim().split(/[\s,(/]+/)[0] || "";
+  return first.length >= 4 && /s$/i.test(first) && !SINGULAR_S.test(first);
+}
+
+function lowerFirst(s) {
+  if (/^(?:[A-ZÁÉÍÓÚÑ]{2,}\b|E-\d)/.test(s)) return s;
+  return s.charAt(0).toLowerCase() + s.slice(1);
+}
+
+function cleanSlashes(s) {
+  return s.replace(/\bUE\s*\/\s*no\s+UE\b/g, "UE/no UE").replace(/\s+\/\s+/g, " o ");
+}
+
+function joinParts(parts) {
+  if (parts.length === 1) return parts[0];
+  const last = parts[parts.length - 1];
+  const head = parts.slice(0, -1).join(", ");
+  if (/\s+y\s+/i.test(last) && !/^(?:lleven?|contengan?|incluyan?|puedan?|sean?|estén?|esté|no especifiquen?)\b/i.test(last)) {
+    return `${head}, ${last}`;
+  }
+  const conj = /^h?i(?!e)/i.test(last) ? " e " : " y ";
+  return `${head}${conj}${last}`;
+}
+
+function toSubjunctiveClause(part, plural) {
+  const n = plural ? "n" : "";
+  if (/^lleva\s+/i.test(part)) return part.replace(/^lleva\s+/i, `lleve${n} `);
+  if (/^contiene\s+/i.test(part)) return part.replace(/^contiene\s+/i, `contenga${n} `);
+  if (/^incluye\s+/i.test(part)) return part.replace(/^incluye\s+/i, `incluya${n} `);
+  if (/^puede\s+/i.test(part)) return part.replace(/^puede\s+/i, `pueda${n} `);
+  if (/^no especifica\s+/i.test(part)) return part.replace(/^no especifica\s+/i, `no especifique${n} `);
+  // Sujeto singular explícito dentro del matiz («El caramelo líquido lleva…»): siempre en singular.
+  if (/^el\s+.+\s+lleva\s+/i.test(part)) return part.replace(/\blleva\b/i, "lleve");
+  return null;
+}
+
+function buildWhyPrompt(p) {
+  if (!p.matiz || /portalámparas/i.test(p.matiz)) return null;
+  const cleaned = p.matiz.replace(/\s*\((?:verificar|cocinar bien)\)/gi, "").trim();
+  const rawParts = cleaned
+    .split(/\s*[·;]\s*/)
+    .map((s) => cleanSlashes(lowerFirst(s.trim())))
+    .filter(Boolean);
+  if (!rawParts.length) return null;
+
+  const plural = isPluralName(p.name);
+  const n = plural ? "n" : "";
+  const first = rawParts[0];
+  let clause;
+
+  const firstSubj = toSubjunctiveClause(first, plural);
+  if (firstSubj) {
+    const rest = rawParts.slice(1).map((r) => toSubjunctiveClause(r, plural) || r);
+    clause = `que ${joinParts([firstSubj, ...rest])}`;
+  } else if (/^con\s+/i.test(first)) {
+    const rest = rawParts.slice(1).map((r) => r.replace(/^lleva\s+/i, ""));
+    clause = `que lleve${n} ${joinParts([first.replace(/^con\s+/i, ""), ...rest])}`;
+  } else if (/^(?:a partir de|desnatad[oa]|deshidratad[oa]|sin lactosa|nata ligera)\b/i.test(first)) {
+    const rest = rawParts.slice(1).map((r) => toSubjunctiveClause(r, plural) || `lleve${n} ${r}`);
+    clause = `que sea${n} ${joinParts([first, ...rest])}`;
+  } else if (/^alto en\s+/i.test(first)) {
+    clause = `los ${first.replace(/^alto en\s+/i, "")}`;
+  } else if (/^crucífera\b/i.test(first)) {
+    clause = "las crucíferas";
+  } else if (/^legumbres?\s+o\s+vaina\b/i.test(first)) {
+    clause = `las legumbres o vainas${first.replace(/^legumbres?\s+o\s+vaina/i, "")}`;
+  } else if (/^legumbres\b/i.test(first)) {
+    clause = `las ${first}`;
+  } else if (/^origen\s*\/\s*proceso\s+no especificado\b/i.test(first)) {
+    clause = `que no especifique${n} el origen ni el proceso`;
+  } else if (/^origen de la miel sin especificar\b/i.test(first)) {
+    clause = `que no especifique${n} el origen de la miel`;
+  } else if (/^origen\b/i.test(first)) {
+    clause = `que el origen sea ${first.replace(/^origen\s+/i, "")}`;
+  } else if (/^zumo a partir de concentrado\b/i.test(first)) {
+    const rest = rawParts.slice(1).map((r) => {
+      if (/^gasificado$/i.test(r)) return "esté gasificado";
+      return toSubjunctiveClause(r, plural) || `lleve${n} ${r}`;
+    });
+    clause = rest.length ? `que sea ${first} y ${joinParts(rest)}` : `que sea ${first}`;
+  } else if (/^(?:aguacate|cacao muy alto|pescado azul|cereal integral)\b/i.test(first)) {
+    const rest = rawParts.slice(1).map((r) => toSubjunctiveClause(r, plural) || `lleve${n} ${r}`);
+    clause = rest.length ? `que sea${n} ${first} y ${joinParts(rest)}` : `el ${first}`;
+  } else if (/^fritura\b/i.test(first)) {
+    clause = `la ${first}`;
+  } else if (/^mezcla\b/i.test(first)) {
+    clause = `esta ${first}`;
+  } else {
+    const rest = rawParts.slice(1).map((r) => {
+      if (/^desnatad[oa]\b/i.test(r)) return `sea${n} ${r}`;
+      if (/^lleva\s+/i.test(r)) return r.replace(/^lleva\s+/i, "");
+      return toSubjunctiveClause(r, plural) || r;
+    });
+    clause = `que lleve${n} ${joinParts([first, ...rest])}`;
+  }
+
+  return `En ${p.name}, ¿qué problema veía Ray Peat con ${clause}? ¿Cuánto importa en la práctica?`;
+}
+// --- why:end
+
 // --- Ficha de detalle -----------------------------------------------------------------------------------------
 
 function openDialog(group, initialVariantIndex = 0) {
@@ -298,11 +402,14 @@ function renderDialogVariant(group, variantIndex) {
   }
   if (tierOf(p).noteLabel && p.matiz) {
     const m = el("p", `shop-matiz ${tierOf(p).noteCls}`);
-    const whyPrompt = `En breve, según Ray Peat, ¿qué pega tiene «${p.matiz}» en «${p.name}» y cuánto importa en la práctica?`;
-    const why = el("a", "shop-why-link", "¿Por qué? →");
-    why.href = `/?q=${encodeURIComponent(whyPrompt)}`;
-    why.rel = "nofollow";
-    m.append(el("strong", null, tierOf(p).noteLabel), document.createTextNode(p.matiz), document.createTextNode(" "), why);
+    m.append(el("strong", null, tierOf(p).noteLabel), document.createTextNode(p.matiz));
+    const whyPrompt = buildWhyPrompt(p);
+    if (whyPrompt) {
+      const why = el("a", "shop-why-link", "¿Por qué? →");
+      why.href = `/?q=${encodeURIComponent(whyPrompt)}`;
+      why.rel = "nofollow";
+      m.append(document.createTextNode(" "), why);
+    }
     body.push(m);
   }
   if (p.motivo) body.push(el("h3", null, "Por qué está aquí"), el("p", null, p.motivo));
@@ -508,6 +615,16 @@ function openSuggest(mode = "add", prefill = null) {
 }
 
 for (const id of ["shop-suggest-open", "shop-suggest-note"]) document.getElementById(id).addEventListener("click", () => openSuggest());
+const supportJump = document.getElementById("shop-support-jump");
+if (supportJump) {
+  supportJump.addEventListener("click", (event) => {
+    const target = document.getElementById("apoyar");
+    if (!target) return;
+    event.preventDefault();
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  });
+}
 for (const id of ["shop-suggest-close", "shop-suggest-cancel"]) document.getElementById(id).addEventListener("click", () => suggest.dialog.close());
 suggest.dialog.addEventListener("click", (e) => { if (e.target === suggest.dialog) suggest.dialog.close(); });
 suggest.dialog.addEventListener("close", () => document.body.classList.remove("shop-locked"));

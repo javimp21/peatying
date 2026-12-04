@@ -445,9 +445,9 @@
         "Amazon"
       ],
       "quantity": "250 W · E27",
-      "tier": "con_matiz",
-      "matiz": "250 W: usar siempre portalámparas cerámico",
-      "motivo": "Lámpara incandescente infrarroja clásica de espectro continuo rojo/infrarrojo cercano (no LED), muy usada en el enfoque bioenergético.",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Lámpara incandescente infrarroja clásica de espectro continuo rojo/infrarrojo cercano (no LED), muy usada en el enfoque bioenergético. Al ser de 250 W, conviene usarla siempre con un portalámparas cerámico.",
       "ingredients_text": "Lámpara reflectora infrarroja Philips BR125IR, 250 W, 230-250 V, casquillo E27, frontal transparente.",
       "ingredients_source": "curated",
       "image_url": "https://m.media-amazon.com/images/I/41-PGDA11wL._AC_SL1000_.jpg",
