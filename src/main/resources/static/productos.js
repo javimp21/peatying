@@ -221,7 +221,7 @@ function buildCard(p) {
   const tier = el("span", `shop-tier shop-tier--${key}`);
   tier.append(el("span", "shop-dot", null), document.createTextNode(tierOf(p).label));
   tier.firstChild.setAttribute("aria-hidden", "true");
-  top.append(tier);
+  if (p.category.id !== "libros") top.append(tier);
   if (p.quantity) top.append(el("span", "shop-qty", p.quantity));
   body.append(top, el("span", "shop-name", p.name));
 
@@ -247,9 +247,9 @@ function buildCard(p) {
 
 // --- Ficha de detalle -----------------------------------------------------------------------------------------
 
-function openDialog(group) {
+function openDialog(group, initialVariantIndex = 0) {
   els.dialogCat.textContent = group.category.name;
-  renderDialogVariant(group, 0);
+  renderDialogVariant(group, initialVariantIndex);
   document.body.classList.add("shop-locked");
   els.dialog.showModal();
 }
@@ -257,7 +257,8 @@ function openDialog(group) {
 function renderDialogVariant(group, variantIndex) {
   const hasVariants = (group.variants || []).length > 1;
   const p = { category: group.category, ...(hasVariants ? group.variants[variantIndex] : group) };
-  els.dialogBadge.replaceChildren(badge(p));
+  if (p.category.id === "libros") els.dialogBadge.replaceChildren();
+  else els.dialogBadge.replaceChildren(badge(p));
 
   const body = [];
   const imageUrl = safeImageUrl(p.image);
@@ -296,7 +297,11 @@ function renderDialogVariant(group, variantIndex) {
   }
   if (tierOf(p).noteLabel && p.matiz) {
     const m = el("p", `shop-matiz ${tierOf(p).noteCls}`);
-    m.append(el("strong", null, tierOf(p).noteLabel), document.createTextNode(p.matiz));
+    const whyPrompt = `Según las ideas de Ray Peat, ¿qué pega tiene «${p.matiz}» en «${p.name}» y cuánto importa en la práctica?`;
+    const why = el("a", "shop-why-link", "¿Por qué? →");
+    why.href = `/?q=${encodeURIComponent(whyPrompt)}`;
+    why.rel = "nofollow";
+    m.append(el("strong", null, tierOf(p).noteLabel), document.createTextNode(p.matiz), document.createTextNode(" "), why);
     body.push(m);
   }
   if (p.motivo) body.push(el("h3", null, "Por qué está aquí"), el("p", null, p.motivo));
@@ -478,6 +483,7 @@ function setSuggestMode(mode) {
   document.getElementById("sg-product").placeholder = cfg.productHint;
   document.getElementById("sg-store-wrap").hidden = !cfg.store;
   document.getElementById("sg-url-wrap").hidden = !cfg.url;
+  document.getElementById("sg-scan-wrap").hidden = mode !== "add";
   document.getElementById("sg-message-label").textContent = cfg.message;
   document.getElementById("sg-message").placeholder = cfg.messageHint;
   suggest.send.textContent = cfg.send;
@@ -491,7 +497,9 @@ function openSuggest(mode = "add", prefill = null) {
   setSuggestMode(typeof mode === "string" ? mode : "add");
   if (prefill) {
     document.getElementById("sg-product").value = prefill.product;
-    document.getElementById("sg-store").value = prefill.store;
+    document.getElementById("sg-store").value = prefill.store || "";
+    document.getElementById("sg-url").value = prefill.url || "";
+    document.getElementById("sg-message").value = prefill.message || "";
   }
   document.body.classList.add("shop-locked");
   suggest.dialog.showModal();
@@ -542,6 +550,388 @@ suggest.form.addEventListener("submit", async (event) => {
   } finally {
     suggest.send.disabled = false;
   }
+});
+
+
+// --- Escáner de códigos de barras -------------------------------------------------------------------------------
+
+const scan = {
+  dialog: document.getElementById("shop-scan-dialog"),
+  stage: document.getElementById("shop-scan-stage"),
+  video: document.getElementById("shop-scan-video"),
+  status: document.getElementById("shop-scan-status"),
+  form: document.getElementById("shop-scan-manual"),
+  code: document.getElementById("shop-scan-code"),
+  result: document.getElementById("shop-scan-result"),
+};
+let scanLoop = false;
+let scanBusy = false;
+let scanFrame = 0;
+let scanTimer = 0;
+let zxingReader = null;
+let zxingPromise = null;
+let lastCameraCode = "";
+let lastCameraAt = 0;
+let cameraHits = 0;
+
+function resetCameraConsensus() {
+  lastCameraCode = "";
+  lastCameraAt = 0;
+  cameraHits = 0;
+}
+
+// Dígito de control GS1 (módulo 10, pesos 3 y 1 desde el penúltimo dígito): descarta lecturas borrosas de la cámara.
+function validGtin(code) {
+  if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false;
+  const digits = code.split("").map(Number);
+  const check = digits.pop();
+  const sum = digits.reverse().reduce((total, digit, index) => total + digit * (index % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+// Una lectura de cámara solo vale si es un GTIN válido y se repite dos veces seguidas (en menos de 1,5 s).
+async function acceptCameraRead(raw) {
+  const code = String(raw || "").replace(/[\s-]/g, "");
+  if (!validGtin(code)) return false;
+  if (code === lastCameraCode && Date.now() - lastCameraAt < 1500) cameraHits += 1;
+  else {
+    lastCameraCode = code;
+    cameraHits = 1;
+  }
+  lastCameraAt = Date.now();
+  if (cameraHits < 2) return false;
+  return handleScannedCode(code);
+}
+
+function scanStatus(message) {
+  scan.status.textContent = message;
+  scan.status.hidden = !message;
+}
+
+function clearScanResult() {
+  scan.result.replaceChildren();
+  scan.result.hidden = true;
+}
+
+function stopScannerCamera() {
+  scanLoop = false;
+  resetCameraConsensus();
+  if (scanFrame) cancelAnimationFrame(scanFrame);
+  if (scanTimer) clearTimeout(scanTimer);
+  scanFrame = 0;
+  scanTimer = 0;
+  if (zxingReader) {
+    try { zxingReader.reset(); } catch (e) { /* ya parado */ }
+    zxingReader = null;
+  }
+  const stream = scan.video.srcObject;
+  if (stream) for (const track of stream.getTracks()) track.stop();
+  scan.video.srcObject = null;
+}
+
+function loadZxing() {
+  if (!zxingPromise) {
+    zxingPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/vendor/zxing.min.js";
+      script.onload = () => resolve(window.ZXing);
+      script.onerror = () => { zxingPromise = null; reject(new Error("zxing")); };
+      document.head.append(script);
+    });
+  }
+  return zxingPromise;
+}
+
+async function nativeDetector() {
+  if (!("BarcodeDetector" in window)) return null;
+  try {
+    const supported = await window.BarcodeDetector.getSupportedFormats();
+    if (!supported.includes("ean_13")) return null;
+    return new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"].filter((f) => supported.includes(f)) });
+  } catch (e) {
+    return null;
+  }
+}
+
+function cameraFailed() {
+  stopScannerCamera();
+  scan.stage.hidden = true;
+  scanStatus("No se pudo abrir la cámara. Puedes escribir el código de barras abajo.");
+  scan.code.focus();
+}
+
+const scanCanvas = document.createElement("canvas");
+const scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
+
+// Recorta el fotograma a la zona visible del visor (object-fit: cover) y estira el contraste en grises: las cajas
+// con barras marrones sobre fondo crema apenas se distinguen sin esto.
+function captureScanCanvas() {
+  const video = scan.video;
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  if (!vw || !vh) return null;
+  const boxRatio = (scan.stage.clientWidth || vw) / (scan.stage.clientHeight || vh);
+  let visibleW = vw;
+  let visibleH = vh;
+  if (vw / vh > boxRatio) visibleW = vh * boxRatio;
+  else visibleH = vw / boxRatio;
+  const cropW = visibleW * 0.85;
+  const cropH = visibleH * 0.75;
+  const cw = 640;
+  const ch = Math.max(1, Math.round((cw * cropH) / cropW));
+  scanCanvas.width = cw;
+  scanCanvas.height = ch;
+  scanCtx.drawImage(video, (vw - cropW) / 2, (vh - cropH) / 2, cropW, cropH, 0, 0, cw, ch);
+  const img = scanCtx.getImageData(0, 0, cw, ch);
+  const d = img.data;
+  let mn = 255;
+  let mx = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    if (g < mn) mn = g;
+    if (g > mx) mx = g;
+  }
+  const span = Math.max(1, mx - mn);
+  for (let i = 0; i < d.length; i += 4) {
+    const g = ((((d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8) - mn) * 255) / span;
+    d[i] = d[i + 1] = d[i + 2] = g;
+  }
+  scanCtx.putImageData(img, 0, 0);
+  return scanCanvas;
+}
+
+function detectWithNative(detector) {
+  const tick = async () => {
+    if (!scanLoop) return;
+    try {
+      const canvas = captureScanCanvas();
+      let found = canvas ? await detector.detect(canvas) : [];
+      if (!found.length) found = await detector.detect(scan.video);
+      if (found.length && scanLoop && (await acceptCameraRead(found[0].rawValue))) return;
+    } catch (e) { /* fotograma sin código: seguimos */ }
+    scanTimer = setTimeout(() => { scanFrame = requestAnimationFrame(tick); }, 150);
+  };
+  scanFrame = requestAnimationFrame(tick);
+}
+
+async function detectWithZxing() {
+  try {
+    const ZXing = await loadZxing();
+    const formats = [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E];
+    const hints = new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS, formats], [ZXing.DecodeHintType.TRY_HARDER, true]]);
+    const reader = new ZXing.MultiFormatReader();
+    reader.setHints(hints);
+    zxingReader = reader;
+    const tick = async () => {
+      if (!scanLoop) return;
+      try {
+        const canvas = captureScanCanvas();
+        if (canvas) {
+          const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)));
+          const result = reader.decodeWithState(bitmap);
+          if (result && (await acceptCameraRead(result.getText()))) return;
+        }
+      } catch (e) { /* sin código en este fotograma */ } finally {
+        reader.reset();
+      }
+      scanTimer = setTimeout(() => { scanFrame = requestAnimationFrame(tick); }, 150);
+    };
+    scanFrame = requestAnimationFrame(tick);
+  } catch (e) {
+    cameraFailed();
+  }
+}
+
+async function startScannerCamera() {
+  scan.stage.hidden = false;
+  scanStatus("Apunta al código de barras…");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return cameraFailed();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false,
+    });
+  } catch (e) {
+    return cameraFailed();
+  }
+  if (!scan.dialog.open) {
+    for (const track of stream.getTracks()) track.stop();
+    return;
+  }
+  const track = stream.getVideoTracks()[0];
+  const capabilities = track && track.getCapabilities ? track.getCapabilities() : null;
+  if (capabilities && capabilities.focusMode && capabilities.focusMode.includes("continuous")) {
+    track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+  }
+  scan.video.srcObject = stream;
+  try { await scan.video.play(); } catch (e) { /* autoplay ya activo */ }
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  if (!scan.dialog.open || scan.video.srcObject !== stream) return;
+  scanLoop = true;
+  const detector = await nativeDetector();
+  if (detector) detectWithNative(detector);
+  else await detectWithZxing();
+}
+
+function openScanner() {
+  clearScanResult();
+  scanStatus("");
+  scan.code.value = "";
+  scanBusy = false;
+  resetCameraConsensus();
+  document.body.classList.add("shop-locked");
+  scan.dialog.showModal();
+  startScannerCamera();
+}
+
+function closeScannerThen(next) {
+  scan.dialog.addEventListener("close", next, { once: true });
+  scan.dialog.close();
+}
+
+function findLocalProduct(code) {
+  for (const p of products) {
+    if (p.code === code) return { product: p, index: 0 };
+    const index = (p.variants || []).findIndex((v) => v.code === code);
+    if (index >= 0) return { product: p, index };
+  }
+  return null;
+}
+
+function scanButton(label, cls, onClick) {
+  const button = el("button", cls, label);
+  button.type = "button";
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function scanAgain() {
+  resetCameraConsensus();
+  clearScanResult();
+  scanStatus("");
+  scan.code.value = "";
+  startScannerCamera();
+}
+
+function proposeFromScan(code, data) {
+  const product = [data && data.name, data && data.brand ? `(${data.brand})` : ""].filter(Boolean).join(" ").slice(0, 200);
+  const message = [`EAN: ${code}`, data && data.ingredients ? `Ingredientes: ${data.ingredients}` : ""].filter(Boolean).join("\n");
+  const url = data ? safeUrl(data.storeUrl) || safeUrl(data.offUrl) || "" : "";
+  closeScannerThen(() => openSuggest("add", { product, store: (data && data.store) || "", url, message }));
+}
+
+function showScanResult(nodes) {
+  scanStatus("");
+  scan.stage.hidden = true;
+  scan.result.replaceChildren(...nodes);
+  scan.result.hidden = false;
+}
+
+function renderScanMessage(code, message, data) {
+  showScanResult([
+    el("p", "shop-scan-note", message),
+    el("div", "shop-scan-actions"),
+  ]);
+  const actions = scan.result.lastChild;
+  actions.append(scanButton("Proponerlo a mano →", "shop-btn shop-btn--solid shop-btn--small", () => proposeFromScan(code, data)),
+    scanButton("Escanear otro", "shop-btn shop-btn--small", scanAgain));
+}
+
+function renderScanResult(code, data) {
+  if (!data.found || data.verdict === "unknown") {
+    const text = data.found
+      ? "Código encontrado, pero sin ingredientes registrados."
+      : `No encontramos los ingredientes de este código (${code}) en Open Food Facts.`;
+    return renderScanMessage(code, text, data.found ? data : null);
+  }
+  const avoid = data.verdict === "avoid";
+  const nodes = [el("span", `shop-scan-badge ${avoid ? "shop-scan-badge--avoid" : "shop-scan-badge--ok"}`,
+    avoid ? "No pasa el filtro" : "Pinta bien · no está aún en la guía")];
+  nodes.push(el("h3", "shop-scan-title", data.name || `Código ${code}`));
+  const byline = [data.brand, data.quantity, data.store].filter(Boolean).join(" · ");
+  if (byline) nodes.push(el("p", "shop-dialog-by", byline));
+  if (avoid) {
+    const list = el("ul", "shop-scan-flags");
+    for (const flag of data.flags || []) list.append(el("li", null, flag));
+    nodes.push(list);
+  }
+  if (data.ingredients) {
+    const box = el("div", "shop-dialog-ing");
+    box.append(el("p", null, data.ingredients));
+    nodes.push(box);
+  }
+  const link = safeUrl(data.storeUrl) || safeUrl(data.offUrl);
+  if (link) {
+    const a = el("a", "shop-off-link", safeUrl(data.storeUrl) ? "Ver en la tienda ↗" : "Open Food Facts ↗");
+    a.href = link;
+    a.target = "_blank";
+    a.rel = "noopener";
+    nodes.push(a);
+  }
+  const actions = el("div", "shop-scan-actions");
+  if (avoid) {
+    actions.append(scanButton("Escanear otro", "shop-btn shop-btn--small", scanAgain),
+      scanButton("¿Cambió la etiqueta? Proponer", "shop-clear", () => proposeFromScan(code, data)));
+  } else {
+    actions.append(scanButton("Proponer para la guía →", "shop-btn shop-btn--solid shop-btn--small", () => proposeFromScan(code, data)),
+      scanButton("Escanear otro", "shop-btn shop-btn--small", scanAgain));
+  }
+  nodes.push(actions);
+  showScanResult(nodes);
+}
+
+async function handleScannedCode(raw) {
+  if (scanBusy) return false;
+  const code = String(raw || "").replace(/[\s-]/g, "");
+  scan.code.value = code;
+  if (!/^\d{8,14}$/.test(code)) {
+    scanStatus("Ese código no parece un EAN (8 a 14 dígitos).");
+    return false;
+  }
+  scanBusy = true;
+  stopScannerCamera();
+  const local = findLocalProduct(code);
+  if (local) {
+    scanBusy = false;
+    closeScannerThen(() => openDialog(local.product, local.index));
+    return true;
+  }
+  scan.stage.hidden = true;
+  clearScanResult();
+  scanStatus(`Buscando código ${code}…`);
+  try {
+    const response = await fetch(`/api/barcode/${code}`);
+    if (response.status === 429) renderScanMessage(code, "Has consultado muchos códigos seguidos. Prueba dentro de un rato o proponlo a mano.", null);
+    else if (!response.ok) renderScanMessage(code, "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.", null);
+    else renderScanResult(code, await response.json());
+  } catch (e) {
+    renderScanMessage(code, "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.", null);
+  } finally {
+    scanBusy = false;
+  }
+  return true;
+}
+
+document.getElementById("shop-scan-open").addEventListener("click", openScanner);
+document.getElementById("sg-scan-btn").addEventListener("click", () => {
+  suggest.dialog.addEventListener("close", openScanner, { once: true });
+  suggest.dialog.close();
+});
+document.getElementById("shop-scan-close").addEventListener("click", () => scan.dialog.close());
+scan.dialog.addEventListener("click", (e) => { if (e.target === scan.dialog) scan.dialog.close(); });
+scan.dialog.addEventListener("close", () => {
+  stopScannerCamera();
+  document.body.classList.remove("shop-locked");
+});
+scan.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!scan.code.value.trim()) {
+    scanStatus("Escribe el código (8–14 dígitos) o apunta la cámara.");
+    scan.code.focus();
+    return;
+  }
+  handleScannedCode(scan.code.value);
 });
 
 els.dialogClose.addEventListener("click", () => els.dialog.close());
@@ -600,8 +990,9 @@ function applyFilters() {
 
   const category = catalog.categories.find((c) => c.id === filters.cat);
   els.sectionTitle.textContent = category ? category.name : "Todos los productos";
-  els.discard.hidden = !category;
-  if (category) els.discardText.textContent = category.discard_summary;
+  const hasDiscard = Boolean(category && category.discard_summary);
+  els.discard.hidden = !hasDiscard;
+  if (hasDiscard) els.discardText.textContent = category.discard_summary;
 
   for (const button of els.cats.children) button.setAttribute("aria-pressed", String(button.dataset.cat === filters.cat));
   els.tierAll.setAttribute("aria-pressed", String(!filters.nivel));

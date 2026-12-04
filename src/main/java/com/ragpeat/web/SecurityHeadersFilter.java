@@ -19,7 +19,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *    impide que otra web nos meta dentro de un iframe para engañar al usuario (clickjacking).
  *  - X-Content-Type-Options: el navegador no "adivina" el tipo de un archivo; usa el que decimos.
  *  - Referrer-Policy: al pulsar un enlace a raypeat.com solo viaja nuestro dominio, no la URL completa.
- *  - Permissions-Policy: la página no puede pedir cámara ni ubicación. El micrófono, solo nuestra propia web
+ *  - Permissions-Policy: la página no puede pedir ubicación, ni cámara (salvo /productos, para el escáner de códigos
+ *    de barras, y solo nuestra propia web). El micrófono, solo nuestra propia web
  *    (self: el botón de preguntar por voz), nunca algo incrustado de otro sitio; y el navegador pregunta antes.
  *  - Cache-Control: no-store en /api/admin: las conversaciones del panel no se quedan en ninguna caché.
  *
@@ -53,7 +54,8 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         response.setHeader("Content-Security-Policy", shop ? CSP_SHOP : CSP);
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-        response.setHeader("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
+        response.setHeader("Permissions-Policy",
+                shop ? "camera=(self), microphone=(self), geolocation=()" : "camera=(), microphone=(self), geolocation=()");
         if (request.getRequestURI().startsWith("/api/admin/")) {
             response.setHeader("Cache-Control", "no-store");
         }

@@ -62,7 +62,7 @@ public class WebConfig implements WebMvcConfigurer {
         // cada vez, que para un HTML tan pequeño no importa.
         registration.addUrlPatterns("/index.html", "/app.js", "/theme.js", "/visit.js", "/styles.css", "/about.html", "/about.js",
                 "/privacidad.html", "/como-funciona.html", "/contact.js", "/panel.js", "/robots.txt", "/sitemap.xml", "/img/*",
-                "/productos.html", "/productos.js", "/productos/catalogo-es.json", "/productos/img/*");
+                "/productos.html", "/productos.js", "/productos/catalogo-es.json", "/productos/img/*", "/vendor/*");
         // /temas/* tampoco: /temas/azucar es otro forward (ver TopicPagesController) y saldría vacía.
         return registration;
     }

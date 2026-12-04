@@ -15,6 +15,12 @@ class SecurityHeadersFilterTest {
         return response.getHeader("Content-Security-Policy");
     }
 
+    private String permissionsFor(String uri) throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new SecurityHeadersFilter().doFilter(new MockHttpServletRequest("GET", uri), response, new MockFilterChain());
+        return response.getHeader("Permissions-Policy");
+    }
+
     @Test
     void strictPolicyEverywhereExceptTheShop() throws Exception {
         assertThat(cspFor("/")).isEqualTo(SecurityHeadersFilter.CSP).contains("img-src 'self' data:;")
@@ -28,6 +34,16 @@ class SecurityHeadersFilterTest {
             assertThat(cspFor(uri)).isEqualTo(SecurityHeadersFilter.CSP_SHOP).contains("img-src 'self' data:")
                     .doesNotContain("openfoodfacts", "mercadona", "aktiosdigitalservices", "eroski", "capraboacasa",
                             "media-amazon", "scene7", "alcampo", "ahorramas");
+        }
+    }
+
+    @Test
+    void cameraIsAllowedOnlyOnTheShop() throws Exception {
+        for (String uri : new String[] {"/productos", "/productos/", "/productos.html"}) {
+            assertThat(permissionsFor(uri)).contains("camera=(self)");
+        }
+        for (String uri : new String[] {"/", "/temas/sal"}) {
+            assertThat(permissionsFor(uri)).contains("camera=()").doesNotContain("camera=(self)");
         }
     }
 }

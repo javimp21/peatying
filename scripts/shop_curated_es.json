@@ -2542,6 +2542,122 @@
       "store_url": "https://tienda.mercadona.es/product/17755/patatas-fritas-0-sal-anadida-aceite-oliva-virgen-hacendado-paquete",
       "last_modified": "2026-12-04",
       "unique_scans_n": 9873
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8410100000169",
+      "display_name": "Leche condensada entera (La Lechera)",
+      "brands": [
+        "La Lechera"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "Dia",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "370 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo 2 ingredientes (leche y azúcar), sin gomas, estabilizantes ni aceites vegetales. Como con la leche clásica, casi cualquier leche condensada normal de súper (no «sin azúcar») lleva solo leche y azúcar.",
+      "ingredients_text": "Leche y azúcar.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8410100000169.webp",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/leche-condensada-370-g/1145",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9872
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8480000603456",
+      "display_name": "Leche condensada (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Bote",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo 2 ingredientes (leche de vaca y azúcar), sin gomas, estabilizantes ni aceites vegetales.",
+      "ingredients_text": "Leche de vaca y azúcar.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000603456.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/60345/leche-condensada-hacendado-bote",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9871
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8437001302246",
+      "display_name": "Flan de huevo (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Pack 4",
+      "tier": "con_matiz",
+      "matiz": "Caramelo líquido con jarabe de glucosa",
+      "motivo": "Flan clásico de leche, huevo (27 %) y azúcar, sin carragenanos (E-407), sin almidón modificado ni gomas (a diferencia de los de vainilla, queso o 0 %).",
+      "ingredients_text": "Leche, huevo (27 %), azúcar, caramelo líquido (jarabe de glucosa y sacarosa) y sal.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8437001302246.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/68149/flan-huevo-hacendado-pack-4",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9870
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8480000676337",
+      "display_name": "Flan de café (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Pack 4",
+      "tier": "con_matiz",
+      "matiz": "Caramelo con jarabe de glucosa, leche en polvo y colorante caramelo",
+      "motivo": "Hecho con leche, huevo, azúcar, nata y café (1 %), sin carragenanos, gomas ni almidones modificados.",
+      "ingredients_text": "Leche, huevo, azúcar, nata (leche), caramelo líquido (jarabe de glucosa y sacarosa), leche en polvo desnatada, café (1 %) y colorante (caramelo).",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000676337.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/67633/flan-cafe-hacendado-pack-4",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9869
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8480000683489",
+      "display_name": "Tocino de cielo (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Pack 2",
+      "tier": "aceptable",
+      "matiz": "El caramelo líquido lleva jarabe de isoglucosa (último ingrediente)",
+      "motivo": "Base muy sencilla (azúcar, yema de huevo y agua), sin aceites vegetales, gomas ni conservantes; entra en Aceptable porque el caramelo líquido incluye jarabe de isoglucosa.",
+      "ingredients_text": "Azúcar, yema de huevo, agua y caramelo líquido (sacarosa y jarabe de isoglucosa).",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000683489.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/68348/tocino-cielo-hacendado-pack-2",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9868
     }
   ]
 }

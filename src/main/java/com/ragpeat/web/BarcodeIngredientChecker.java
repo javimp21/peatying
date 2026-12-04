@@ -1,0 +1,107 @@
+package com.ragpeat.web;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * Revisa el texto de ingredientes de un producto con las mismas reglas de la guía: aceites de semillas y palma, gomas
+ * espesantes, emulgentes industriales, edulcorantes artificiales, conservantes y almidón modificado o hierro añadido.
+ * Es determinista y no usa red: la misma etiqueta da siempre el mismo veredicto.
+ */
+final class BarcodeIngredientChecker {
+
+    record Result(String verdict, List<String> flags) {}
+
+    private record Family(String label, Pattern text, Set<String> tags) {}
+
+    private static final int FLAGS = Pattern.CASE_INSENSITIVE;
+
+    private static final List<Pattern> NOISE = List.of(
+            Pattern.compile("puede\\s+contener\\s+trazas\\s+de[^.;\\n]*", FLAGS),
+            Pattern.compile("puede\\s+contener[^.;\\n]*", FLAGS),
+            Pattern.compile("trazas\\s+de[^.;\\n]*", FLAGS),
+            Pattern.compile("sin\\s+(?:azucar(?:es)?\\s+anadid[oa]s?|conservantes?|conservadores?|colorantes?|estabilizantes?"
+                    + "|espesantes?|emulgentes?|aditivos?|aceite\\s+de\\s+palma|palma|soja|lecitina|nitritos?|nitratos?"
+                    + "|fosfatos?|gluten|lactosa)", FLAGS));
+
+    private static final List<Family> FAMILIES = List.of(
+            new Family("Aceite de semillas o palma", Pattern.compile(
+                    "aceite\\s+de\\s+girasol|(?<!lecitina de )girasol|sunflower\\s+oil|tournesol|colza|nabina|rapeseed|canola"
+                            + "|aceite\\s+de\\s+soja|soybean\\s+oil|aceite\\s+de\\s+maiz|corn\\s+oil|aceite\\s+de\\s+palma"
+                            + "|grasas?(?:\\s+vegetal(?:es)?)?\\s+de\\s+palma|\\bpalma\\b|\\bpalmiste\\b|palm\\s+oil"
+                            + "|aceites?\\s+vegetales?|grasas?\\s+vegetales?|algodon|cartamo|margarina", FLAGS), Set.of()),
+            new Family("Carragenanos o gomas espesantes", Pattern.compile(
+                    "carragen|" + e("407a?|412|415|410|414|417|418|466|460") + "|goma\\s+guar|goma\\s+xant|goma\\s+garrofin"
+                            + "|goma\\s+arabiga|goma\\s+tara|goma\\s+gellan|carboximetilcelulosa|celulosa\\s+microcristalina", FLAGS),
+                    Set.of("en:e407", "en:e407a", "en:e410", "en:e412", "en:e414", "en:e415", "en:e417", "en:e418", "en:e460",
+                            "en:e466")),
+            new Family("Emulgentes industriales (E-471/472/481 o lecitina de soja)", Pattern.compile(
+                    "mono\\s*y\\s*digliceridos|" + e("471|472[a-e]?|476|481|433|435") + "|poliglicerol|polisorbat"
+                            + "|lecitina\\s+de\\s+soja|soy(?:a)?\\s+lecithin", FLAGS),
+                    Set.of("en:e471", "en:e472", "en:e472a", "en:e472b", "en:e472c", "en:e472e", "en:e476", "en:e481", "en:e433",
+                            "en:e435")),
+            new Family("Edulcorantes artificiales o jarabe glucosa-fructosa", Pattern.compile(
+                    "aspartamo|acesulfamo|sucralosa|sacarina|ciclamato|maltitol|sorbitol|" + e("950|951|952|954|955|965|420")
+                            + "|jarabe\\s+de\\s+glucosa[\\s-]y[\\s-]fructosa|jarabe\\s+de\\s+maiz", FLAGS),
+                    Set.of("en:e950", "en:e951", "en:e952", "en:e954", "en:e955", "en:e965", "en:e420")),
+            new Family("Conservantes, nitritos, fosfatos o glutamato", Pattern.compile(
+                    "nitrito|nitrato|sorbato|acido\\s+sorbico|benzoato|propionato|metabisulfito|sulfito|fosfato|difosfato"
+                            + "|polifosfato|glutamato|\\bedta\\b|" + e("249|250|251|252|200|202|211|282|22[0-8]|339|450|451|452|621|385"),
+                    FLAGS),
+                    Set.of("en:e249", "en:e250", "en:e251", "en:e252", "en:e200", "en:e202", "en:e211", "en:e282", "en:e220",
+                            "en:e221", "en:e222", "en:e223", "en:e224", "en:e225", "en:e226", "en:e227", "en:e228", "en:e339",
+                            "en:e450", "en:e451", "en:e452", "en:e621", "en:e385")),
+            new Family("Almidón modificado o hierro añadido", Pattern.compile(
+                    "almidon\\s+modific|almidon\\s+transform|fumarato\\s+ferroso|sulfato\\s+ferroso|hierro\\s+elemental"
+                            + "|hierro\\s+reducido", FLAGS), Set.of()));
+
+    private BarcodeIngredientChecker() {}
+
+    private static String e(String codes) {
+        return "(?<![a-z0-9])e[- ]?(?:" + codes + ")(?![0-9a-z])";
+    }
+
+    /** Quita los guiones bajos de alérgenos de Open Food Facts y deja espacios y puntuación limpios. */
+    static String cleanIngredients(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String text = raw.replaceAll("_([^_]+)_", "$1").replace("_", "");
+        text = text.replaceAll("\\s+", " ").trim();
+        text = text.replaceAll("\\s+([,.;:)])", "$1").replaceAll("\\(\\s+", "(");
+        return text;
+    }
+
+    private static String fold(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
+    }
+
+    static Result check(String rawIngredients, List<String> additiveTags) {
+        String text = cleanIngredients(rawIngredients);
+        List<String> tags = additiveTags == null ? List.of() : additiveTags;
+        if (text.isEmpty() && tags.isEmpty()) {
+            return new Result("unknown", List.of());
+        }
+        String folded = fold(text);
+        for (Pattern noise : NOISE) {
+            folded = noise.matcher(folded).replaceAll(" ");
+        }
+        Set<String> flags = new LinkedHashSet<>();
+        for (Family family : FAMILIES) {
+            boolean byText = family.text().matcher(folded).find();
+            boolean byTag = tags.stream().anyMatch(tag -> family.tags().contains(tag == null ? "" : tag.toLowerCase(Locale.ROOT)));
+            if (byText || byTag) {
+                flags.add(family.label());
+            }
+        }
+        if (!flags.isEmpty()) {
+            return new Result("avoid", new ArrayList<>(flags));
+        }
+        return new Result(text.isEmpty() ? "unknown" : "clean_candidate", List.of());
+    }
+}
