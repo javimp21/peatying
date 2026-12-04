@@ -62,7 +62,26 @@
             <p class="panel-sub">Las páginas que leen:</p>
             <table id="ai-pages" class="panel-table"></table>
           </details>
+          <details class="panel-fold">
+            <summary><h2>Países pedidos (/productos)</h2><span id="country-votes-top" class="panel-sub"></span></summary>
+            <p class="panel-sub">Visitantes que han pedido añadir los supermercados de su país.</p>
+            <table id="country-votes" class="panel-table"></table>
+          </details>
         </div>
+
+        <!-- Buzón: comentarios y propuestas de productos. Se abre solo si hay pendientes. -->
+        <details class="panel-fold" id="suggestions-fold">
+          <summary><h2>Sugerencias</h2><span id="suggestions-top" class="panel-sub"></span></summary>
+          <div class="panel-filters">
+            <label><input id="sug-pending" type="checkbox" checked> Solo pendientes</label>
+            <select id="sug-kind" aria-label="Tipo de sugerencia">
+              <option value="">Todas</option>
+              <option value="product">Productos</option>
+              <option value="feedback">Feedback</option>
+            </select>
+          </div>
+          <div id="suggestions"></div>
+        </details>
 
         <h2>Conversaciones</h2>
         <div class="panel-filters">

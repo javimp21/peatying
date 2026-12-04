@@ -100,6 +100,8 @@ class AdminSummaryTest {
                 .param("hits", 4)
                 .update();
 
+        jdbc.sql("INSERT INTO country_votes (country, votes) VALUES ('Narnialandia', 7)").update();
+
         mvc.perform(get("/api/admin/summary")
                         .header("Authorization", "Bearer " + TOKEN))
                 .andExpect(status().isOk())
@@ -110,6 +112,7 @@ class AdminSummaryTest {
                 .andExpect(jsonPath("$.referrers[?(@.origin == 'old-ref.example')].visitors", hasItem(1)))
                 .andExpect(jsonPath("$.locations[?(@.country == 'Oldland')].visitors", hasItem(1)))
                 .andExpect(jsonPath("$.aiBots[?(@.bot == 'OldBot')].hits", hasItem(4)))
+                .andExpect(jsonPath("$.countryVotes[?(@.country == 'Narnialandia')].votes", hasItem(7)))
                 .andExpect(jsonPath("$.votes.up", is(1)))
                 .andExpect(jsonPath("$.votes.down", is(0)))
                 .andExpect(jsonPath("$.votes.answers", is(1)));

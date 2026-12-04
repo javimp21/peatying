@@ -34,6 +34,8 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addViewController("/privacidad").setViewName("forward:/privacidad.html");
         registry.addViewController("/como-funciona").setViewName("forward:/como-funciona.html");
         registry.addViewController("/panel").setViewName("forward:/panel.html");
+        registry.addViewController("/productos").setViewName("forward:/productos.html");
+        registry.addViewController("/productos/").setViewName("forward:/productos.html");
         // La versión en inglés: la misma app, con los textos en inglés (app.js mira <html lang>).
         registry.addViewController("/en").setViewName("forward:/en/index.html");
         registry.addViewController("/en/").setViewName("forward:/en/index.html");
@@ -59,7 +61,8 @@ public class WebConfig implements WebMvcConfigurer {
         // este filtro la respuesta salía vacía. Sin fecha ni huella, el navegador la pide entera
         // cada vez, que para un HTML tan pequeño no importa.
         registration.addUrlPatterns("/index.html", "/app.js", "/theme.js", "/visit.js", "/styles.css", "/about.html", "/about.js",
-                "/privacidad.html", "/como-funciona.html", "/contact.js", "/panel.js", "/robots.txt", "/sitemap.xml", "/img/*");
+                "/privacidad.html", "/como-funciona.html", "/contact.js", "/panel.js", "/robots.txt", "/sitemap.xml", "/img/*",
+                "/productos.html", "/productos.js", "/productos/catalogo-es.json", "/productos/img/*");
         // /temas/* tampoco: /temas/azucar es otro forward (ver TopicPagesController) y saldría vacía.
         return registration;
     }

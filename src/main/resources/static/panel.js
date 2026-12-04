@@ -5,6 +5,7 @@
 const OLD_TOKEN_KEY = "rp-panel-token";   // aquí se guardaba la clave antes: se usa una última vez y se borra
 const $ = (id) => document.getElementById(id);
 let conversations = [];
+let suggestions = [];
 
 // aws/panel.ps1 abre peatying.com/panel#t=CLAVE: la leemos y la quitamos de la dirección.
 // (Lo que va tras # nunca se envía al servidor ni queda en sus registros.)
@@ -36,15 +37,19 @@ async function openSession(key) {
 }
 
 async function show() {
-  const [summary, list] = await Promise.all([
+  const [summary, list, inbox] = await Promise.all([
     api("/api/admin/summary"),
     api(`/api/admin/conversations?internas=${$("internal").checked}`),
+    api("/api/admin/suggestions"),
   ]);
   $("login").hidden = true;
   $("content").hidden = false;
   renderSummary(summary);
   conversations = list;
   renderConversations();
+  suggestions = inbox;
+  if (summary.pendingSuggestions > 0) $("suggestions-fold").open = true;
+  renderSuggestions();
 }
 
 // Primero con la sesión que ya haya; sin ella, se abre una si hay clave a mano. Así, abrir el panel muchas veces
@@ -101,6 +106,8 @@ $("reload").addEventListener("click", load);
 $("internal").addEventListener("change", load);
 $("search").addEventListener("input", renderConversations);
 $("only-down").addEventListener("change", renderConversations);
+$("sug-pending").addEventListener("change", renderSuggestions);
+$("sug-kind").addEventListener("change", renderSuggestions);
 
 // --- Resumen ------------------------------------------------------------------------
 
@@ -131,7 +138,7 @@ function renderAiBots(rows) {
   $("ai-bots-top").textContent = top3(total("bot")) || "Ninguna lectura todavía";
 }
 
-function renderSummary({ visits, daily, referrers, locations, aiBots, votes }) {
+function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pendingSuggestions, countryVotes }) {
   const sum = (rows, key) => rows.reduce((total, r) => total + Number(r[key] || 0), 0);
   const visitors = sum(visits, "visitors");
   const kpis = [
@@ -140,6 +147,7 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes }) {
     ["Preguntas", num(sum(daily, "questions"))],
     ["Coste IA", sum(daily, "cost").toLocaleString("es-ES", { style: "currency", currency: "USD" })],
     ["Votos 👍 / 👎", `${num(votes.up)} / ${num(votes.down)}`],
+    ["Sugerencias pendientes", num(pendingSuggestions)],
     // De la suma de los días, no la media de porcentajes: un día de 5 visitantes no pesa como uno de 200.
     ["Visitantes que preguntan", visitors ? `${Math.round(100 * sum(visits, "askers") / visitors)} %` : "–"],
   ];
@@ -158,6 +166,9 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes }) {
   // Con el desplegable cerrado, los tres primeros se ven igualmente en la cabecera.
   $("referrers-top").textContent = top3(referrers.map((r) => [r.origin, r.visitors]));
   $("locations-top").textContent = top3(locations.map((r) => [r.country, r.visitors]));
+  const requested = (countryVotes || []).map((r) => [r.country, r.votes]);
+  fillTable($("country-votes"), requested);
+  $("country-votes-top").textContent = top3(requested) || "Ninguno todavía";
   renderAiBots(aiBots);
 }
 
@@ -223,6 +234,89 @@ function fillTable(table, rows) {
     tr.append(a, b);
     return tr;
   }));
+}
+
+// --- Sugerencias -------------------------------------------------------------------
+
+const STATUS_LABEL = { pending: "Pendiente", reviewed: "Revisada", dismissed: "Descartada" };
+
+async function setSuggestionStatus(id, status) {
+  const response = await fetch(`/api/admin/suggestions/${id}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }),
+  });
+  if (!response.ok) return alert("No se pudo actualizar: HTTP " + response.status);
+  const item = suggestions.find((s) => s.id === id);
+  if (item) item.status = status;
+  const pending = suggestions.filter((s) => s.status === "pending").length;
+  const kpi = [...$("kpis").children].find((box) => box.lastChild.textContent === "Sugerencias pendientes");
+  if (kpi) kpi.firstChild.textContent = num(pending);
+  renderSuggestions();
+}
+
+function suggestionCard(s) {
+  const card = document.createElement("div");
+  card.className = "msg msg-sug";
+  const head = document.createElement("small");
+  head.textContent = [s.kind === "product" ? "Producto" : "Feedback", STATUS_LABEL[s.status] || s.status,
+    when.format(new Date(s.at)), s.country || "país desconocido", s.page || ""].filter(Boolean).join(" · ");
+  card.append(head);
+  if (s.product) {
+    const product = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = s.product;
+    product.append(strong, document.createTextNode(s.store ? ` · ${s.store}` : ""));
+    card.append(product);
+  }
+  if (s.url && /^https?:\/\//i.test(s.url)) {
+    const p = document.createElement("p");
+    const a = document.createElement("a");
+    a.href = s.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = s.url;
+    p.append(a);
+    card.append(p);
+  }
+  if (s.message) {
+    const text = document.createElement("p");
+    text.textContent = s.message;
+    card.append(text);
+  }
+  if (s.contact) {
+    const contact = document.createElement("p");
+    contact.className = "panel-sub";
+    contact.textContent = "Contacto: " + s.contact;
+    card.append(contact);
+  }
+  const actions = document.createElement("div");
+  actions.className = "panel-sug-actions";
+  const buttons = s.status === "pending"
+    ? [["Revisado", "reviewed"], ["Descartar", "dismissed"]] : [["Reabrir", "pending"]];
+  for (const [label, status] of buttons) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ghost";
+    b.textContent = label;
+    b.addEventListener("click", () => setSuggestionStatus(s.id, status));
+    actions.append(b);
+  }
+  card.append(actions);
+  return card;
+}
+
+function renderSuggestions() {
+  const onlyPending = $("sug-pending").checked;
+  const kind = $("sug-kind").value;
+  const shown = suggestions.filter((s) => (!onlyPending || s.status === "pending") && (!kind || s.kind === kind));
+  const pending = suggestions.filter((s) => s.status === "pending").length;
+  $("suggestions-top").textContent = `${pending} pendiente${pending === 1 ? "" : "s"} de ${suggestions.length}`;
+  if (shown.length) $("suggestions").replaceChildren(...shown.map(suggestionCard));
+  else {
+    const empty = document.createElement("p");
+    empty.className = "panel-sub";
+    empty.textContent = "No hay sugerencias con este filtro.";
+    $("suggestions").replaceChildren(empty);
+  }
 }
 
 // --- Conversaciones ----------------------------------------------------------------

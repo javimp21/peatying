@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía de productos: supermercados de España · Ray Peat Chatbot</title>
+  <meta name="description" content="Guía de productos de supermercados de España: leche, queso, nata, zumos, refrescos, conservas, congelados, platos preparados, salsas, galletas, libros y más, solo opciones sin aceites de semillas, gomas, carragenanos ni nitritos.">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://peatying.com/productos">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ray Peat Chatbot">
+  <meta property="og:title" content="Guía de productos: supermercados de España">
+  <meta property="og:description" content="Productos de supermercado sin aceites de semillas, gomas, carragenanos ni nitritos, filtrados por categoría y por tienda.">
+  <meta property="og:url" content="https://peatying.com/productos">
+  <meta property="og:image" content="https://peatying.com/img/og-mascota.jpg">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/img/favicon-mascota.png" type="image/png" sizes="144x144">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/theme.js"></script>
+  <script src="/visit.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="shop-page">
+  <div class="frame">
+    <header class="topbar">
+      <a href="/" class="wordmark" aria-label="Ray Peat Chatbot"><img src="/img/logo.png" alt="" class="logo" width="30" height="30"><span class="wordmark-name">Ray Peat</span></a>
+      <nav class="actions">
+        <a class="ghost" href="/temas">Temas</a>
+        <a class="ghost" href="/about"><span class="wide-only">Sobre Ray Peat</span><span class="narrow-only">About</span></a>
+        <a class="ghost" href="/">Ir al chat</a>
+      </nav>
+    </header>
+    <main class="shop">
+      <header class="shop-head">
+        <div class="shop-head-top">
+          <div class="shop-head-title">
+            <p class="shop-kicker">Supermercados de España <span class="shop-country">ES</span> <button type="button" id="shop-country-open" class="shop-clear shop-country-trigger">¿Otro país?</button></p>
+            <h1>Guía de productos</h1>
+            <p class="shop-lead">Sin aceites de semillas, grasas vegetales industriales ni nitritos. Pulsa cualquier ficha para ver ingredientes y el porqué.</p>
+          </div>
+          <button type="button" id="shop-suggest-open" class="shop-btn shop-btn--small">+ Proponer / avisar</button>
+        </div>
+        <p class="shop-legend">
+          <span class="shop-legend-item"><span class="shop-dot shop-dot--limpio" aria-hidden="true"></span><strong>Limpio</strong> sin nada que objetar</span>
+          <span class="shop-legend-item"><span class="shop-dot shop-dot--matiz" aria-hidden="true"></span><strong>Con matiz</strong> detalle menor, sin gomas ni aceites de semillas</span>
+          <span class="shop-legend-item"><span class="shop-dot shop-dot--aceptable" aria-hidden="true"></span><strong>Aceptable</strong> opción práctica en categorías difíciles</span>
+        </p>
+      </header>
+
+      <div class="shop-layout">
+        <div class="shop-search-area">
+          <div class="shop-search">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="shop-q" placeholder="Buscar leche, queso, Hacendado, AOVE…" autocomplete="off" aria-label="Buscar producto, marca o ingrediente">
+          </div>
+        </div>
+
+        <aside class="shop-sidebar" aria-label="Filtros">
+          <div class="shop-sidebar-controls">
+            <select id="shop-store" aria-label="Supermercado"><option value="">Todos los súpers</option></select>
+            <div class="shop-toggle" role="group" aria-label="Nivel">
+              <button type="button" id="shop-tier-all" aria-pressed="true">Todos</button>
+              <button type="button" id="shop-tier-limpio" aria-pressed="false">Solo limpios</button>
+            </div>
+          </div>
+          <div class="shop-cats-section">
+            <p class="shop-sidebar-label">Categorías</p>
+            <div class="shop-cats" id="shop-cats" role="group" aria-label="Categorías"></div>
+          </div>
+        </aside>
+
+        <div class="shop-main">
+          <div class="shop-results-head">
+            <h2 class="shop-section-title" id="shop-section-title">Todos los productos</h2>
+            <p class="shop-meta"><span id="shop-count" role="status" aria-live="polite"></span> <button type="button" id="shop-clear" class="shop-clear" hidden>Quitar filtros</button></p>
+          </div>
+          <p class="shop-discard" id="shop-discard" hidden><strong>Qué descartamos aquí:</strong> <span id="shop-discard-text"></span></p>
+
+          <p class="shop-status" id="shop-status">Cargando productos…</p>
+          <ul class="shop-grid" id="shop-grid"></ul>
+          <p class="shop-more-wrap"><button type="button" id="shop-more" class="shop-btn" hidden>Mostrar más productos</button></p>
+
+        <aside class="shop-note">
+          <h2>Antes de comprar</h2>
+          <p>Comprueba siempre la etiqueta: las marcas cambian de fórmula sin avisar y esta guía puede ir por detrás. Los datos salen de <a href="https://es.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, de fichas de tienda verificadas y de una selección propia, y pasan un filtro automático de ingredientes seguido de una revisión.</p>
+          <p>¿Ha cambiado una etiqueta o echas en falta un producto? <button type="button" id="shop-suggest-note" class="shop-clear">Proponlo aquí</button>.</p>
+        </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+  <dialog class="shop-dialog" id="shop-dialog" aria-labelledby="shop-dialog-title">
+    <div class="shop-dialog-head">
+      <span class="shop-dialog-cat" id="shop-dialog-cat"></span>
+      <span id="shop-dialog-badge"></span>
+      <button type="button" class="shop-dialog-close" id="shop-dialog-close" aria-label="Cerrar ficha"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="shop-dialog-body" id="shop-dialog-body"></div>
+    <div class="shop-dialog-foot" id="shop-dialog-foot"></div>
+  </dialog>
+  <dialog class="shop-dialog shop-suggest-dialog" id="shop-suggest-dialog" aria-labelledby="shop-suggest-title">
+    <div class="shop-dialog-head">
+      <span class="shop-dialog-cat" id="shop-suggest-title">Proponer o avisar</span>
+      <button type="button" class="shop-dialog-close" id="shop-suggest-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="shop-dialog-body">
+      <div class="shop-toggle suggest-tabs" id="sg-tabs" role="group" aria-label="Tipo de mensaje">
+        <button type="button" data-mode="add" aria-pressed="true">Añadir producto</button>
+        <button type="button" data-mode="store" aria-pressed="false">Pedir supermercado</button>
+        <button type="button" data-mode="remove" aria-pressed="false">Retirar / corregir</button>
+      </div>
+      <form id="shop-suggest-form" class="suggest-form" novalidate>
+        <label for="sg-product" id="sg-product-label">Producto y marca *</label>
+        <input id="sg-product" type="text" maxlength="200" required placeholder="Ej.: Queso fresco batido, Hacendado">
+        <div id="sg-store-wrap">
+          <label for="sg-store">Supermercado</label>
+          <input id="sg-store" type="text" maxlength="100" list="sg-store-list" autocomplete="off" placeholder="Dónde lo compras">
+          <datalist id="sg-store-list"></datalist>
+        </div>
+        <div id="sg-url-wrap">
+          <label for="sg-url">Enlace al producto (opcional)</label>
+          <input id="sg-url" type="url" maxlength="500" placeholder="https://…">
+        </div>
+        <label for="sg-message" id="sg-message-label">Ingredientes o nota (opcional)</label>
+        <textarea id="sg-message" rows="4" maxlength="2000" placeholder="Qué lleva en la etiqueta o por qué crees que encaja"></textarea>
+        <label for="sg-contact">Contacto (opcional)</label>
+        <input id="sg-contact" type="text" maxlength="150" autocomplete="off">
+        <p class="suggest-hint">Email o @usuario si quieres respuesta; vacío = anónimo.</p>
+        <div class="visually-hidden" aria-hidden="true"><label for="sg-website">No rellenar</label><input id="sg-website" type="text" tabindex="-1" autocomplete="off"></div>
+        <p id="sg-status" class="suggest-status" role="status" hidden></p>
+      </form>
+    </div>
+    <div class="shop-dialog-foot">
+      <button type="button" class="shop-btn" id="shop-suggest-cancel">Cerrar</button>
+      <button type="submit" form="shop-suggest-form" class="shop-btn shop-btn--solid" id="sg-send">Enviar propuesta</button>
+    </div>
+  </dialog>
+  <dialog class="shop-dialog shop-suggest-dialog" id="shop-country-dialog" aria-labelledby="shop-country-title">
+    <div class="shop-dialog-head">
+      <span class="shop-dialog-cat" id="shop-country-title">Pedir otro país</span>
+      <button type="button" class="shop-dialog-close" id="shop-country-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="shop-dialog-body">
+      <form id="shop-country-form" class="suggest-form" novalidate>
+        <p class="shop-country-lead">¿Vives fuera de España? Elige o escribe tu país para saber qué supermercados añadir primero. Solo guardo el voto del país, de forma anónima.</p>
+        <div class="country-picks" id="shop-country-picks" role="group" aria-label="Países frecuentes">
+          <button type="button" class="country-pick" data-country="México" aria-pressed="false">México</button>
+          <button type="button" class="country-pick" data-country="Argentina" aria-pressed="false">Argentina</button>
+          <button type="button" class="country-pick" data-country="Colombia" aria-pressed="false">Colombia</button>
+          <button type="button" class="country-pick" data-country="Chile" aria-pressed="false">Chile</button>
+          <button type="button" class="country-pick" data-country="Perú" aria-pressed="false">Perú</button>
+          <button type="button" class="country-pick" data-country="Estados Unidos" aria-pressed="false">Estados Unidos</button>
+          <button type="button" class="country-pick" data-country="Reino Unido" aria-pressed="false">Reino Unido</button>
+          <button type="button" class="country-pick" data-country="Alemania" aria-pressed="false">Alemania</button>
+          <button type="button" class="country-pick" data-country="Francia" aria-pressed="false">Francia</button>
+          <button type="button" class="country-pick" data-country="Italia" aria-pressed="false">Italia</button>
+          <button type="button" class="country-pick" data-country="Portugal" aria-pressed="false">Portugal</button>
+          <button type="button" class="country-pick" data-country="Suiza" aria-pressed="false">Suiza</button>
+          <button type="button" class="country-pick" data-country="Países Bajos" aria-pressed="false">Países Bajos</button>
+          <button type="button" class="country-pick" data-country="Brasil" aria-pressed="false">Brasil</button>
+          <button type="button" class="country-pick" data-country="Uruguay" aria-pressed="false">Uruguay</button>
+          <button type="button" class="country-pick" data-country="Ecuador" aria-pressed="false">Ecuador</button>
+        </div>
+        <label for="shop-country-other">¿Otro país? Escríbelo</label>
+        <input id="shop-country-other" type="text" maxlength="60" autocomplete="country-name" placeholder="Ej.: Bolivia, Venezuela, Costa Rica, Irlanda…">
+        <div class="shop-hp" aria-hidden="true"><label for="sc-website">No rellenar</label><input id="sc-website" type="text" tabindex="-1" autocomplete="off"></div>
+        <p id="shop-country-status" class="suggest-status" role="status" aria-live="polite" hidden></p>
+        <div class="suggest-actions">
+          <button type="button" id="shop-country-cancel" class="shop-btn shop-btn--small">Cancelar</button>
+          <button type="submit" id="shop-country-send" class="shop-btn shop-btn--small shop-btn--solid">Pedir país</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+  <script src="/productos.js"></script>
+</body>
+</html>

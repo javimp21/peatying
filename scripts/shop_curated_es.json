@@ -1,0 +1,2547 @@
+{
+  "notes": "Selección curada a mano para categorías donde Open Food Facts tiene pocos datos limpios (helados) y para básicos difíciles de encontrar en supermercados españoles (Amazon). Al publicar, build_shop_catalog.py fusiona estos productos en el catálogo.",
+  "extra_categories": [
+    {
+      "id": "pan-tortillas",
+      "name": "Pan y tortillas",
+      "discard_summary": "Descartamos tortillas, wraps, masas de pizza, panes de pita y tortitas con aceite de girasol, colza o palma, gomas (guar, xantana, celulosa), conservantes (E-202, E-282) o lecitina de soja. En esta categoría tan industrial incluimos alguna opción «Aceptable» sin aceites de semillas ni conservantes."
+    },
+    {
+      "id": "refrescos",
+      "name": "Refrescos",
+      "discard_summary": "Descartamos refrescos con edulcorantes artificiales (aspartamo, acesulfamo K, sucralosa, ciclamato, sacarina), jarabe de glucosa-fructosa, gomas (xantana, arábiga, garrofín) y conservantes como benzoato o sorbato potásico."
+    },
+    {
+      "id": "despensa-amazon",
+      "name": "Despensa y suplementos (Amazon)",
+      "discard_summary": "Selección orientativa de básicos difíciles de encontrar en un supermercado español habitual (sin excipientes problemáticos como sílice, estearato de magnesio, dióxido de titanio o aceites de semillas). Comprueba siempre los ingredientes exactos del vendedor elegido."
+    },
+    {
+      "id": "libros",
+      "name": "Libros",
+      "discard_summary": ""
+    },
+    {
+      "id": "gazpachos-caldos",
+      "name": "Gazpachos, caldos y guarniciones",
+      "after_category": "platos-preparados",
+      "discard_summary": "Descartamos gazpachos, salmorejos, caldos y guarniciones con aceite de girasol, colza o palma, extracto de levadura, glutamato (E-621), almidones modificados, gomas o conservantes."
+    },
+    {
+      "id": "galletas-dulces",
+      "name": "Galletas, dulces y snacks",
+      "after_category": "chocolate-miel-mermeladas",
+      "discard_summary": "Descartamos bollería, galletas y snacks fritos con aceite de palma, palmiste, girasol (incluido alto oleico) o colza, jarabe de glucosa-fructosa, harina de soja, emulgentes (E-471/472/481), gomas o conservantes (E-200/202). Priorizamos galletas de mantequilla pura y snacks fritos exclusivamente en aceite de oliva virgen; en «Aceptable» incluimos gominolas sin aceites vegetales ni colorantes artificiales."
+    }
+  ],
+  "products": [
+    {
+      "category_id": "helados",
+      "code": "3415581101133",
+      "display_name": "Helado de vainilla (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "Carrefour",
+        "Consum",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "460 ml (400 g)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo 5 ingredientes reales: nata, leche, azúcar, yema de huevo y extracto de vainilla. Sin gomas ni aceites vegetales.",
+      "ingredients_text": "Nata pasterizada (39%), leche evaporada desnatada, azúcar, yema de huevo, extracto de vainilla.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/341/558/110/1133/front_fr.15.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581101133",
+      "last_modified": "2026-11-30",
+      "unique_scans_n": 9999
+    },
+    {
+      "category_id": "helados",
+      "code": "3415581105933",
+      "display_name": "Helado Strawberries & Cream / Fresas con nata (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "460 ml (400 g)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo nata, leche, fresas (21 %), azúcar y yema de huevo. Cero gomas, emulgentes ni aceites de semillas.",
+      "ingredients_text": "Nata pasterizada (36%), leche evaporada desnatada, fresas (21%), azúcar, yema de huevo.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/300x300/A31587_00.jpg?t=20261201030350",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581105933",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 9998
+    },
+    {
+      "category_id": "helados",
+      "code": "dia-310597",
+      "display_name": "Helado estilo artesano de nata (Dia Temptation)",
+      "brands": [
+        "Dia Temptation"
+      ],
+      "stores": [
+        "Dia"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva leche en polvo y fibra de lino",
+      "motivo": "Base muy limpia de leche, nata (24 %), azúcar y yema de huevo; sin gomas, carragenanos, emulgentes ni aceites vegetales.",
+      "ingredients_text": "Leche desnatada en polvo reconstituida (52%), nata pasteurizada (leche) (24%), azúcar, leche desnatada en polvo (5%), yema de huevo pasteurizado (2%), fibra vegetal de lino.",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "off_url": null,
+      "store_url": "https://www.dia.es/congelados-y-helados/helados-y-hielo/p/310597",
+      "last_modified": "2026-11-30",
+      "unique_scans_n": 9997
+    },
+    {
+      "category_id": "helados",
+      "code": "dia-310599",
+      "display_name": "Helado estilo artesano de vainilla (Dia Temptation)",
+      "brands": [
+        "Dia Temptation"
+      ],
+      "stores": [
+        "Dia"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva leche en polvo, fibra de lino y aroma natural",
+      "motivo": "Sin gomas, sin emulgentes ni aceites vegetales; hecho con leche, nata (24 %), azúcar, yema de huevo y vaina de vainilla.",
+      "ingredients_text": "Leche desnatada en polvo reconstituida (52%), nata pasteurizada (leche) (24%), azúcar, leche desnatada en polvo (5%), yema de huevo pasteurizado (2%), fibra vegetal de lino, aroma natural de vainilla, vainas de vainilla en polvo (0,06%).",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "off_url": null,
+      "store_url": "https://www.dia.es/congelados-y-helados/helados-y-hielo/p/310599",
+      "last_modified": "2026-11-30",
+      "unique_scans_n": 9996
+    },
+    {
+      "category_id": "helados",
+      "code": "dia-310598",
+      "display_name": "Helado estilo artesano de cacao (Dia Temptation)",
+      "brands": [
+        "Dia Temptation"
+      ],
+      "stores": [
+        "Dia"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva leche en polvo y fibra de lino",
+      "motivo": "Base de leche, azúcar, nata y cacao en polvo real sin gomas, carragenanos, emulgentes ni grasas vegetales.",
+      "ingredients_text": "Leche desnatada en polvo reconstituida (74%), azúcar, nata pasteurizada (leche) (9,7%), cacao en polvo (2,3%), leche desnatada en polvo (1,4%), fibra vegetal de lino.",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "off_url": null,
+      "store_url": "https://www.dia.es/congelados-y-helados/helados-y-hielo/p/310598",
+      "last_modified": "2026-11-30",
+      "unique_scans_n": 9995
+    },
+    {
+      "category_id": "salsas",
+      "code": "8410086315257",
+      "display_name": "Mayonesa 100 % aceite de oliva (Ybarra)",
+      "brands": [
+        "Ybarra"
+      ],
+      "stores": [
+        "BM",
+        "Carrefour",
+        "Eroski"
+      ],
+      "quantity": "225 ml",
+      "tier": "aceptable",
+      "matiz": "Lleva goma xantana (último ingrediente), aromas y aceite de oliva no AOVE",
+      "motivo": "Opción práctica cuando buscas mayonesa en el súper: 100 % aceite de oliva (sin girasol ni soja), sin conservantes ni EDTA; la goma xantana aparece como último ingrediente.",
+      "ingredients_text": "Aceite de oliva (70%), yema de huevo pasteurizada, agua, vinagre de vino, azúcar, sal, zumo de limón, aromas, estabilizante (goma xantana).",
+      "ingredients_source": "curated",
+      "image_url": "https://supermercado.eroski.es/images/446179_x.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8410086315257",
+      "store_url": "https://ybarra.es/mayonesas/mayonesa-100-aceite-de-oliva/",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 9990
+    },
+    {
+      "category_id": "pan-tortillas",
+      "code": "3431590015803",
+      "display_name": "Tortillas de trigo ecológicas con AOVE (Danival)",
+      "brands": [
+        "Danival"
+      ],
+      "stores": [
+        "Varios supermercados"
+      ],
+      "quantity": "300 g (4 uds.)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Rara excepción de tortillas de trigo hechas solo con harina de trigo, agua, aceite de oliva virgen extra, sal marina y un toque de alcohol ecológico (sin gomas, emulgentes ni conservantes). Disponible en tiendas bio y herbolarios.",
+      "ingredients_text": "Harina de trigo* (71 %), agua, aceite de oliva virgen extra*, sal marina, alcohol*. (*De cultivo ecológico.)",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/343/159/001/5803/front_fr.19.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/3431590015803",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 9989
+    },
+    {
+      "category_id": "pan-tortillas",
+      "code": "alcampo-10120",
+      "display_name": "Tortitas de maíz ecológicas (Alcampo Ecológico)",
+      "brands": [
+        "Alcampo Ecológico"
+      ],
+      "stores": [
+        "Alcampo"
+      ],
+      "quantity": "120 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo maíz ecológico (99,6 %) y sal marina: sin aceite de girasol ni lecitina de soja o girasol, habituales en casi todas las tortitas de supermercado.",
+      "ingredients_text": "Maíz* (99,6 %), sal marina. (*De agricultura ecológica.)",
+      "ingredients_source": "curated",
+      "image_url": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/34085748-9899-4f00-a863-17a8861bcafd/500x500.jpg",
+      "off_url": null,
+      "store_url": "https://www.compraonline.alcampo.es/products/alcampo-ecol%C3%B3gico-tortitas-de-ma%C3%ADz-alcampo-ecol%C3%B3gico-120-g/10120",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 9988
+    },
+    {
+      "category_id": "pan-tortillas",
+      "code": "8414771867410",
+      "display_name": "Pan de pita natural (Iggy's)",
+      "brands": [
+        "Iggy's"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "300 g (6 uds.)",
+      "tier": "con_matiz",
+      "matiz": "Lleva una pequeña cantidad de dextrosa",
+      "motivo": "Sin aceite de nabina ni girasol, sin gomas, sin E-471 y sin propionato cálcico; lista de cinco ingredientes sencillos.",
+      "ingredients_text": "Harina de trigo (73 %), agua, levadura, sal, dextrosa.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/742b14a7-6b98-415e-ad88-e1e16d10f8fb/500x500.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8414771867410",
+      "store_url": "https://www.compraonline.alcampo.es/products/iggy-s-pan-de-pita-natural-apto-para-veganos-6-uds/12746",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 9987
+    },
+    {
+      "category_id": "pan-tortillas",
+      "code": "8003840001079",
+      "display_name": "La Piadina Sfogliatissima (Loriana)",
+      "brands": [
+        "Loriana"
+      ],
+      "stores": [
+        "El Corte Inglés"
+      ],
+      "quantity": "350 g (3 uds.)",
+      "tier": "aceptable",
+      "matiz": "Lleva emulgente E-471 (mono y diglicéridos) y ácido cítrico",
+      "motivo": "Opción práctica en supermercado si buscas un pan plano tipo wrap: usa manteca de cerdo y aceite de oliva virgen extra (cero aceites de semillas), sin gomas y sin conservantes (E-202/E-282).",
+      "ingredients_text": "Harina de trigo (68 %), agua, manteca de cerdo, aceite de oliva virgen extra, sal, emulgentes (mono y diglicéridos de ácidos grasos), corrector de acidez (ácido cítrico), gasificantes (carbonato ácido de sodio).",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/800/384/000/1079/front_en.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8003840001079",
+      "store_url": "https://www.elcorteingles.es/supermercado/B001020667101461-loriana-la-piadina-sfogliatissima-wraps-paquete-350-g/",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 9986
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B0FLQPL148",
+      "display_name": "Gelatina de vacuno de pasto en polvo (Animal Based)",
+      "brands": [
+        "Animal Based"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "250 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "100 % gelatina bovina alimentada con pasto, sin aditivos ni aromas; rica en glicina para equilibrar la proteína muscular.",
+      "ingredients_text": "100 % gelatina de vacuno (sin azúcar, sin lactosa, sin colorantes ni conservantes).",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/61JD4K2fk0L._AC_SL1254_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0FLQPL148",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 100
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B0H2QMJHPD",
+      "display_name": "Gelatina neutra 100 % bovina 260 Bloom (Raian Foods)",
+      "brands": [
+        "Raian Foods"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "1 kg",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Formato ahorro de 1 kg con 100 % gelatina bovina neutra (260 Bloom), sin colorantes, azúcares ni conservantes.",
+      "ingredients_text": "100 % gelatina bovina neutra en polvo (260 Bloom).",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/618YcSipkBL._AC_SL1254_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0H2QMJHPD",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 98
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B008UR4O1G",
+      "display_name": "Aceite de coco refinado bio sin olor (Naissance)",
+      "brands": [
+        "Naissance"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "1 kg",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Grasa saturada muy estable al calor y casi sin PUFA; versión refinada ecológica y sin sabor, la preferida por Peat para cocinar sin sustancias alergénicas del coco.",
+      "ingredients_text": "100 % aceite de coco ecológico refinado (sin olor ni sabor, apto para uso alimentario).",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/61IUckn1dUL._AC_SL1500_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B008UR4O1G",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 95
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B0D6RV3YZ2",
+      "display_name": "L-Glicina pura en polvo sin aditivos (Hivital)",
+      "brands": [
+        "Hivital"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "720 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "100 % L-glicina pura en polvo fabricada en España, sin estearato de magnesio, sin dióxido de silicio ni aromas.",
+      "ingredients_text": "100 % L-glicina pura (sin estearato de magnesio, sin dióxidos, sin conservantes ni edulcorantes).",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/7184zAiN-1L._AC_SL1500_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0D6RV3YZ2",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 90
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B07PHGMGXK",
+      "display_name": "Sirope de arce 100 % puro Grado A Ámbar (MapleFarm)",
+      "brands": [
+        "MapleFarm"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "190 ml (vidrio)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "100 % savia de arce de Quebec en botella de vidrio tradicional, sin conservantes ni jarabes añadidos.",
+      "ingredients_text": "100 % jarabe de arce puro Grado A (Ámbar).",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/71y9jJWfJfL._AC_SL1500_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B07PHGMGXK",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 85
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B0BNCCXXT2",
+      "display_name": "Sal marina virgen fina sin refinar (Salinas San Vicente)",
+      "brands": [
+        "Salinas San Vicente"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "750 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Sal marina natural virgen de origen español sin antiaglomerantes (sin ferrocianuro E-535/E-536).",
+      "ingredients_text": "100 % sal marina virgen natural (origen España).",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/71lfrwvxniL._AC_SL1500_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0BNCCXXT2",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 82
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B0H6QKKBV1",
+      "display_name": "Sal gris de Guérande sin refinar (Avida Zen)",
+      "brands": [
+        "Avida Zen"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "1,2 kg",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Sal marina gruesa cosechada a mano en Guérande, 100 % natural sin refinar ni antiaglomerantes.",
+      "ingredients_text": "100 % sal marina gris de Guérande sin refinar.",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/714mYvvGDGL._AC_SL1254_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0H6QKKBV1",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 80
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B0924W2X46",
+      "display_name": "Complejo de Vitamina E Natural (tocoferoles y tocotrienoles en AOVE, Zenement)",
+      "brands": [
+        "Zenement"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "120 cápsulas",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Complejo natural de espectro completo con los 4 tocoferoles (alto en gamma-tocoferol) y 4 tocotrienoles disueltos en aceite de oliva virgen extra español, sin aceite de soja ni girasol, sin estearato de magnesio ni sílice.",
+      "ingredients_text": "Tocoferoles 242,6 mg (D-alfa 60 mg, D-beta 4,5 mg, D-gamma 126,5 mg, D-delta 51,6 mg), tocotrienoles 25,4 mg (D-alfa, D-beta, D-gamma, D-delta), aceite de oliva virgen extra español 105,9 mg, cápsula blanda (gelatina bovina, glicerina).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/B0924W2X46.webp",
+      "amazon_url": "https://www.amazon.es/dp/B0924W2X46",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 80
+    },
+    {
+      "category_id": "despensa-amazon",
+      "code": "B00YQW8VCW",
+      "display_name": "Bombilla infrarroja Philips BR125IR 250 W E27",
+      "brands": [
+        "Philips"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "250 W · E27",
+      "tier": "con_matiz",
+      "matiz": "250 W: usar siempre portalámparas cerámico",
+      "motivo": "Lámpara incandescente infrarroja clásica de espectro continuo rojo/infrarrojo cercano (no LED), muy usada en el enfoque bioenergético.",
+      "ingredients_text": "Lámpara reflectora infrarroja Philips BR125IR, 250 W, 230-250 V, casquillo E27, frontal transparente.",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/41-PGDA11wL._AC_SL1000_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B00YQW8VCW",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 70
+    },
+    {
+      "category_id": "libros",
+      "code": "B0FC6Z38GD",
+      "display_name": "Ray Peat y el enfoque bioenergético (tapa blanda)",
+      "brands": [
+        "Pablo Alonso González"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "Tapa blanda · Español",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Introducción en español al enfoque bioenergético de Ray Peat sobre metabolismo, tiroides, azúcar, PUFA y hormonas.",
+      "ingredients_text": "Libro en papel (español): Ray Peat y el enfoque bioenergético: Metabolismo, alimentación y salud.",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/61bBa5EOFSL._SL1499_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0FC6Z38GD",
+      "last_modified": "2026-12-01",
+      "unique_scans_n": 65
+    },
+    {
+      "category_id": "libros",
+      "code": "B0FMGWXGF5",
+      "display_name": "La Tiroides: Historia, enfermedad, tratamientos",
+      "brands": [
+        "Pablo Alonso González"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "Kindle / Tapa blanda · Español",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Segundo volumen de la serie «Ray Peat y el enfoque bioenergético» en español, centrado en historia, fisiología y enfoque terapéutico de la tiroides.",
+      "ingredients_text": "Libro en español (serie Ray Peat y el enfoque bioenergético, n.º 2): La Tiroides: Historia, enfermedad, tratamientos.",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/91hO7zewU9L._SL1500_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0FMGWXGF5",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 64
+    },
+    {
+      "category_id": "libros",
+      "code": "B0GZWZ6R1S",
+      "display_name": "La epidemia invisible de los aceites de semillas",
+      "brands": [
+        "Pablo Alonso González"
+      ],
+      "stores": [
+        "Amazon"
+      ],
+      "quantity": "Kindle / Tapa blanda · Español",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Tercer volumen de la serie «Ray Peat y el enfoque bioenergético» en español, dedicado a la historia, bioquímica e impacto metabólico de los aceites poliinsaturados (PUFA).",
+      "ingredients_text": "Libro en español (serie Ray Peat y el enfoque bioenergético, n.º 3): La epidemia invisible de los aceites de semillas: Historia, bioquímica y salud metabólica.",
+      "ingredients_source": "curated",
+      "image_url": "https://m.media-amazon.com/images/I/71fTL6xD2QL._SL1500_.jpg",
+      "amazon_url": "https://www.amazon.es/dp/B0GZWZ6R1S",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 63
+    },
+    {
+      "category_id": "libros",
+      "code": "rp-generative-energy",
+      "display_name": "Generative Energy: Protecting and Restoring the Wholeness of Life",
+      "brands": [
+        "Ray Peat"
+      ],
+      "stores": [
+        "raypeat.com"
+      ],
+      "quantity": "Inglés · 1994",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Obra central de Ray Peat sobre bioenergética: tiroides, esteroides, estrés de la oscuridad, artritis, fertilidad y su visión holística de la biología.",
+      "ingredients_text": "Libro original de Ray Peat en inglés (Ray Peat Publishing). Disponible por pedido directo en raypeat.com/products.shtml.",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "store_url": "https://raypeat.com/products.shtml",
+      "off_url": null,
+      "amazon_url": null,
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 55
+    },
+    {
+      "category_id": "libros",
+      "code": "rp-from-pms-to-menopause",
+      "display_name": "From PMS to Menopause: Female Hormones in Context",
+      "brands": [
+        "Ray Peat"
+      ],
+      "stores": [
+        "raypeat.com"
+      ],
+      "quantity": "Inglés · 1997",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Libro de referencia de Ray Peat sobre estrógenos, progesterona, tiroides, osteoporosis, aceites insaturados, hierro y dieta bioenergética.",
+      "ingredients_text": "Libro original de Ray Peat en inglés (190 págs., Ray Peat Publishing). Disponible por pedido directo en raypeat.com/products.shtml.",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "store_url": "https://raypeat.com/products.shtml",
+      "off_url": null,
+      "amazon_url": null,
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 54
+    },
+    {
+      "category_id": "libros",
+      "code": "rp-nutrition-for-women",
+      "display_name": "Nutrition for Women",
+      "brands": [
+        "Ray Peat"
+      ],
+      "stores": [
+        "raypeat.com"
+      ],
+      "quantity": "Inglés · 1981",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Recopilación de artículos breves de Ray Peat sobre hormonas, estrés, embarazo, envejecimiento, artritis y nutrición práctica.",
+      "ingredients_text": "Libro original de Ray Peat en inglés (Ray Peat Publishing). Disponible por pedido directo en raypeat.com/products.shtml.",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "store_url": "https://raypeat.com/products.shtml",
+      "off_url": null,
+      "amazon_url": null,
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 53
+    },
+    {
+      "category_id": "libros",
+      "code": "rp-mind-and-tissue",
+      "display_name": "Mind and Tissue: Russian Research Perspectives on the Human Brain",
+      "brands": [
+        "Ray Peat"
+      ],
+      "stores": [
+        "raypeat.com"
+      ],
+      "quantity": "Inglés",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Ensayo de Ray Peat sobre neurofisiología, tradición científica rusa, percepción, sueño, energía celular y conciencia.",
+      "ingredients_text": "Libro original de Ray Peat en inglés (Ray Peat Publishing). Disponible por pedido directo en raypeat.com/products.shtml.",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "store_url": "https://raypeat.com/products.shtml",
+      "off_url": null,
+      "amazon_url": null,
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 52
+    },
+    {
+      "category_id": "libros",
+      "code": "rp-progesterone-orthomolecular",
+      "display_name": "Progesterone in Orthomolecular Medicine",
+      "brands": [
+        "Ray Peat"
+      ],
+      "stores": [
+        "raypeat.com"
+      ],
+      "quantity": "Inglés · 1993",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Monografía concisa de Ray Peat sobre progesterona, tiroides, efecto Warburg, dosificación y desequilibrios hormonales.",
+      "ingredients_text": "Libro original de Ray Peat en inglés (64 págs., Ray Peat Publishing). Disponible por pedido directo en raypeat.com/products.shtml.",
+      "ingredients_source": "curated",
+      "image_url": null,
+      "store_url": "https://raypeat.com/products.shtml",
+      "off_url": null,
+      "amazon_url": null,
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 51
+    },
+    {
+      "category_id": "salsas",
+      "code": "8410066108572",
+      "display_name": "Tomate frito con aceite de oliva virgen extra (Orlando)",
+      "brands": [
+        "Orlando"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "350 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva fibra añadida sin especificar origen",
+      "motivo": "Sin aceites de semillas ni almidón modificado (a diferencia del Orlando clásico): usa aceite de oliva virgen extra con sofrito de cebolla y ajo, solo añade fibra al final.",
+      "ingredients_text": "Tomate (170 g por 100 g de tomate frito), aceite de oliva virgen extra (3,5 %) (sofrito con cebollas y ajos frescos), azúcar, sal y fibra.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8410066108572.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410066108572",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/tomate-frito-con-aceite-de-oliva-390-g/12586",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9985
+    },
+    {
+      "category_id": "salsas",
+      "code": "87157246",
+      "display_name": "Kétchup (Heinz)",
+      "brands": [
+        "Heinz"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "Dia",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "460 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Receta clásica en España con azúcar (sin jarabe de glucosa-fructosa), sin almidón modificado, sin conservantes y sin edulcorantes.",
+      "ingredients_text": "Tomates (132–148 g por 100 g de ketchup), vinagre de alcohol, azúcar, sal, extractos de especia y hierba aromática (contiene apio), especias.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/87157246.webp",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/ketchup-460-g/87762",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9984
+    },
+    {
+      "category_id": "refrescos",
+      "code": "8410749001107",
+      "display_name": "Agua mineral con gas (Vichy Catalán)",
+      "brands": [
+        "Vichy Catalán"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "1 L",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Agua mineral natural carbónica sin saborizantes ni edulcorantes, rica en bicarbonato (2.081 mg/l) y sodio natural. Solo la clásica (las de sabores llevan edulcorantes).",
+      "ingredients_text": "Agua mineral natural con gas carbónico añadido (bicarbonatos 2.081 mg/l, sodio 1.097 mg/l, cloruros 584 mg/l, potasio 50,7 mg/l).",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A06887_00.jpg?t=20261120030111",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/agua-con-gas-1-l/6887",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9980
+    },
+    {
+      "category_id": "refrescos",
+      "code": "5449000000996",
+      "display_name": "Coca-Cola Sabor Original",
+      "brands": [
+        "Coca-Cola"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "Dia",
+        "El Corte Inglés",
+        "Eroski",
+        "Mercadona"
+      ],
+      "quantity": "33 cl",
+      "tier": "con_matiz",
+      "matiz": "Lleva ácido fosfórico (E-338) y colorante E-150d",
+      "motivo": "En España lleva azúcar (sacarosa), sin jarabe de maíz ni edulcorantes artificiales, con cafeína y CO₂. Solo la versión Original (Zero y Light llevan edulcorantes).",
+      "ingredients_text": "Agua carbonatada, azúcar, colorante E-150d, acidulante (ácido fosfórico), aromas naturales y aroma cafeína.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A01251_00.jpg?t=20261104070905",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/refresco-de-cola-lata-33-cl/1251",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9979
+    },
+    {
+      "category_id": "refrescos",
+      "code": "9002490100070",
+      "display_name": "Red Bull Energy Drink Original",
+      "brands": [
+        "Red Bull"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "Dia",
+        "El Corte Inglés",
+        "Eroski",
+        "Mercadona"
+      ],
+      "quantity": "25 cl",
+      "tier": "con_matiz",
+      "matiz": "Lleva ácido cítrico, aromas y colorante caramelo",
+      "motivo": "Versión original con sacarosa y glucosa, sin edulcorantes ni gomas; aporta cafeína, taurina y vitaminas B (niacina, B5, B6, B12). Solo el normal (el Sin Azúcar lleva edulcorantes y goma xantana).",
+      "ingredients_text": "Agua, sacarosa, glucosa, acidulante (ácido cítrico), dióxido de carbono, taurina (0,4 %), reguladores de acidez (carbonatos de sodio, carbonato magnésico), cafeína (0,03 %), vitaminas (niacina, ácido pantoténico, B6, B12), aromas, colorantes (caramelo, riboflavina).",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A04116_00.jpg?t=20261106030037",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/bebida-energetica-25-cl/4116",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9978
+    },
+    {
+      "category_id": "refrescos",
+      "code": "8423453918890",
+      "display_name": "Bebida energética original (Contact)",
+      "brands": [
+        "Contact"
+      ],
+      "stores": [
+        "BM",
+        "Consum"
+      ],
+      "quantity": "25 cl",
+      "tier": "con_matiz",
+      "matiz": "Lleva ácido cítrico, aromas y colorante E-150d",
+      "motivo": "Alternativa económica al Red Bull en BM y Consum con azúcar real (sin edulcorantes ni gomas), taurina (0,36 %), cafeína (0,03 %) y vitaminas B. Solo la versión normal (la Zero/Light lleva edulcorantes).",
+      "ingredients_text": "Agua carbonatada, azúcar, acidulante (ácido cítrico), taurina (0,36 %), corrector de acidez (citratos de sodio), cafeína (0,03 %), glucuronolactona, colorante (E-150d), vitaminas (niacina, B6, ácido pantoténico, riboflavina, B12), aromas.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A38991_00.jpg?t=20261126030247",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/bebida-energetica-25-cl/38991",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9977
+    },
+    {
+      "category_id": "refrescos",
+      "code": "8002270646799",
+      "display_name": "Sanpellegrino Aranciata (naranja)",
+      "brands": [
+        "Sanpellegrino"
+      ],
+      "stores": [
+        "Alcampo",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "33 cl",
+      "tier": "con_matiz",
+      "matiz": "Zumo a partir de concentrado · aroma natural",
+      "motivo": "Refresco italiano de naranja con 16 % de zumo y azúcar real, sin edulcorantes artificiales, sin gomas y sin conservantes (E-202/E-211).",
+      "ingredients_text": "Agua, zumo de naranja a partir de concentrado (16 %), azúcar, anhídrido carbónico, zumo concentrado de limón, extracto de naranja (0,1 %), aroma natural de naranja.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/02eef2e0-738d-4340-b961-4929d2d7fab2/500x500.jpg",
+      "off_url": null,
+      "store_url": "https://www.compraonline.alcampo.es/products/sanpellegrino-agua-con-gas-y-zumo-de-naranja-lata-33-cl/195523",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9976
+    },
+    {
+      "category_id": "refrescos",
+      "code": "8002270626791",
+      "display_name": "Sanpellegrino Limonata (limón)",
+      "brands": [
+        "Sanpellegrino"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "33 cl",
+      "tier": "con_matiz",
+      "matiz": "Zumo a partir de concentrado · aroma natural",
+      "motivo": "Refresco italiano de limón con 16 % de zumo y azúcar real, sin edulcorantes artificiales, sin gomas y sin conservantes.",
+      "ingredients_text": "Agua, zumo de limón a partir de concentrado (16 %), azúcar, anhídrido carbónico, extracto de limón, aroma natural de limón.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A38841_00.jpg?t=20261114030322",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/bebida-con-zumo-natural-de-limon-33-cl/38841",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9975
+    },
+    {
+      "category_id": "refrescos",
+      "code": "5060108450003",
+      "display_name": "Tónica Premium Indian (Fever-Tree)",
+      "brands": [
+        "Fever-Tree"
+      ],
+      "stores": [
+        "Alcampo",
+        "Carrefour",
+        "Consum",
+        "El Corte Inglés"
+      ],
+      "quantity": "20 cl",
+      "tier": "con_matiz",
+      "matiz": "Lleva ácido cítrico y aromas naturales",
+      "motivo": "Tónica con agua de manantial, azúcar real y quinina natural, sin los edulcorantes artificiales que mete la tónica Schweppes en lata.",
+      "ingredients_text": "Agua de manantial, azúcar, anhídrido carbónico, acidulante (ácido cítrico), aromas naturales incluyendo quinina.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7423051_001.jpg?t=20230729040001",
+      "off_url": null,
+      "store_url": "https://tienda.consum.es/es/p/tonica-indian-botella-de-cristal/7423051",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9974
+    },
+    {
+      "category_id": "refrescos",
+      "code": "5449000229168",
+      "display_name": "Appletiser",
+      "brands": [
+        "Appletiser"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Eroski"
+      ],
+      "quantity": "250 ml",
+      "tier": "con_matiz",
+      "matiz": "Zumo a partir de concentrado; gasificado",
+      "motivo": "100 % zumo de manzana gasificado con CO₂, sin azúcares añadidos, sin edulcorantes ni conservantes.",
+      "ingredients_text": "Zumo de manzana a partir de concentrado (100 %) y gasificante (dióxido de carbono).",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/300x300/A88665_00.jpg?t=20261201030206",
+      "off_url": "https://es.openfoodfacts.org/producto/5449000229168",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/zumo-de-manzana-25-cl/88665",
+      "last_modified": "2026-12-02",
+      "unique_scans_n": 9973
+    },
+    {
+      "category_id": "helados",
+      "code": "3415581162936",
+      "display_name": "Helado de dulce de leche (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "460 ml",
+      "tier": "con_matiz",
+      "matiz": "Lleva jarabe de glucosa, pectinas y aroma natural",
+      "motivo": "Base láctea con nata (31 %), leche, yema de huevo y manteca de coco; sin gomas, sin lecitina ni aceites de semillas.",
+      "ingredients_text": "Nata pasterizada (31 %), leche evaporada desnatada, azúcar, leche evaporada, yema de huevo, jarabe de glucosa, manteca de coco, sal, aroma natural de vainilla, gelificante (pectinas).",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A32621_00.jpg?t=20261128030220",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581162936",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/helado-de-dulce-de-leche-tarrina-460-ml/32621",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9972
+    },
+    {
+      "category_id": "helados",
+      "code": "3415581113938",
+      "display_name": "Helado Belgian Chocolate / Chocolate belga (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "460 ml",
+      "tier": "aceptable",
+      "matiz": "Lleva lecitina de soja (último ingrediente) y aromas naturales",
+      "motivo": "Nata (27,4 %), leche, yema de huevo, pasta y manteca de cacao sin gomas ni aceites vegetales; entra en Aceptable porque el chocolate lleva lecitina de soja al final.",
+      "ingredients_text": "Nata pasterizada (27,4 %), azúcar, leche evaporada desnatada, agua, pasta de cacao, yema de huevo, mantequilla concentrada, cacao en polvo, manteca de cacao, aromas naturales de vainilla, emulgente (lecitina de soja).",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A31588_00.jpg?t=20261201030205",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581113938",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/helado-chocolate-belga-tarrina-460-ml/31588",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9971
+    },
+    {
+      "category_id": "helados",
+      "code": "3415581114935",
+      "display_name": "Helado Salted Caramel / Caramelo salado (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "460 ml",
+      "tier": "aceptable",
+      "matiz": "Lleva jarabe de glucosa, lecitinas, fibra de cítricos y pectinas",
+      "motivo": "Nata (24,6 %), mantequilla, manteca de coco y yema de huevo sin gomas ni aceites de semillas; entra en Aceptable por el jarabe de glucosa, las lecitinas y la fibra de cítricos.",
+      "ingredients_text": "Nata pasterizada (24,6 %), agua, leche condensada desnatada con contenido reducido de lactosa, azúcar, jarabe de glucosa, leche condensada, yema de huevo, leche condensada desnatada, mantequilla salada, manteca de coco, mantequilla, sal, fibra de cítricos, emulgente (lecitinas), gasificante (carbonato ácido de sodio), gelificante (pectinas), aromas naturales de vainilla.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A63668_00.jpg?t=20261127030250",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581114935",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/helado-salted-caramel-tarrina-460-ml/63668",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9970
+    },
+    {
+      "category_id": "zumos",
+      "code": "aldi-riodoro-mandarina-1l",
+      "display_name": "Zumo de mandarina exprimido (Rio d'Oro)",
+      "brands": [
+        "Rio d'Oro"
+      ],
+      "stores": [
+        "Aldi"
+      ],
+      "quantity": "1 L",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "100 % zumo exprimido directo de mandarina, sin azúcar añadido ni aditivos.",
+      "ingredients_text": "Zumo de mandarina exprimido 100 %.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/aldi-riodoro-mandarina-1l.webp",
+      "off_url": null,
+      "store_url": "https://www.aldi.es/productos/bebidas/zumos.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9969
+    },
+    {
+      "category_id": "helados",
+      "code": "3415581126105",
+      "display_name": "Helado de té verde Matcha (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "460 ml",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo 6 ingredientes (nata 35,2 %, agua, leche evaporada desnatada, azúcar, yema de huevo y té verde), sin gomas ni emulgentes.",
+      "ingredients_text": "Nata pasterizada (35,2 %), agua, leche evaporada desnatada, azúcar, yema de huevo, té verde en polvo (1,6 %).",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/341/558/112/6105/front_fr.42.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581126105",
+      "store_url": "https://www.elcorteingles.es/supermercado/B001018952008987-haagen-dazs-helado-de-te-verde-tarrina-460-ml/",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9968
+    },
+    {
+      "category_id": "helados",
+      "code": "3415581165937",
+      "display_name": "Helado de mango y frambuesa (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "460 ml",
+      "tier": "con_matiz",
+      "matiz": "Lleva pectinas, zumo concentrado y aromas naturales",
+      "motivo": "Nata (31 %), leche, yema de huevo y puré de mango y frambuesa, sin gomas, sin lecitina y sin aceites vegetales.",
+      "ingredients_text": "Nata pasterizada (31 %), azúcar, leche evaporada desnatada, puré de mango (12 %), puré de frambuesa (5 %), yema de huevo, puré de mora, zumo de naranja concentrado, zumo de limón concentrado, gelificante (pectinas), aromas naturales.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A07693_00.jpg?t=20261126031217",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581165937",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/helado-de-mango-y-frambuesa-tarrina-460-ml/7693",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9967
+    },
+    {
+      "category_id": "helados",
+      "code": "3415581122930",
+      "display_name": "Helado de nuez de macadamia (Häagen-Dazs)",
+      "brands": [
+        "Häagen-Dazs"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "460 ml",
+      "tier": "con_matiz",
+      "matiz": "Lleva jarabe de glucosa, nueces de macadamia y aroma natural",
+      "motivo": "Nata (35 %), leche, yema, mantequilla y manteca de coco sin gomas ni aceites de semillas; la macadamia es el fruto seco más bajo en PUFA.",
+      "ingredients_text": "Nata pasterizada (35 %), leche evaporada desnatada, azúcar, yema de huevo, jarabe de glucosa, nueces de macadamia, manteca de coco, mantequilla, gasificante (carbonatos de sodio), sal, aroma natural de vainilla.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A31589_00.jpg?t=20261126030438",
+      "off_url": "https://es.openfoodfacts.org/producto/3415581122930",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/helado-de-nuez-macadamia-tarrina-460-ml/31589",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9966
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8402001047091",
+      "display_name": "Carrilladas de cerdo al vino (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "700 g",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva (no AOVE) · almidón de maíz · sulfitos del vino",
+      "motivo": "77 % carrillada de cerdo rica en colágeno guisada solo con aceite de oliva, verduras y vino oloroso; sin aceites de semillas, gomas, glutamato ni nitritos.",
+      "ingredients_text": "Carrilladas de cerdo (77 %) (carrillada de cerdo, sal, especias), salsa (23 %) [agua, cebolla, tomate frito (tomate, aceite de oliva, azúcar, sal, ajo), almidón de maíz, zanahoria, vino oloroso (2,3 %) (contiene sulfitos), aceite de oliva, azúcar caramelizado, sal, ajo, especias].",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/a253662ae5bbd2c203b5302f61b43551.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/21554/carrilladas-cerdo-vino-paquete",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9965
+    },
+    {
+      "category_id": "pan-tortillas",
+      "code": "8402001036163",
+      "display_name": "Masa fresca de pizza (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "260 g",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva (no AOVE) · contiene gluten",
+      "motivo": "Solo harina de trigo, agua, aceite de oliva (3,8 %), sal, alcohol (se evapora al hornear) y levadura; sin girasol, palma ni emulgentes.",
+      "ingredients_text": "Harina de trigo, agua, aceite de oliva (3,8 %), sal, alcohol y levadura.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/d5ba64cc5c3fccf0c4575b61fb71040d.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/13985/masa-fresca-pizza-hacendado",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9962
+    },
+    {
+      "category_id": "pan-tortillas",
+      "code": "8410762223029",
+      "display_name": "Masa de pizza fina con aceite de oliva (Casa Tarradellas)",
+      "brands": [
+        "Casa Tarradellas"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "Dia",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "260 g",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva (no AOVE) · contiene gluten",
+      "motivo": "Harina de trigo, agua, aceite de oliva (3,8 %), sal, alcohol (se evapora al hornear) y levadura; sin aceites de semillas ni gomas.",
+      "ingredients_text": "Harina de trigo, agua, aceite de oliva (3,8 %), sal, alcohol y levadura.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A42292_00.jpg?t=20261126030854",
+      "off_url": "https://es.openfoodfacts.org/producto/8410762223029",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/masa-de-pizza-260-g/42292",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9961
+    },
+    {
+      "category_id": "quesos",
+      "code": "8402001025778",
+      "display_name": "Queso rallado Emmental para gratinar (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "200 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar",
+      "motivo": "Queso rallado 100 % queso (leche, sal, fermentos y coagulante) sin almidón ni celulosa antiaglomerante ni conservantes.",
+      "ingredients_text": "Leche pasterizada de vaca (origen: Francia), sal, fermentos lácticos y coagulante.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/bfc088bcd08f0dc6e421323e51b5d9fa.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/22216/queso-rallado-emmental-gratinar-hacendado-paquete",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9960
+    },
+    {
+      "category_id": "quesos",
+      "code": "8008706602285",
+      "display_name": "Queso Parmigiano Reggiano DOP rallado (Ferrarini)",
+      "brands": [
+        "Ferrarini"
+      ],
+      "stores": [
+        "BM",
+        "Consum"
+      ],
+      "quantity": "60 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar en etiqueta (DOP Parmigiano)",
+      "motivo": "Parmigiano Reggiano DOP rallado solo con leche de vaca, sal y cuajo; sin antiaglomerantes (almidón/celulosa) ni lisozima.",
+      "ingredients_text": "Leche de vaca, sal, cuajo.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A78259_00.jpg?t=20261130030106",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/queso-parmesano-rallado-60-g/78259",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9959
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8421691407930",
+      "display_name": "Kéfir natural (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "500 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo leche entera pasteurizada, cultivos de kéfir y fermentos lácticos, sin gomas ni leche en polvo.",
+      "ingredients_text": "Leche entera pasteurizada, cultivos microbianos de kéfir, fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw13986400/Assets/040793_C1C1/large/5/0/9/c/509cd403b54c3410f3d97b78e911b6c68c8bf4a1_040793_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691407930",
+      "store_url": "https://www.ahorramas.com/kefir-alipende-500g-natural-40793.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9949
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8421691854086",
+      "display_name": "Yogur griego natural cremoso (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 kg",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo leche entera pasteurizada, nata y fermentos lácticos, sin leche en polvo ni espesantes.",
+      "ingredients_text": "Leche entera pasteurizada, nata y fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw283a9203/Assets/085408_C1C1/large/e/5/9/4/e59455a01f05b7c2ad8e59fff9a5543ccc53ed47_085408_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691854086",
+      "store_url": "https://www.ahorramas.com/yogur-griego-natural-cremoso-alipende-1kg-85408.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9948
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8421691486812",
+      "display_name": "Leche entera sin lactosa (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "Sin lactosa (lactasa) · vitaminas añadidas",
+      "motivo": "Leche entera de vaca origen España sin fosfatos ni estabilizantes; lleva lactasa y vitaminas A, D, E y B9.",
+      "ingredients_text": "Leche entera de vaca, lactasa, vitaminas A, D, E y ácido fólico. Origen de la leche: España.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw534819c9/Assets/048681_C1C1/large/f/c/9/b/fc9bf78d96a025b71fe6254e6c9f99840f06f33c_048681_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691486812",
+      "store_url": "https://www.ahorramas.com/leche-sin-lactosa-alipende-1l-entera-48681.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9947
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8421691694378",
+      "display_name": "Yogur natural (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "750 g (6 × 125 g)",
+      "tier": "con_matiz",
+      "matiz": "Lleva leche en polvo añadida",
+      "motivo": "Yogur natural origen España sin gomas ni edulcorantes; lleva leche desnatada en polvo añadida.",
+      "ingredients_text": "Leche parcialmente desnatada (2,7 % MG), leche desnatada en polvo y fermentos lácticos. Origen de la leche: España.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/842/169/169/4378/front_es.3.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691694378",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9945
+    },
+    {
+      "category_id": "quesos",
+      "code": "8421691768550",
+      "display_name": "Queso blanco 0 % M.G. (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "250 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar",
+      "motivo": "Solo leche pasteurizada desnatada de vaca, sal y cuajo, sin conservantes ni gomas.",
+      "ingredients_text": "Leche pasteurizada desnatada de vaca, sal y cuajo.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw6fa1c26b/Assets/076855_C1C1/large/d/7/2/9/d7292e1286674b00a4c9ce2b5f88c0a58bfef35d_076855_C1C1.JPG",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691768550",
+      "store_url": "https://www.ahorramas.com/queso-blanco-0-materia-grasa-alipende-pack-4-uds-76855.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9944
+    },
+    {
+      "category_id": "quesos",
+      "code": "8421691698345",
+      "display_name": "Queso de oveja cortado (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "250 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar",
+      "motivo": "Solo leche termizada de oveja, fermentos lácticos, sal y cuajo, sin conservantes ni lisozima.",
+      "ingredients_text": "Leche termizada de oveja, fermentos lácticos, sal y cuajo.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw3744b3e7/Assets/069834_C1C1/large/3/2/0/e/320eaf0fbcf71ef402590c1ff38aaedaee44620b_069834_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691698345",
+      "store_url": "https://www.ahorramas.com/queso-de-oveja-ya-cortado-alipende-cuna-250g-69834.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9943
+    },
+    {
+      "category_id": "quesos",
+      "code": "8421691720190",
+      "display_name": "Queso Havarti light en lonchas (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "200 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo microbiano",
+      "motivo": "Solo leche semidesnatada pasteurizada, sal, fermentos lácticos y coagulante microbiano; sin conservantes ni fosfatos.",
+      "ingredients_text": "Leche semidesnatada pasteurizada de vaca, sal, fermentos lácticos y coagulante microbiano.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw807004df/Assets/072019_C1C1/large/4/d/9/a/4d9a4b1184fb2e526b47a6296bb902114444fa09_072019_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691720190",
+      "store_url": "https://www.ahorramas.com/queso-havarti-light-en-lonchas-alipende-200g-72019.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9942
+    },
+    {
+      "category_id": "quesos",
+      "code": "8421691705678",
+      "display_name": "Queso mezcla semicurado cortado (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "250 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar · lleva E-509",
+      "motivo": "Leche de vaca, oveja y cabra con fermentos, sal, cuajo y cloruro cálcico; sin lisozima ni conservantes.",
+      "ingredients_text": "Leche pasteurizada de vaca (65 % mín.), oveja (10 % mín.) y cabra (10 % mín.), fermentos lácticos, sal, cuajo y endurecedor (cloruro cálcico).",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw67d12535/Assets/070567_C1C1/large/6/e/2/b/6e2b098e86886cbbc4abf6a00b88642cf55ccf89_070567_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691705678",
+      "store_url": "https://www.ahorramas.com/queso-semicurado-ya-cortado-alipende-cuna-250g-70567.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9941
+    },
+    {
+      "category_id": "quesos",
+      "code": "8421691698383",
+      "display_name": "Queso mezcla curado cortado (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "250 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar · lleva E-509",
+      "motivo": "Leche de vaca, oveja y cabra con fermentos, sal, cuajo y cloruro de calcio; sin lisozima ni conservantes.",
+      "ingredients_text": "Leche pasteurizada de vaca (65 % mín.), oveja (10 % mín.) y cabra (10 % mín.), fermentos lácticos, sal, cuajo y endurecedor (cloruro de calcio).",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw6badbf43/Assets/069838_C1C1/large/5/8/2/f/582faf9ab0ba336572ec1f21bbecd699a36a1fc2_069838_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691698383",
+      "store_url": "https://www.ahorramas.com/queso-mezcla-curado-ya-cortado-alipende-cunas-250g-69838.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9940
+    },
+    {
+      "category_id": "quesos",
+      "code": "8421691699526",
+      "display_name": "Queso mezcla tierno cortado (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "250 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar · lleva E-509",
+      "motivo": "Leche española de vaca, oveja y cabra con fermentos, sal, cuajo y cloruro cálcico; sin conservantes.",
+      "ingredients_text": "Leche pasteurizada de vaca (65 % mín.), oveja (10 % mín.) y cabra (10 % mín.), fermentos lácticos, sal, cuajo y endurecedor (cloruro de calcio). Origen de la leche: España.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw41992916/Assets/069952_C1C1/large/f/9/5/0/f950813909b06a08b3849ff8c859ce2f699163e7_069952_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691699526",
+      "store_url": "https://www.ahorramas.com/queso-mezcla-tierno-ya-cortado-alipende-cuna-250g-69952.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9939
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8421691512894",
+      "display_name": "Atún claro al natural (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "Pack 6 (336 g)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo atún claro, agua y sal, sin aceites vegetales ni aditivos.",
+      "ingredients_text": "Atún claro, agua, sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw86285d7b/Assets/051289_C1C1/large/2/9/6/4/296416ad69e6e986ac02b5fb6e4c2d89f95a6865_051289_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691512894",
+      "store_url": "https://www.ahorramas.com/atun-claro-alipende-pack-6-al-natural-51289.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9938
+    },
+    {
+      "category_id": "zumos",
+      "code": "8421691851887",
+      "display_name": "Zumo de naranja 100 % exprimida (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 L",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "100 % naranja exprimida directa con pulpa, sin concentrados ni aditivos.",
+      "ingredients_text": "Naranja 100 % exprimida con pulpa.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/842/169/185/1887/front_es.22.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691851887",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9935
+    },
+    {
+      "category_id": "zumos",
+      "code": "8421691480216",
+      "display_name": "Zumo de tomate (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "A partir de concentrado",
+      "motivo": "Solo zumo de tomate a partir de concentrado y sal, sin azúcar añadido ni conservantes.",
+      "ingredients_text": "Zumo de tomate a partir de concentrado, sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dwf9077053/Assets/048021_C1C1/large/1/a/a/4/1aa4bbbd18686a81d61829d5d1348cc4d091337b_048021_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691480216",
+      "store_url": "https://www.ahorramas.com/zumo-de-tomate-alipende-brik-1l-48021.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9934
+    },
+    {
+      "category_id": "zumos",
+      "code": "8421691480094",
+      "display_name": "Zumo de melocotón y uva (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "A partir de concentrado",
+      "motivo": "100 % fruta (55 % puré de melocotón y 45 % zumo de uva concentrado), sin azúcar añadido ni aditivos.",
+      "ingredients_text": "Puré de melocotón (55 %) y zumo de uva a partir de concentrado (45 %).",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw01726a29/Assets/048009_C1C1/large/8/1/e/4/81e49309177ebcdae6a63f265c91d8db00c224fc_048009_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691480094",
+      "store_url": "https://www.ahorramas.com/zumo-de-melocoton-y-uva-alipende-brik-1l-48009.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9933
+    },
+    {
+      "category_id": "zumos",
+      "code": "8421691480087",
+      "display_name": "Zumo de piña y uva (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "A partir de concentrado",
+      "motivo": "100 % fruta (55 % piña y 45 % uva a partir de concentrado), sin azúcares añadidos ni conservantes.",
+      "ingredients_text": "Zumo de piña a partir de concentrado (55 %) y zumo de uva a partir de concentrado (45 %).",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw1d6b1b1c/Assets/048008_C1C1/large/3/4/2/e/342e5aee98d21cace1f8fc959148f457a7a26f5a_048008_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691480087",
+      "store_url": "https://www.ahorramas.com/zumo-de-pina-y-uva-alipende-brik-1l-48008.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9932
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691818989",
+      "display_name": "Alcachofas congeladas (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "500 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Ingrediente único: alcachofas congeladas sin aditivos.",
+      "ingredients_text": "Alcachofas.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dwf12b241b/Assets/081898_C1C1/large/6/9/9/a/699ae7017031fa3eeec839c4a9bbe8323048c827_081898_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691818989",
+      "store_url": "https://www.ahorramas.com/alcachofas-alipende-500g-81898.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9930
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691850941",
+      "display_name": "Pimiento rojo y verde en tiras (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "450 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo pimiento rojo y verde congelado, sin aceites ni aditivos.",
+      "ingredients_text": "Pimiento rojo y verde.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw64e11510/Assets/085094_C1C1/large/4/d/c/f/4dcf28487dc893b19fd8b5f2c2b2cb04ef386136_085094_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691850941",
+      "store_url": "https://www.ahorramas.com/mezcla-de-pimientos-rojos-y-verdes-alipende-450g-85094.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9929
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691848832",
+      "display_name": "Ajo troceado congelado (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "200 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Ingrediente único: ajo troceado sin aceites ni conservantes.",
+      "ingredients_text": "Ajo.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw1e0099d8/Assets/084883_C1C1/large/b/c/5/3/bc53d95beb83c3c8145cdd416b50bb4744e8a47b_084883_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691848832",
+      "store_url": "https://www.ahorramas.com/ajo-alipende-200g-troceado-84883.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9928
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691844872",
+      "display_name": "Verduras para sopa y puré (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 kg",
+      "tier": "con_matiz",
+      "matiz": "Incluye crucífera y vaina (cocinar bien)",
+      "motivo": "100 % hortalizas congeladas (patata, zanahoria, puerro, apio, judía verde, coliflor, pimiento y cebolla) sin aceites ni caldos añadidos.",
+      "ingredients_text": "Patata, zanahoria, puerro, apio, judía verde, coliflor, pimiento rojo y cebolla.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dwf300f1ac/Assets/084487_C1C1/large/c/1/d/a/c1da3adde4dcf64a004dbc50e95825ecefc7321d_084487_C1C1.png",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691844872",
+      "store_url": "https://www.ahorramas.com/verdura-para-sopa-alipende-1kg-84487.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9927
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691843417",
+      "display_name": "Brócoli congelado (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 kg",
+      "tier": "con_matiz",
+      "matiz": "Crucífera (cocinar bien)",
+      "motivo": "Ingrediente único: brócoli congelado sin aditivos.",
+      "ingredients_text": "Brócoli.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw6a16e333/Assets/084341_C1C1/large/3/0/1/0/30104896c98e10faa04a266d380e0f0de2ea0631_084341_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691843417",
+      "store_url": "https://www.ahorramas.com/brocoli-alipende-1kg-84341.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9926
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691845275",
+      "display_name": "Espinacas en hojas congeladas (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 kg",
+      "tier": "con_matiz",
+      "matiz": "Alto en oxalatos (cocinar bien)",
+      "motivo": "Ingrediente único: espinaca congelada sin salsas ni aceites.",
+      "ingredients_text": "Espinaca.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dwd58739b5/Assets/084527_C1C1/large/a/e/c/8/aec8b3c9ff6c8e00b065c302be87691afcb27cc8_084527_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691845275",
+      "store_url": "https://www.ahorramas.com/espinacas-en-hoja-alipende-1kg-en-porciones-84527.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9925
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691844896",
+      "display_name": "Guisantes finos congelados (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 kg",
+      "tier": "con_matiz",
+      "matiz": "Legumbre / vaina (más fibra fermentable)",
+      "motivo": "Ingrediente único: guisante congelado sin aditivos.",
+      "ingredients_text": "Guisante.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/842/169/184/4896/front_es.6.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691844896",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9924
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691844858",
+      "display_name": "Judías verdes planas congeladas (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "1 kg",
+      "tier": "con_matiz",
+      "matiz": "Legumbre / vaina (más fibra fermentable)",
+      "motivo": "Ingrediente único: judía verde congelada sin aditivos.",
+      "ingredients_text": "Judía verde.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/842/169/184/4858/front_es.18.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691844858",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9923
+    },
+    {
+      "category_id": "congelados",
+      "code": "8421691850460",
+      "display_name": "Habas baby congeladas (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "450 g",
+      "tier": "con_matiz",
+      "matiz": "Legumbre / vaina (más fibra fermentable)",
+      "motivo": "Ingrediente único: habas congeladas sin aditivos.",
+      "ingredients_text": "Habas.",
+      "ingredients_source": "curated",
+      "image_url": "https://www.ahorramas.com/dw/image/v2/BFNH_PRD/on/demandware.static/-/Sites-ahorramas-master/default/dw8663249d/Assets/085046_C1C1/large/f/4/f/c/f4fce8348f6875b2351f961cabfc29d3d5ced56b_085046_C1C1.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691850460",
+      "store_url": "https://www.ahorramas.com/habas-baby-alipende-450g-85046.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9922
+    },
+    {
+      "category_id": "salsas",
+      "code": "8421691817531",
+      "display_name": "Tumaca / Tomate rallado con AOVE (Alipende)",
+      "brands": [
+        "Alipende"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "2 × 185 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva lactato de calcio (E-327)",
+      "motivo": "Tomate rallado listo con AOVE (4 %), sal y lactato de calcio, sin aceites de semillas ni conservantes.",
+      "ingredients_text": "Tomate, aceite de oliva virgen extra (4 %), sal y antioxidante: lactato de calcio (E-327).",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/842/169/181/7531/front_es.6.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8421691817531",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9918
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8480024833563",
+      "display_name": "Leche entera sin lactosa (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "Sin lactosa (lactasa) · vitaminas añadidas",
+      "motivo": "Leche entera origen España sin fosfatos ni estabilizantes; lleva lactasa y vitaminas A, D, E y B9.",
+      "ingredients_text": "Leche entera de vaca, lactasa y vitaminas A, D, E y B9 (ácido fólico). Origen de la leche: España.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/483/3563/front_es.21.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024833563",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9914
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8480024649256",
+      "display_name": "Yogur griego natural (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "500 g (4 × 125 g)",
+      "tier": "con_matiz",
+      "matiz": "Lleva proteínas de la leche y lactosa añadidas",
+      "motivo": "Leche entera, nata y fermentos lácticos origen España sin gomas ni edulcorantes; añade proteínas lácteas.",
+      "ingredients_text": "Leche entera, nata, lactosa, proteínas de la leche, fermentos lácticos. Origen de la leche: España.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/464/9256/front_es.26.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024649256",
+      "store_url": "https://www.lupaonline.com/santander/catalog/product/view/id/6172/s/yogur-alteza-griego-natural-p-4x125-gramos/category/28/",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9912
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8480024649225",
+      "display_name": "Yogur natural (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "500 g (4 × 125 g)",
+      "tier": "con_matiz",
+      "matiz": "Lleva proteínas de la leche añadidas",
+      "motivo": "Leche parcialmente desnatada, proteínas de la leche y fermentos lácticos, sin gomas ni azúcares añadidos.",
+      "ingredients_text": "Leche parcialmente desnatada, proteínas de la leche, fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/464/9225/front_es.3.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024649225",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9911
+    },
+    {
+      "category_id": "quesos",
+      "code": "8480024813527",
+      "display_name": "Queso fresco de Burgos (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "4 uds",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar",
+      "motivo": "Solo leche pasteurizada de vaca, cuajo y sal, sin conservantes ni gomas.",
+      "ingredients_text": "Leche de vaca pasteurizada, cuajo y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/481/3527/front_es.4.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024813527",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9909
+    },
+    {
+      "category_id": "quesos",
+      "code": "8480024823267",
+      "display_name": "Queso azul (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "100 g",
+      "tier": "con_matiz",
+      "matiz": "Cuajo sin especificar · lleva E-509",
+      "motivo": "Leche de vaca y oveja, nata, proteínas lácteas, sal, cuajo, fermentos, cloruro cálcico y mohos; sin conservantes.",
+      "ingredients_text": "Leche de vaca (55 %), leche de oveja (30 %), nata, proteínas de la leche, sal, cuajo, fermentos lácticos, estabilizante: cloruro cálcico y mohos.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/482/3267/front_es.9.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024823267",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9907
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8480024737564",
+      "display_name": "Atún claro al natural (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "3 × 80 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo atún claro, agua y sal, sin aceites vegetales ni aditivos.",
+      "ingredients_text": "Atún claro, agua y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/473/7564/front_es.30.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024737564",
+      "store_url": "https://www.lupaonline.com/santander/atun-alteza-cl-nat-ro-85-fa-p3-171118",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9906
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8480024737496",
+      "display_name": "Berberechos al natural (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "63 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Marisco bajo en grasa solo con agua y sal, sin conservantes ni EDTA.",
+      "ingredients_text": "Berberechos, agua, sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/473/7496/front_es.4.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024737496",
+      "store_url": "https://www.lupaonline.com/santander/berberecho-alteza-natur-ol120-171330",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9905
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8480024737755",
+      "display_name": "Bonito del norte en aceite de oliva (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "200 g",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva (no virgen extra)",
+      "motivo": "Bonito del norte en aceite de oliva y sal, sin aceites de semillas ni aditivos.",
+      "ingredients_text": "Bonito del norte (atún blanco), aceite de oliva y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/473/7755/front_es.4.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024737755",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9904
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8480024737557",
+      "display_name": "Atún claro en aceite de oliva (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "240 g",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva (no virgen extra)",
+      "motivo": "Atún claro en aceite de oliva y sal, sin aceites de semillas ni aditivos.",
+      "ingredients_text": "Atún claro, aceite de oliva y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/473/7557/front_es.5.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024737557",
+      "store_url": "https://www.lupaonline.com/santander/atun-alteza-cl-ac-ol-ro65p6-fa-171390",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9903
+    },
+    {
+      "category_id": "zumos",
+      "code": "8480024829122",
+      "display_name": "Zumo de naranja exprimido (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "1 L",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "100 % zumo de naranja exprimido directo, sin concentrados ni aditivos.",
+      "ingredients_text": "Zumo de naranja exprimida.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/482/9122/front_es.6.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024829122",
+      "store_url": "https://www.lupaonline.com/santander/zumo-alteza-nrj-expr-c-p-bk-l-140288",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9902
+    },
+    {
+      "category_id": "zumos",
+      "code": "8480024831309",
+      "display_name": "Mosto tinto (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "A partir de concentrado · ácido cítrico y ascórbico",
+      "motivo": "Zumo de uva tinto sin azúcares añadidos ni conservantes, con ácido cítrico y vitamina C.",
+      "ingredients_text": "Zumo de uva a partir de concentrado, ácido cítrico, ácido ascórbico.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/483/1309/front_es.10.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024831309",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9901
+    },
+    {
+      "category_id": "zumos",
+      "code": "8480024831293",
+      "display_name": "Mosto blanco (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "A partir de concentrado · ácido cítrico y ascórbico",
+      "motivo": "Zumo de uva blanco sin azúcares añadidos ni conservantes, con ácido cítrico y vitamina C.",
+      "ingredients_text": "Zumo de uva a partir de concentrado, ácido cítrico, ácido ascórbico.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/483/1293/front_es.31.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024831293",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9900
+    },
+    {
+      "category_id": "congelados",
+      "code": "8480024820488",
+      "display_name": "Cebolla troceada congelada (Artiq)",
+      "brands": [
+        "Artiq"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "400 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Ingrediente único: cebolla picada congelada sin aceites ni aditivos.",
+      "ingredients_text": "Cebolla.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/482/0488/front_es.13.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024820488",
+      "store_url": "https://www.lupaonline.com/santander/cebolla-artiq-troceada-400-gr-195465",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9896
+    },
+    {
+      "category_id": "congelados",
+      "code": "8480024820501",
+      "display_name": "Judía verde plana congelada (Congelados de Navarra)",
+      "brands": [
+        "Congelados de Navarra"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "1 kg",
+      "tier": "con_matiz",
+      "matiz": "Legumbre / vaina (más fibra fermentable)",
+      "motivo": "Ingrediente único: judías verdes planas congeladas.",
+      "ingredients_text": "Judías verdes planas.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/482/0501/front_es.19.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024820501",
+      "store_url": "https://www.lupaonline.com/santander/judia-verde-plana-bolsa-kg-195054",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9895
+    },
+    {
+      "category_id": "congelados",
+      "code": "8480024815026",
+      "display_name": "Judía verde redonda congelada (Artiq)",
+      "brands": [
+        "Artiq"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "800 g",
+      "tier": "con_matiz",
+      "matiz": "Legumbre / vaina (más fibra fermentable)",
+      "motivo": "Ingrediente único: judías verdes redondas congeladas.",
+      "ingredients_text": "Judías verdes redondas.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/481/5026/front_es.5.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024815026",
+      "store_url": "https://www.lupaonline.com/santander/judia-artiq-verde-redonda-800g-196059",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9894
+    },
+    {
+      "category_id": "congelados",
+      "code": "8480024815033",
+      "display_name": "Guisantes finos congelados (Artiq)",
+      "brands": [
+        "Artiq"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "800 g",
+      "tier": "con_matiz",
+      "matiz": "Legumbre / vaina (más fibra fermentable)",
+      "motivo": "Ingrediente único: guisantes congelados sin aditivos.",
+      "ingredients_text": "Guisantes.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/481/5033/front_es.6.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024815033",
+      "store_url": "https://www.lupaonline.com/santander/guisante-artiq-fino-800-gr-196055",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9893
+    },
+    {
+      "category_id": "congelados",
+      "code": "8480024820426",
+      "display_name": "Menestra de verduras congelada (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Incluye crucíferas y vainas (cocinar bien)",
+      "motivo": "100 % verduras congeladas (zanahoria, guisante, coliflor, judía verde, alcachofa, coles de Bruselas y habas) sin salsas ni aceites.",
+      "ingredients_text": "Zanahoria (19 %), guisante (19 %), coliflor (19 %), judía verde troceada (19 %), alcachofa (10 %), coles de Bruselas (7 %) y habas (7 %).",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/482/0426/front_es.34.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024820426",
+      "store_url": "https://www.lupaonline.com/santander/menestra-alteza-verduras-400gr-195002",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9892
+    },
+    {
+      "category_id": "congelados",
+      "code": "8480024821607",
+      "display_name": "Salteado de verduras congelado (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Incluye crucífera y vaina (cocinar bien)",
+      "motivo": "100 % verduras congeladas (judía verde, pimiento rojo, cebolla, champiñón y brócoli) sin aceites vegetales.",
+      "ingredients_text": "Judía verde troceada (40 %), pimiento rojo (19 %), cebolla (19 %), champiñón cultivado (13 %) y brócoli.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/482/1607/front_es.29.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024821607",
+      "store_url": "https://www.lupaonline.com/santander/salteado-alteza-verduras-400gr-195009",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9891
+    },
+    {
+      "category_id": "salsas",
+      "code": "8480024744494",
+      "display_name": "Tomate triturado (Alteza)",
+      "brands": [
+        "Alteza"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva ácido cítrico",
+      "motivo": "99,35 % tomate natural con sal y ácido cítrico, sin aceites vegetales ni conservantes.",
+      "ingredients_text": "Tomate (99,35 %), sal, acidulante (ácido cítrico).",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/848/002/474/4494/front_es.5.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8480024744494",
+      "store_url": "https://www.lupaonline.com/santander/tomate-alteza-triturad-nat-400-183013",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9890
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "ahorramas-91399",
+      "display_name": "Filetes de melva en aceite de oliva (Orbe)",
+      "brands": [
+        "Orbe"
+      ],
+      "stores": [
+        "Ahorramás"
+      ],
+      "quantity": "81 g",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva (no virgen extra)",
+      "motivo": "Filetes de melva (túnido magro) en aceite de oliva y sal, sin aceites de semillas ni aditivos.",
+      "ingredients_text": "Filetes de melva, aceite de oliva y sal.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/ahorramas-91399.webp",
+      "off_url": null,
+      "store_url": "https://www.ahorramas.com/melva-en-filetes-con-aceite-de-oliva-orbe-81g-91399.html",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9889
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8480000087225",
+      "display_name": "Crema de verduras con AOVE en bol (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "350 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Bol listo para calentar solo con verduras (48 %), agua, guisante, aceite de oliva virgen extra y sal; sin almidones, gomas ni aceites de semillas.",
+      "ingredients_text": "Verduras 48 % (patata, zanahoria, calabacín, calabaza, acelga, puerro, judía verde, berza), agua, guisante, aceite de oliva virgen extra, sal.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/84004f26c61b916e664619ebaa88a44f.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/8722/crema-verduras-hacendado-bol",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9888
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8433329096911",
+      "display_name": "Crema de verduras con AOVE (El Corte Inglés)",
+      "brands": [
+        "El Corte Inglés"
+      ],
+      "stores": [
+        "El Corte Inglés"
+      ],
+      "quantity": "400 ml",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "65 % hortalizas, agua, aceite de oliva virgen extra (4 %), especias y sal; sin almidones, aromas ni aceites vegetales.",
+      "ingredients_text": "Hortalizas 65 % (calabacín, zanahoria, puerro, patata, cebolla), agua, aceite de oliva virgen extra (4 %), especias, sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/843/332/909/6911/front_en.35.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8433329096911",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9887
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8431876299243",
+      "display_name": "Pata de pulpo cocido (Carrefour)",
+      "brands": [
+        "Carrefour"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "250 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Pulpo cocido listo para calentar o servir solo con sal y laurel; proteína marina magra sin fosfatos ni aceites.",
+      "ingredients_text": "Pulpo (Octopus vulgaris), sal y laurel.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/843/187/629/9243/front_es.10.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8431876299243",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9886
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8425526235781",
+      "display_name": "Pata de pulpo cocido (Antonio & Ricardo)",
+      "brands": [
+        "Antonio & Ricardo"
+      ],
+      "stores": [
+        "BM"
+      ],
+      "quantity": "210–240 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Pulpo cocido listo para consumir solo con sal y laurel, sin fosfatos ni aditivos.",
+      "ingredients_text": "Pulpo, sal, laurel.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/842/552/623/5781/front_es.3.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8425526235781",
+      "store_url": null,
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9885
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8480000134998",
+      "display_name": "Crema de calabaza con nata y mantequilla (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "500 ml",
+      "tier": "con_matiz",
+      "matiz": "Lleva almidón y aromas naturales",
+      "motivo": "Crema de calabaza hecha con nata y mantequilla en lugar de aceites de semillas; sin gomas ni extracto de levadura.",
+      "ingredients_text": "Hortalizas (calabaza 59,2 %, zanahoria, patata, cebolla) 49 %, agua, nata, almidón, mantequilla, sal, aromas naturales (contienen apio y leche).",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/bac2668c48c9709038fd8723a17488c9.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/13499/crema-calabaza-hacendado-brick",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9884
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8402001021039",
+      "display_name": "Crema de verduras en brick (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "500 ml",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva (no AOVE) · lleva almidón",
+      "motivo": "Verduras (43 %) con aceite de oliva, especia, almidón y sal; sin aceites de semillas, gomas ni glutamato.",
+      "ingredients_text": "Agua, hortalizas 43 % (zanahoria, cebolla, patata, judía verde, espinaca, calabacín, puerro y calabaza), aceite de oliva, especia, almidón y sal.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/2ae243e8f790af2975eacc75f302b24d.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/60308/crema-verduras-hacendado-brick",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9883
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8410300357537",
+      "display_name": "Crema casera de calabaza con AOVE (Gallina Blanca)",
+      "brands": [
+        "Gallina Blanca"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Dia",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "500 ml",
+      "tier": "con_matiz",
+      "matiz": "Lleva almidón de maíz",
+      "motivo": "Calabaza, zanahoria, cebolla, aceite de oliva virgen extra (2,5 %), almidón de maíz y sal; sin aceites de semillas, gomas ni glutamato.",
+      "ingredients_text": "Agua, calabaza 26 %, zanahoria 14 %, cebolla 10 %, aceite de oliva virgen extra 2,5 %, almidón de maíz y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A80421_00.jpg?t=20261118030208",
+      "off_url": "https://es.openfoodfacts.org/producto/8410300357537",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/crema-casera-de-calabaza-500-ml/80421",
+      "last_modified": "2026-12-03",
+      "unique_scans_n": 9882
+    },
+    {
+      "category_id": "quesos",
+      "code": "8410285102870",
+      "display_name": "Queso crema untable 100 % natural (El Ventero)",
+      "brands": [
+        "El Ventero"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "180 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo 4 ingredientes (leche pasteurizada, nata, sal y fermentos lácticos), sin gomas, carragenanos ni estabilizantes.",
+      "ingredients_text": "Leche pasteurizada, nata pasteurizada (leche), sal y fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A04817_00.jpg?t=20261201030407",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/queso-crema-180-g/4817",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9881
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8402001059056",
+      "display_name": "Rosquillas de mantequilla (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Caja",
+      "tier": "con_matiz",
+      "matiz": "Contiene gluten (harina de trigo)",
+      "motivo": "Solo 5 ingredientes (harina de trigo, mantequilla concentrada equiv. 35 % mantequilla, azúcar, huevo y sal); sin aceites vegetales, sin gasificantes ni aditivos.",
+      "ingredients_text": "Harina de trigo, 29 % mantequilla concentrada (equivalente a 35 % de mantequilla), azúcar, huevo, sal.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/f73177df7cc426cde2eac92c4fed38a5.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/18145/rosquillas-mantequilla-hacendado-caja",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9880
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "3178530427202",
+      "display_name": "Galletas Palets Bretons de mantequilla (St Michel)",
+      "brands": [
+        "St Michel"
+      ],
+      "stores": [
+        "Alcampo",
+        "Carrefour",
+        "Dia",
+        "El Corte Inglés"
+      ],
+      "quantity": "150 g",
+      "tier": "con_matiz",
+      "matiz": "Contiene gluten · gasificantes y ácido cítrico",
+      "motivo": "Receta tradicional francesa con 30 % de mantequilla pura, huevos, azúcar y harina de trigo; sin aceites de semillas, palma ni conservantes.",
+      "ingredients_text": "Harina de trigo (52 %), mantequilla (30 %), azúcar, huevos, sal, gasificantes (carbonatos de amonio y de sodio, ácido cítrico).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/3178530427202.webp",
+      "off_url": null,
+      "store_url": "https://www.dia.es/galletas-cereales-y-mermeladas/galletas-clasicas-y-digestive/p/6547",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9879
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8480000145819",
+      "display_name": "Galletas de mantequilla belgas (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Caja",
+      "tier": "con_matiz",
+      "matiz": "Contiene gluten · almidón de trigo y gasificante",
+      "motivo": "Galletas hechas con mantequilla (18 %), huevo entero y azúcar; sin aceite de palma, girasol ni conservantes.",
+      "ingredients_text": "Harina de trigo, azúcar, mantequilla (18 %), huevo entero, almidón de trigo, sal, gasificante (carbonatos de amonio).",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/54465354f40024cfb25d5af62dbe7132.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/14581/galletas-mantequilla-hacendado-belgas-caja",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9878
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "3045320052244",
+      "display_name": "Galletas Palets de mantequilla (Bonne Maman)",
+      "brands": [
+        "Bonne Maman"
+      ],
+      "stores": [
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "125 g",
+      "tier": "con_matiz",
+      "matiz": "Contiene gluten · leche en polvo y gasificantes",
+      "motivo": "31 % mantequilla pura, harina de trigo, azúcar y huevos; sin aceite de palma, girasol ni emulgentes.",
+      "ingredients_text": "Harina de trigo candeal, mantequilla (31 %), azúcar, huevos, sal, gasificantes (carbonatos de sodio y ácido cítrico), leche desnatada en polvo.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A33499_00.jpg?t=20261126030735",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/galleta-de-mantequilla-palets-125-g/33499",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9877
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "3045320050004",
+      "display_name": "Galletas Galettes Bretonne de mantequilla (Bonne Maman)",
+      "brands": [
+        "Bonne Maman"
+      ],
+      "stores": [
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "125 g",
+      "tier": "con_matiz",
+      "matiz": "Contiene gluten · aroma natural y leche en polvo",
+      "motivo": "26 % mantequilla pura y huevos frescos, sin aceites de semillas, palma ni conservantes.",
+      "ingredients_text": "Harina de trigo candeal, azúcar, mantequilla (26 %), huevos frescos, sal, gasificantes (carbonatos de sodio y ácido cítrico), aroma natural de vainilla, leche desnatada en polvo.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A33501_00.jpg?t=20261126030646",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/galleta-bretonne-de-mantequilla-125-g/33501",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9876
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8426617004712",
+      "display_name": "Ositos de Oro recubiertos de azúcar (Haribo)",
+      "brands": [
+        "Haribo"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "150 g",
+      "tier": "aceptable",
+      "matiz": "Jarabe de glucosa, dextrosa y aroma (sin aceite de girasol)",
+      "motivo": "Gominolas de gelatina con azúcar y concentrados de frutas/plantas (sin colorantes artificiales ni aceite de girasol). Ojo: solo la versión recubierta de azúcar; los Ositos clásicos llevan aceite de girasol.",
+      "ingredients_text": "Jarabe de glucosa, azúcar (33 %), agua, gelatina, dextrosa, acidulante (ácido cítrico), zumo de frutas a partir de concentrado (manzana, naranja, limón, frambuesa, fresa, piña), aroma, concentrados de frutas y plantas (cártamo, espirulina, manzana, kiwi, naranja, baya de saúco, limón, grosella negra, aronia, uva, mango, fruta de la pasión), extracto de baya de saúco.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A83764_00.jpg?t=20261120030047",
+      "off_url": null,
+      "store_url": "https://www.online.bmsupermercados.es/es/p/gominolas-ositos-oro-con-azucar-150-g/83764",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9875
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8412147570568",
+      "display_name": "Golosinas Boca Fruit (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Paquete",
+      "tier": "aceptable",
+      "matiz": "Jarabe de glucosa, pectina, ácido cítrico y aromas",
+      "motivo": "Gominolas con azúcar como primer ingrediente, gelatina y colorantes naturales (espirulina, curcumina, carmín), sin aceites vegetales, sin E-471 ni colorantes azoicos.",
+      "ingredients_text": "Azúcar, jarabe de glucosa, agua, gelatina, gelificante (pectina), acidulante (ácido cítrico), aromas, corrector de acidez (citrato sódico), extracto de espirulina, colorantes (curcumina, ácido carmínico).",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/180341e7e553209711bf53f58b28d641.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/65070/golosinas-boca-fruit-hacendado-envueltas-individualmente-paquete",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9874
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8402001058394",
+      "display_name": "Patatas fritas 0 % sal añadida en aceite de oliva virgen (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "150 g",
+      "tier": "con_matiz",
+      "matiz": "Fritura en aceite de oliva virgen (33 % de grasa)",
+      "motivo": "Solo 2 ingredientes (patatas seleccionadas y aceite de oliva virgen), sin aceite de girasol ni aditivos ni aromas; buena opción puntual de snack (puedes añadirle sal en casa).",
+      "ingredients_text": "Patatas seleccionadas, aceite de oliva virgen (33 %).",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001058394.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/17755/patatas-fritas-0-sal-anadida-aceite-oliva-virgen-hacendado-paquete",
+      "last_modified": "2026-12-04",
+      "unique_scans_n": 9873
+    }
+  ]
+}

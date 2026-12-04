@@ -59,6 +59,9 @@ public class ShareController {
             "AI-generated answer based on Ray Peat's articles, books, newsletters and interviews. "
                     + "It may contain errors and is not medical advice.");
     private static final Pattern CITATION = Pattern.compile("\\[(\\d+)]");
+    /** Enlace Markdown a una ruta interna ("/productos?cat=quesos"), ya sobre texto escapado (& llega como &amp;). */
+    private static final Pattern INTERNAL_LINK =
+            Pattern.compile("\\[([^\\]\\n]+)]\\((/(?!/)[a-zA-Z0-9/?=%_-]+(?:&amp;[a-zA-Z0-9=%_-]+)*)\\)");
     private static final char[] ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789".toCharArray();
 
     private final JdbcClient jdbc;
@@ -257,7 +260,8 @@ public class ShareController {
     }
 
     private static String inline(String text, Map<Integer, Source> sources) {
-        String html = esc(text).replaceAll("\\*\\*(.+?)\\*\\*", "<strong>$1</strong>");
+        String html = INTERNAL_LINK.matcher(esc(text).replaceAll("\\*\\*(.+?)\\*\\*", "<strong>$1</strong>"))
+                .replaceAll("<a class=\"chat-link\" href=\"$2\">$1</a>");
         Matcher m = CITATION.matcher(html);
         StringBuilder out = new StringBuilder();
         while (m.find()) {
@@ -269,7 +273,7 @@ public class ShareController {
     }
 
     static String plain(String text) {
-        return text.replaceAll("\\*\\*", "").replaceAll("\\s*\\[\\d+]", "").replaceAll("(?m)^\\s*([-*•]|\\d+[.)])\\s+", "")
+        return text.replaceAll("\\*\\*", "").replaceAll("\\[([^\\]\\n]+)]\\(/[^)\\s]*\\)", "$1").replaceAll("\\s*\\[\\d+]", "").replaceAll("(?m)^\\s*([-*•]|\\d+[.)])\\s+", "")
                 .replaceAll("\\s+", " ").strip();
     }
 

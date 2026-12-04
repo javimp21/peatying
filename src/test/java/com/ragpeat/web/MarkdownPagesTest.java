@@ -21,6 +21,7 @@ class MarkdownPagesTest {
     void mapsPublicPagesOnly() {
         assertThat(MarkdownPages.source("/")).isEqualTo("static/md/index.md");
         assertThat(MarkdownPages.source(MarkdownPages.normalize("/en/"))).isEqualTo("static/md/en.md");
+        assertThat(MarkdownPages.source("/productos")).isEqualTo("static/productos.html");
         assertThat(MarkdownPages.source("/temas/sal")).isEqualTo("static/temas/sal.html");
         assertThat(MarkdownPages.source("/privacy")).isEqualTo("static/en/privacy.html");
         assertThat(MarkdownPages.source("/en/topics/salt")).isEqualTo("static/en/topics/salt.html");

@@ -37,6 +37,23 @@ class ShareControllerTest {
     }
 
     @Test
+    void rendersInternalLinks() {
+        assertThat(ShareController.markdown("Mira la [guía de productos](/productos?cat=quesos&super=Dia).", sources))
+                .contains("<a class=\"chat-link\" href=\"/productos?cat=quesos&amp;super=Dia\">guía de productos</a>");
+    }
+
+    @Test
+    void plainTextDropsInternalLinks() {
+        assertThat(ShareController.plain("Mira la [guía de productos](/productos?cat=quesos&super=Dia) [1].")).isEqualTo("Mira la guía de productos.");
+    }
+
+    @Test
+    void ignoresExternalAndScriptLinks() {
+        assertThat(ShareController.markdown("[x](javascript:alert(1)) [x](https://evil.com) [x](//evil.com)", sources))
+                .doesNotContain("<a ");
+    }
+
+    @Test
     void plainTextForThePreview() {
         assertThat(ShareController.plain("**Azúcar:** protege [1].\n- punto [2]")).isEqualTo("Azúcar: protege. punto");
     }

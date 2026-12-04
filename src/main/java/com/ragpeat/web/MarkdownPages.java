@@ -52,6 +52,7 @@ public class MarkdownPages extends OncePerRequestFilter {
             Map.entry("/privacy", "static/en/privacy.html"),           // en HTML redirige a /en/privacy (WebConfig)
             Map.entry("/como-funciona", "static/como-funciona.html"),
             Map.entry("/en/how-it-works", "static/en/how-it-works.html"),
+            Map.entry("/productos", "static/productos.html"),
             Map.entry("/temas", "static/temas/index.html"),
             Map.entry("/en/topics", "static/en/topics/index.html"));
 

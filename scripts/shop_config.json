@@ -1,0 +1,1051 @@
+{
+  "country": {
+    "code": "es",
+    "name": "España",
+    "off_country_tag": "en:spain",
+    "off_lang": "es",
+    "ean_prefix": "84"
+  },
+  "off": {
+    "search_url": "https://search.openfoodfacts.org/search",
+    "product_url": "https://world.openfoodfacts.org/api/v2/product/{code}",
+    "user_agent": "PeatyingShopBuilder/0.1 (https://peatying.com)",
+    "request_delay_seconds": 0.25,
+    "per_store_page_size": 25,
+    "general_page_size": 40,
+    "min_last_modified_year": 2022,
+    "fields": [
+      "code",
+      "product_name",
+      "brands",
+      "stores",
+      "countries",
+      "lang",
+      "lc",
+      "ingredients_text",
+      "ingredients_tags",
+      "additives",
+      "additives_n",
+      "states",
+      "last_modified_t",
+      "unique_scans_n",
+      "image_front_small_url",
+      "image_front_url",
+      "link",
+      "categories",
+      "quantity",
+      "nova_group"
+    ]
+  },
+  "mercadona_live_check": {
+    "enabled": true,
+    "base_url": "https://tienda.mercadona.es/api/products/{product_id}/?lang=es&wh=mad1",
+    "ean_prefix_for_id": "8480000",
+    "request_delay_seconds": 0.25
+  },
+  "llm": {
+    "model": "claude-haiku-5-5",
+    "batch_size": 15,
+    "max_tokens": 4096,
+    "prompt_file": "scripts/shop_classify_prompt.md"
+  },
+  "stores": [
+    {
+      "id": "mercadona",
+      "name": "Mercadona",
+      "off_query": "(stores:\"mercadona\" OR stores:\"Mercadona\" OR stores:\"MERCADONA\" OR brands:\"xx:hacendado\" OR brands:\"xx:Hacendado\" OR brands:\"xx:mercadona\" OR brands:\"xx:MERCADONA\")",
+      "match_tokens": ["mercadona", "hacendado"]
+    },
+    {
+      "id": "carrefour",
+      "name": "Carrefour",
+      "off_query": "(stores:\"carrefour\" OR stores:\"Carrefour\" OR stores:\"CARREFOUR\" OR brands:\"xx:carrefour\" OR brands:\"xx:Carrefour\")",
+      "match_tokens": ["carrefour"]
+    },
+    {
+      "id": "dia",
+      "name": "Dia",
+      "off_query": "(stores:\"dia\" OR stores:\"Dia\" OR stores:\"DIA\" OR brands:\"xx:dia\" OR brands:\"xx:Dia\")",
+      "match_tokens": ["dia"]
+    },
+    {
+      "id": "lidl",
+      "name": "Lidl",
+      "off_query": "(stores:\"lidl\" OR stores:\"Lidl\" OR stores:\"LIDL\" OR brands:\"xx:lidl\" OR brands:\"xx:Lidl\" OR brands:\"xx:milbona\" OR brands:\"xx:Milbona\")",
+      "match_tokens": ["lidl", "milbona"]
+    },
+    {
+      "id": "alcampo",
+      "name": "Alcampo",
+      "off_query": "(stores:\"alcampo\" OR stores:\"Alcampo\" OR stores:\"auchan\" OR stores:\"Auchan\" OR brands:\"xx:auchan\" OR brands:\"xx:alcampo\")",
+      "match_tokens": ["alcampo", "auchan"]
+    },
+    {
+      "id": "eroski",
+      "name": "Eroski",
+      "off_query": "(stores:\"eroski\" OR stores:\"Eroski\" OR brands:\"xx:eroski\" OR brands:\"xx:Eroski\")",
+      "match_tokens": ["eroski"]
+    },
+    {
+      "id": "consum",
+      "name": "Consum",
+      "off_query": "(stores:\"consum\" OR stores:\"Consum\" OR brands:\"xx:consum\")",
+      "match_tokens": ["consum"]
+    },
+    {
+      "id": "aldi",
+      "name": "Aldi",
+      "off_query": "(stores:\"aldi\" OR stores:\"Aldi\" OR stores:\"ALDI\" OR brands:\"xx:aldi\")",
+      "match_tokens": ["aldi"]
+    },
+    {
+      "id": "el-corte-ingles",
+      "name": "El Corte Inglés",
+      "off_query": "(stores:\"El Corte Inglés\" OR stores:\"El Corte Ingles\" OR stores:\"el corte ingles\" OR stores:\"hipercor\" OR stores:\"Hipercor\" OR brands:\"xx:el-corte-ingles\")",
+      "match_tokens": ["el corte ingles", "el corte inglés", "hipercor", "el-corte-ingles"]
+    },
+    {
+      "id": "bm",
+      "name": "BM",
+      "off_query": "(stores:\"BM\" OR stores:\"bm\" OR stores:\"BM Supermercados\" OR stores:\"bm supermercados\" OR stores:\"supermercados bm\")",
+      "match_tokens": ["bm", "bm supermercados", "supermercados bm"]
+    },
+    {
+      "id": "ahorramas",
+      "name": "Ahorramás",
+      "off_query": "(stores:\"ahorramas\" OR stores:\"Ahorramas\" OR stores:\"Ahorramás\" OR brands:\"xx:alipende\" OR brands:\"xx:Alipende\")",
+      "match_tokens": ["ahorramas", "ahorramás", "alipende"]
+    },
+    {
+      "id": "lupa",
+      "name": "Lupa",
+      "off_query": "(stores:\"lupa\" OR stores:\"Lupa\" OR brands:\"xx:alteza\" OR brands:\"xx:Alteza\" OR brands:\"xx:deleitum\" OR brands:\"xx:Deleitum\")",
+      "match_tokens": ["lupa", "alteza", "deleitum"]
+    }
+  ],
+  "global_hard_reject": {
+    "strip_before_regex": [
+      "puede\\s+contener\\s+trazas\\s+de[^.;\\n]*",
+      "puede\\s+contener[^.;\\n]*",
+      "trazas\\s+de[^.;\\n]*",
+      "sin\\s+(?:az[uú]car(?:es)?\\s+a[ñn]adid[oa]s?|conservantes?|conservadores?|colorantes?|estabilizantes?|espesantes?|emulgentes?|aditivos?|aceite\\s+de\\s+palma|palma|soja|lecitina|nitritos?|nitratos?|fosfatos?|gluten|lactosa)"
+    ],
+    "additives": [
+      "en:e407", "en:e407a", "en:e410", "en:e412", "en:e414", "en:e415",
+      "en:e417", "en:e418", "en:e460", "en:e466", "en:e471", "en:e472",
+      "en:e472a", "en:e472b", "en:e472c", "en:e472e", "en:e476",
+      "en:e433", "en:e435", "en:e621", "en:e950", "en:e951", "en:e952",
+      "en:e954", "en:e955", "en:e965"
+    ],
+    "ingredient_regexes": [
+      "\\b(aceite\\s+de\\s+giraso[li]|(?<!lecitina de )giraso[li]|sunflower\\s+oil|tournesol|sonnenblumen|colza|nabina|rapeseed|canola|aceite\\s+de\\s+soja|soybean\\s+oil|aceite\\s+de\\s+ma[ií]z|corn\\s+oil|aceite[s]?\\s+vegetal(?:es)?|vegetable\\s+oil|huiles?\\s+v[eé]g[eé]tale|aceite\\s+de\\s+algod[oó]n|c[áa]rtamo|semillas)\\b",
+      "\\b(carragen|carrageenan|carragh[eé]n|e-?407a?|goma\\s+guar|e-?412|goma\\s+xant|e-?415|goma\\s+garrof[ií]n|e-?410|carboximetilcelulosa|e-?466|celulosa\\s+microcristalina|e-?460|mono\\s*y\\s*diglic[eé]ridos|e-?471|e-?472|e-?476|poliglicerol|polisorbat|e-?433|e-?435|goma\\s+tara|e-?417|goma\\s+gellan|e-?418)\\b",
+      "\\b(aspartamo|acesulfamo|sucralosa|sacarina|ciclamato|maltitol|e-?950|e-?951|e-?952|e-?954|e-?955|e-?965|jarabe\\s+de\\s+glucosa[\\s-]y[\\s-]fructosa|jarabe\\s+de\\s+ma[ií]z)\\b",
+      "\\b(lecitina\\s+de\\s+soja|soya\\s+lecithin|soy\\s+lecithin|l[eé]cithine\\s+de\\s+soja|glutamato\\s+monos[oó]dico|e-?621)\\b",
+      "\\b(valor\\s+energ[eé]tico|informaci[oó]n\\s+nutricional|valores\\s+nutricionais|\\d+\\s*k[jJ]|\\d+\\s*kcal)\\b",
+      "\\b(jus\\s+d'?orange|sumo\\s+de\\s+laranja|leite\\s+de\\s+vaca|produit\\s+pasteuris[eé])\\b"
+    ]
+  },
+  "categories": [
+    {
+      "id": "natas-mantequilla",
+      "name": "Natas y mantequilla",
+      "discard_summary": "Descartamos natas con carragenanos (E-407), gomas, emulgentes o almidones, y cualquier margarina o mezcla con aceites vegetales.",
+      "off_queries": [
+        "categories:\"en:creams\"",
+        "categories:\"en:butters\" -categories:\"en:margarines\""
+      ],
+      "max_candidates_to_llm": 70,
+      "hard_reject_additives": ["en:e200", "en:e202", "en:e339", "en:e450", "en:e451", "en:e452"],
+      "hard_reject_regexes": [
+        "\\b(margarina|palma|palmiste|palm|almid[oó]n\\s+modific|almid[oó]n\\s+transform|estabilizante|espesante|emulgente|emulsionante|sorbato|e-?202|fosfato|e-?450|e-?451|e-?452)\\b"
+      ]
+    },
+    {
+      "id": "leche-yogur",
+      "name": "Yogur, kéfir y sin lactosa",
+      "discard_summary": "Cualquier leche clásica (entera, semi o desnatada) cuyo único ingrediente sea leche vale en cualquier supermercado; aquí listamos solo yogures, kéfires y leches sin lactosa sin fosfatos ni estabilizantes (descartamos bebidas vegetales, gomas, edulcorantes y almidones).",
+      "off_queries": [
+        "categories:\"en:cow-milks\" -categories:\"en:plant-based-foods-and-beverages\"",
+        "categories:\"en:plain-yogurts\" -categories:\"en:plant-based-foods-and-beverages\""
+      ],
+      "max_candidates_to_llm": 80,
+      "hard_reject_additives": ["en:e202", "en:e339", "en:e450", "en:e451", "en:e452"],
+      "hard_reject_regexes": [
+        "\\b(bebida\\s+de\\s+(soja|avena|almendra|arroz|coco)|soja|avena|almendra|almid[oó]n|espesante|estabilizante|emulgente|edulcorante|palma|hierro|fumarato\\s+ferroso|sulfato\\s+ferroso|fosfato|aroma\\s+artificial)\\b"
+      ]
+    },
+    {
+      "id": "quesos",
+      "name": "Quesos",
+      "discard_summary": "Descartamos quesos con conservantes (sorbato E-202, natamicina E-235, nitratos, lisozima), antiaglomerantes (almidón/celulosa), sales fundentes (fosfatos), gomas o aceites vegetales.",
+      "off_queries": [
+        "categories:\"en:cheeses\""
+      ],
+      "max_candidates_to_llm": 90,
+      "hard_reject_additives": [
+        "en:e200", "en:e202", "en:e235", "en:e251", "en:e252", "en:e1105",
+        "en:e450", "en:e451", "en:e452", "en:e331", "en:e339", "en:e160b"
+      ],
+      "hard_reject_regexes": [
+        "\\b(e-?200|e-?202|sorbato|[áa]cido\\s+s[oó]rbico|e-?235|natamicina|pimaricina|e-?251|e-?252|nitrato|e-?1105|lisozima|almid[oó]n|f[eé]cula|antiaglomerante|sales\\s+fundentes|fosfato|polifosfato|e-?450|e-?451|e-?452|e-?331|e-?339|conservador|conservante|palma|annatto|e-?160b)\\b"
+      ]
+    },
+    {
+      "id": "helados",
+      "name": "Helados y sorbetes",
+      "discard_summary": "Descartamos helados con gomas (guar, garrofín, xantana, carragenano), E-471, aceite de palma o aceites de semillas. Como excepción práctica en «Aceptable» incluimos algún sabor clásico sin gomas ni aceites vegetales aunque lleve lecitina al final.",
+      "off_queries": [
+        "categories:\"en:ice-creams\"",
+        "categories:\"en:sorbets\""
+      ],
+      "max_candidates_to_llm": 70,
+      "hard_reject_additives": ["en:e322", "en:e322i", "en:e202", "en:e339"],
+      "hard_reject_regexes": [
+        "\\b(palma|palmiste|palm|grasa\\s+vegetal|grasas\\s+vegetales|estabilizante|emulgente|emulsionante|espesante|lecitina|e-?322|e-?202|jarabe\\s+de\\s+glucosa)\\b"
+      ]
+    },
+    {
+      "id": "conservas-mar",
+      "name": "Conservas de pescado y marisco",
+      "discard_summary": "Descartamos conservas en aceite de girasol, soja o vegetal sin especificar, salsas con gomas, glutamato (E-621) o EDTA, y pescados azules grasos (sardinas, caballa, salmón, anchoas) por su alto contenido en PUFA; nos centramos en pescado más magro y marisco.",
+      "off_queries": [
+        "categories:\"en:canned-seafood\"",
+        "categories:\"en:canned-fishes\""
+      ],
+      "max_candidates_to_llm": 80,
+      "hard_reject_additives": ["en:e385", "en:e202", "en:e211", "en:e250"],
+      "hard_reject_regexes": [
+        "\\b(palma|e-?385|edta|estabilizante|espesante|emulgente|almid[oó]n\\s+modific|conservador|e-?202|e-?211)\\b"
+      ]
+    },
+    {
+      "id": "jamon-embutidos",
+      "name": "Jamón y embutidos",
+      "discard_summary": "Descartamos embutidos con nitritos/nitratos (E-250, E-251, E-252), carragenanos (E-407), fosfatos, dextrosa, soja, almidones o aromas de humo.",
+      "off_queries": [
+        "categories:\"en:cured-hams\"",
+        "categories:\"en:serrano-hams\"",
+        "categories:\"en:iberian-hams\"",
+        "categories:\"en:hams\""
+      ],
+      "max_candidates_to_llm": 70,
+      "hard_reject_additives": [
+        "en:e250", "en:e251", "en:e252", "en:e450", "en:e451", "en:e452", "en:e202"
+      ],
+      "hard_reject_regexes": [
+        "\\b(e-?250|e-?251|e-?252|nitrito|nitrato|fosfato|trifosfato|polifosfato|e-?450|e-?451|e-?452|dextrosa|jarabe\\s+de\\s+glucosa|f[eé]cula|almid[oó]n|prote[ií]na\\s+de\\s+soja|soja|aroma\\s+de\\s+humo|conservador|conservante|estabilizante)\\b"
+      ]
+    },
+    {
+      "id": "zumos",
+      "name": "Zumos",
+      "discard_summary": "Para zumo de naranja sirve cualquier 100 % exprimido directo (no a partir de concentrado ni néctar), así que mostramos una referencia por cadena y damos espacio a mandarina, manzana, uva, pera, piña y pomelo. Descartamos néctares con azúcar o edulcorantes, gomas, conservantes y enriquecimientos con hierro o aceites.",
+      "off_queries": [
+        "categories:\"en:squeezed-orange-juices\"",
+        "categories:\"en:orange-juices\"",
+        "categories:\"en:fruit-juices\""
+      ],
+      "max_candidates_to_llm": 70,
+      "hard_reject_additives": ["en:e202", "en:e211", "en:e220", "en:e224"],
+      "hard_reject_regexes": [
+        "\\b(az[uú]car|jarabe|edulcorante|conservador|e-?202|e-?211|sulfito|e-?220|e-?224|estabilizante|espesante|aroma|colorante|hierro|beta-?caroteno)\\b"
+      ]
+    },
+    {
+      "id": "chocolate-miel-mermeladas",
+      "name": "Chocolate, miel y mermeladas",
+      "discard_summary": "Descartamos chocolates con lecitina de soja o emulgentes (E-476), aceites vegetales, edulcorantes artificiales, conservantes (E-202) y jarabes industriales.",
+      "off_queries": [
+        "categories:\"en:dark-chocolates\"",
+        "categories:\"en:honeys\"",
+        "categories:\"en:jams\""
+      ],
+      "max_candidates_to_llm": 90,
+      "hard_reject_additives": ["en:e476", "en:e202", "en:e211"],
+      "hard_reject_regexes": [
+        "\\b(palma|palmiste|grasa\\s+vegetal|manteca\\s+de\\s+karit[eé]|e-?476|e-?202|sorbato|e-?211|benzoato|edulcorante|jarabe\\s+de\\s+glucosa|fructosa\\s+l[ií]quida|lecitina\\s+de\\s+soja)\\b"
+      ]
+    },
+    {
+      "id": "congelados",
+      "name": "Congelados",
+      "discard_summary": "Descartamos congelados prefritos o rebozados (casi todas las patatas fritas y croquetas llevan aceite de girasol o colza), salsas con gomas o almidón modificado, fosfatos en marisco y conservantes.",
+      "off_queries": [
+        "categories:\"en:frozen-fruits\"",
+        "categories:\"en:frozen-vegetables\"",
+        "categories:\"en:frozen-seafood\"",
+        "categories:\"en:frozen-fishes\"",
+        "categories:\"en:frozen-potatoes\""
+      ],
+      "max_candidates_to_llm": 80,
+      "hard_reject_additives": [
+        "en:e200", "en:e202", "en:e211", "en:e220", "en:e223", "en:e224",
+        "en:e250", "en:e251", "en:e252", "en:e339", "en:e385", "en:e450", "en:e451", "en:e452"
+      ],
+      "hard_reject_regexes": [
+        "\\b(palma|palmiste|grasa\\s+vegetal|grasas\\s+vegetales|rebozad|empanad|harina\\s+de\\s+trigo|pan\\s+rallado|almid[oó]n\\s+modific|almid[oó]n\\s+transform|dextrosa|jarabe\\s+de\\s+glucosa|fosfato|polifosfato|trifosfato|difosfato|e-?450|e-?451|e-?452|e-?339|sulfito|metabisulfito|e-?220|e-?223|e-?224|sorbato|e-?202|benzoato|e-?211|estabilizante|espesante|emulgente|glutamato|e-?621|soja|tofu|edamame)\\b"
+      ]
+    },
+    {
+      "id": "platos-preparados",
+      "name": "Platos preparados",
+      "discard_summary": "Descartamos platos preparados con aceite de girasol, colza o palma, almidones modificados, gomas, glutamato (E-621), extracto de levadura, nitritos, conservantes, algas o cortes grasos de cerdo con legumbres.",
+      "off_queries": [
+        "categories:\"en:gazpacho\"",
+        "categories:\"en:salmorejo\"",
+        "categories:\"en:broths\"",
+        "categories:\"en:soups\"",
+        "categories:\"en:spanish-omelettes\"",
+        "categories:\"en:prepared-potatoes\"",
+        "categories:\"en:meals\""
+      ],
+      "max_candidates_to_llm": 90,
+      "hard_reject_additives": [
+        "en:e200", "en:e202", "en:e211", "en:e220", "en:e223", "en:e224",
+        "en:e250", "en:e251", "en:e252", "en:e339", "en:e385",
+        "en:e450", "en:e451", "en:e452", "en:e621", "en:e627", "en:e631", "en:e635"
+      ],
+      "hard_reject_regexes": [
+        "\\b(palma|palmiste|grasa\\s+vegetal|grasas\\s+vegetales|almid[oó]n\\s+modific|almid[oó]n\\s+transform|f[eé]cula\\s+modific|dextrosa|jarabe\\s+de\\s+glucosa|maltodextrina|extracto\\s+de\\s+levadura|glutamato|potenciador\\s+del\\s+sabor|e-?621|e-?627|e-?631|e-?635|nitrito|nitrato|e-?250|e-?251|e-?252|sorbato|e-?202|benzoato|e-?211|sulfito|e-?220|e-?223|e-?224|fosfato|polifosfato|e-?450|e-?451|e-?452|estabilizante|espesante|emulgente|soja|tofu|seit[aá]n|prote[ií]na\\s+vegetal|aroma\\s+de\\s+humo)\\b"
+      ]
+    },
+    {
+      "id": "salsas",
+      "name": "Salsas",
+      "discard_summary": "Descartamos salsas y tomates fritos con aceite de girasol, soja o colza, almidones modificados, glutamato (E-621), conservantes (sorbato, benzoato, sulfitos, EDTA) o edulcorantes. Solo en casos difíciles como mayonesa 100 % aceite de oliva incluimos una opción «Aceptable» con un estabilizante menor al final.",
+      "off_queries": [
+        "categories:\"en:tomato-sauces\"",
+        "categories:\"en:mustards\"",
+        "categories:\"en:pestos\"",
+        "categories:\"en:mayonnaises\""
+      ],
+      "max_candidates_to_llm": 80,
+      "hard_reject_additives": [
+        "en:e200", "en:e202", "en:e211", "en:e220", "en:e223", "en:e224",
+        "en:e250", "en:e251", "en:e252", "en:e339", "en:e385",
+        "en:e450", "en:e451", "en:e452", "en:e621", "en:e627", "en:e631", "en:e635"
+      ],
+      "hard_reject_regexes": [
+        "\\b(palma|palmiste|grasa\\s+vegetal|grasas\\s+vegetales|almid[oó]n\\s+modific|almid[oó]n\\s+transform|f[eé]cula\\s+modific|dextrosa|jarabe\\s+de\\s+glucosa|maltodextrina|extracto\\s+de\\s+levadura|glutamato|potenciador\\s+del\\s+sabor|e-?621|e-?627|e-?631|e-?635|e-?385|edta|sorbato|e-?202|benzoato|e-?211|sulfito|metabisulfito|e-?220|e-?223|e-?224|fosfato|polifosfato|e-?450|e-?451|e-?452|estabilizante|espesante|emulgente|soja|aroma\\s+de\\s+humo)\\b"
+      ]
+    }
+  ],
+  "post_rules": {
+    "brand_overrides": {
+      "3155250351178": ["Président"],
+      "5711953158452": ["Arla"],
+      "8436591110286": ["Granja Rinya"],
+      "8410864125160": ["Albe"],
+      "24082334": ["Aldi Bio"],
+      "24082495": ["All Seasons"],
+      "24082259": ["Aldi Bio"],
+      "24082310": ["All Seasons"]
+    },
+    "split_categories": [
+      {
+        "from": "platos-preparados",
+        "to": "gazpachos-caldos",
+        "keep_codes": ["8424523060020"]
+      }
+    ],
+    "add_stores": {
+      "5449000000996": ["Ahorramás"],
+      "8410500021870": ["Ahorramás"],
+      "8410770022058": ["Ahorramás", "Lupa"],
+      "8410748201003": ["Lupa"],
+      "8424523030252": ["Lupa"],
+      "8410069019998": ["Lupa"],
+      "8410261611013": ["Dia"]
+    },
+    "name_overrides": {
+      "3560070100453": "Queso gouda en lonchas light (Carrefour)",
+      "3155250351178": "Crème fraîche (nata fresca espesa, Président)",
+      "5711953158452": "Queso crema natural light (Arla)",
+      "8480010193442": "Queso fresco cottage 0 % (Eroski)",
+      "8410864125160": "Requesón light (Albe)",
+      "8435434307524": "Judía verde plana troceada",
+      "24082334": "Guisantes ecológicos ultracongelados",
+      "24082259": "Judía verde redonda troceada ecológica",
+      "24082310": "Judía verde cortada ultracongelada"
+    },
+    "quantity_overrides": {
+      "8437024590484": "1 L",
+      "3560071019570": "900 g",
+      "3155250351178": "200 g",
+      "8480017073198": "6 × 125 g",
+      "8414807547873": "4 × 125 g",
+      "5902899151595": "180 g",
+      "8480010193442": "200 g",
+      "8412289001500": "225 g",
+      "8480000180186": "480 g",
+      "8437001928484": "450 g",
+      "8414807533319": "1 kg",
+      "8410748201003": "1 L",
+      "8480000160744": "170 g",
+      "8435434307524": "1 kg",
+      "24082334": "750 g",
+      "24082495": "450 g",
+      "24082259": "750 g",
+      "24082310": "1 kg"
+    },
+    "store_url_overrides": {
+      "8437024590484": "https://www.compraonline.alcampo.es/products/biosabor-gazpacho-ecol%C3%B3gico-biosabor-1-l/63867",
+      "3431590015803": "https://www.naturitas.es/p/alimentacion/snacks-y-panes/panes/tortilla-de-trigo-4-unidades-bio-300-g-danival",
+      "8480024737564": "https://www.lupaonline.com/santander/atun-alteza-cl-nat-ro-85-fa-p3-171118",
+      "8480024737557": "https://www.lupaonline.com/santander/atun-alteza-cl-ac-ol-ro65p6-fa-171390",
+      "8431876300420": "https://www.carrefour.es/supermercado/yogur-natural-carrefour-pack-de-8-unidades-de-125-g/R-VC4AECOMM-441067/p",
+      "3560070100453": "https://www.carrefour.es/supermercado/queso-gouda-en-lonchas-light-carrefour-classic-200-g/R-521030630/p",
+      "3560070418114": "https://www.carrefour.es/supermercado/queso-havarti-light-en-lonchas-carrefour-200-g/R-521030721/p",
+      "3560071003715": "https://www.carrefour.es/supermercado/zumo-de-manzana-exprimido-carrefour-brik-1-l/R-521030016/p",
+      "8431876104202": "https://www.carrefour.es/supermercado/miel-de-flores-carrefour-classic-500-g/R-521003512/p",
+      "3560071019570": "https://www.carrefour.es/supermercado/brocoli-ultracongelado-carrefour-classic-900-g/R-521031630/p",
+      "3560070320066": "https://www.carrefour.es/supermercado/judias-verdes-planas-carrefour-classic-1-kg/R-521031543/p",
+      "8431876299243": "https://www.carrefour.es/supermercado/patas-de-pulpo-cocido-carrefour-el-mercado-250-g/R-VC4AECOMM-534228/p",
+      "8431876273274": "https://www.carrefour.es/supermercado/patatas-enteras-classic-carrefour-sin-sal-anadida-400-g/R-prod1160176/p",
+      "8431876312249": "https://www.carrefour.es/supermercado/tomate-natural-rallado-carrefour-230-g/R-VC4AECOMM-186169/p",
+      "8432022001697": "https://www.compraonline.alcampo.es/products/auchan-protein-skyr-natural-sin-grasa-ni-az%C3%BAcares-con-alto-cotenido-en-prote%C3%ADna-150-g-producto-alcampo/249847",
+      "8429583008739": "https://www.compraonline.alcampo.es/products/producto-alcampo-bonito-del-norte-en-aceite-de-oliva-lata-73-g/23149",
+      "8437007611281": "https://www.compraonline.alcampo.es/products/interm%C3%B3n-oxfam-chocolate-negro-70-cacao-flor-de-sal-ecol%C3%B3gico-interm%C3%B3n-oxfam-tierra-madre-100-g/38376",
+      "8435434307524": "https://www.compraonline.alcampo.es/products/auchan-jud%C3%ADas-verdes-planas-seleccionadas-y-troceadas-1-kg-producto-alcampo/69547",
+      "8480024649256": "https://www.lupaonline.com/santander/catalog/product/view/id/6172/s/yogur-alteza-griego-natural-p-4x125-gramos/category/28/",
+      "8480024737496": "https://www.lupaonline.com/santander/berberecho-alteza-natur-ol120-171330",
+      "8480024829122": "https://www.lupaonline.com/santander/zumo-alteza-nrj-expr-c-p-bk-l-140288",
+      "8480024820488": "https://www.lupaonline.com/santander/cebolla-artiq-troceada-400-gr-195465",
+      "8480024815026": "https://www.lupaonline.com/santander/judia-artiq-verde-redonda-800g-196059",
+      "8480024820501": "https://www.lupaonline.com/santander/judia-verde-plana-bolsa-kg-195054",
+      "8480024815033": "https://www.lupaonline.com/santander/guisante-artiq-fino-800-gr-196055",
+      "8480024820426": "https://www.lupaonline.com/santander/menestra-alteza-verduras-400gr-195002",
+      "8480024821607": "https://www.lupaonline.com/santander/salteado-alteza-verduras-400gr-195009",
+      "8480024744494": "https://www.lupaonline.com/santander/tomate-alteza-triturad-nat-400-183013",
+      "3560071182489": "https://www.carrefour.es/supermercado/zumo-de-uva-roja-ecologico-carrefour-bio-brik-1-l/R-prod880430/p",
+      "3560071449018": "https://www.carrefour.es/supermercado/mix-frutos-rojos-carrefour-500-g/R-VC4AECOMM-730917/p",
+      "3560071033835": "https://www.carrefour.es/supermercado/arandanos-carrefour-classic-650-g/R-prod1161199/p",
+      "3560070825448": "https://www.carrefour.es/supermercado/lomo-de-bacalao-procedente-de-pesca-sostenible-congelado-carrefour-300-g/R-799398282/p",
+      "8421691694378": "https://www.ahorramas.com/yogur-alipende-pack-6-125g-natural-98619.html",
+      "8437009078266": "https://www.montenevado.com/es/productos/paleta-mangalica.html",
+      "8431876153118": "https://www.carrefour.es/supermercado/queso-fresco-batido-desnatado-carrefour-classic-500-g/R-526501224/p",
+      "8410261611181": "https://www.carrefour.es/supermercado/zumo-de-naranja-con-pulpa-ecologico-carrefour-bio-brik-1-l/R-VC4AECOMM-438487/p",
+      "8410261611013": "https://www.dia.es/zumos/naranja/p/86203",
+      "8480017209566": "https://www.dia.es/yogures-y-postres/kefir-y-postres-vegetales/p/253810",
+      "8480017073198": "https://www.dia.es/yogures-y-postres/naturales-y-desnatados/p/310847",
+      "8480017034045": "https://www.dia.es/yogures-y-postres/yogures-griegos/p/165956",
+      "8480017045461": "https://www.dia.es/quesos/fresco/p/108698",
+      "8480017225955": "https://www.dia.es/quesos/en-lonchas/p/263227",
+      "8480017225931": "https://www.dia.es/quesos/en-lonchas/p/304691",
+      "8480017602534": "https://www.dia.es/quesos/tierno/p/304698",
+      "8480017225788": "https://www.dia.es/quesos/en-lonchas/p/263217",
+      "8480017004857": "https://www.dia.es/conservas-caldos-y-cremas/atun-y-bonito/p/11829",
+      "8480017506900": "https://www.dia.es/zumos-y-smoothies/naranja/p/50690",
+      "8480017002976": "https://www.dia.es/bolleria-reposteria-y-azucar/azucar-miel-y-edulcorantes/p/297",
+      "8480017102423": "https://www.dia.es/congelados-y-helados/verduras-y-patatas/p/10242",
+      "8480017230522": "https://www.dia.es/congelados-y-helados/verduras-y-patatas/p/265078",
+      "8480017432315": "https://www.dia.es/platos-preparados-y-pizzas/gazpachos-y-salmorejos/p/43231",
+      "8480017201195": "https://www.dia.es/platos-preparados-y-pizzas/gazpachos-y-salmorejos/p/246136",
+      "8480017131058": "https://www.dia.es/aceites-salsas-y-especias/salsas-de-tomate-y-pasta/p/13105",
+      "8480024813527": "https://www.lupaonline.com/santander/queso-alteza-burgos-desnatado-pack-4-x-62-5-gramos",
+      "8480024737755": "https://www.lupaonline.com/santander/bonito-alteza-norte-aceite-oliva-ro85-fa-p-3x52-gr-p-e-171281",
+      "8480024831309": "https://www.lupaonline.com/santander/mosto-alteza-tinto-1-litro-425101",
+      "8480024831293": "https://www.lupaonline.com/santander/mosto-alteza-blanco-1-litro-425100",
+      "8412242702321": "https://www.compraonline.alcampo.es/products/los-doce-linajes-de-soria-lata-de-mantequilla-con-sal-los-doce-linajes-de-soria-250-g/797005",
+      "8437012799202": "https://www.compraonline.alcampo.es/products/alcampo-ecol%c3%b3gico-bio-yogur-natural-de-cabra-ecol%c3%b3gico-420-g/39435",
+      "8429583011241": "https://www.compraonline.alcampo.es/products/producto-alcampo-at%c3%ban-al-natural-lata-de-130-g/96933",
+      "8410171004158": "https://www.compraonline.alcampo.es/products/producto-alcampo-zumo-de-naranja-con-pulpa-refrigerado-brick-de-1-l/71695",
+      "8411554102928": "https://www.compraonline.alcampo.es/products/la-cuerva-calabaza-cortada-en-dados-100-natural-sin-conservantes-ni-colorantes-la-cuerva-1-kg/786941",
+      "5601718142393": "https://www.compraonline.alcampo.es/products/auchan-lomos-de-merluza-limpios-y-ultracongelados-400-g-producto-alcampo/68779",
+      "8411554103192": "https://www.compraonline.alcampo.es/products/la-cuerva-fresas-dulces-ultracongeladas-y-100-naturales-la-cuerva-300-g/801645",
+      "8435434307395": "https://www.compraonline.alcampo.es/products/auchan-corazones-de-alcachofas-seleccionados-400-g-producto-alcampo/68666",
+      "8435434307289": "https://www.compraonline.alcampo.es/products/auchan-alcachofas-seleccionadas-limpias-y-troceadas-450-g-producto-alcampo/68727",
+      "8435434307258": "https://www.compraonline.alcampo.es/products/auchan-acelgas-seleccionadas-en-porciones-1-kg-producto-alcampo/69061",
+      "8437006098519": "https://www.compraonline.alcampo.es/products/producto-alcampo-collection-tomate-frito-con-cebolla-y-aceite-de-oliva-elaborado-a-fuego-lento-350-g/679115",
+      "8433329070690": "https://www.elcorteingles.es/supermercado/B001018012701381-el-corte-ingles-bonito-del-norte-en-aceite-de-oliva-lata-73-g-neto-escurrido/",
+      "8410628011234": "https://www.elcorteingles.es/supermercado/B001018012702181-consorcio-bonito-del-norte-en-aceite-de-oliva-frasco-135-g-neto-escurrido/",
+      "8433329140638": "https://www.elcorteingles.es/supermercado/B001020645302769-el-corte-ingles-selection-chocolate-negro-95-cacao-origen-ghana-tableta-100-g/",
+      "8433329034456": "https://www.elcorteingles.es/supermercado/B001018915300083-el-corte-ingles-alcachofas-cortadas-bolsa-450-g/",
+      "8433329034432": "https://www.elcorteingles.es/supermercado/B001018922801107-el-corte-ingles-cebolla-troceada-bolsa-300-g/",
+      "8433329040310": "https://www.elcorteingles.es/supermercado/B001018916700216-el-corte-ingles-guisantes-muy-tiernos-bolsa-300-g/",
+      "8433329034425": "https://www.elcorteingles.es/supermercado/B001018922800869-el-corte-ingles-brocoli-bolsa-675-g/",
+      "8433329037419": "https://www.elcorteingles.es/supermercado/B001018917200190-el-corte-ingles-judia-verde-redonda-troceada-bolsa-1-kg/",
+      "8433329034340": "https://www.elcorteingles.es/supermercado/B001018919100133-el-corte-ingles-espinacas-cortadas-2-raciones-de-200g-bolsa-400-g/",
+      "8433329096911": "https://www.elcorteingles.es/supermercado/B001018851202335-el-corte-ingles-crema-de-verduras-con-aove-4-sin-gluten-sin-lactosa-vaso-400-ml/",
+      "8422237254469": "https://www.elcorteingles.es/supermercado/B001018851201881-santa-teresa-salmorejo-100-natural-sin-aditivos-con-aove-brik-1-l/",
+      "8411554203250": "https://www.elcorteingles.es/supermercado/B001018923300158-la-cuerva-frutas-del-bosque-ideales-para-smoothies-100-naturales-bolsa-300-g/",
+      "8411394462121": "https://www.elcorteingles.es/supermercado/B001018382100719-vega-e-hijos-queso-fresco-mezcla-envase-250-g/",
+      "8421691844896": "https://www.ahorramas.com/guisante-fino-alipende-1k-98076.html",
+      "8421691844858": "https://www.ahorramas.com/judia-verde-plana-alipende-1k-98077.html",
+      "8421691817531": "https://www.ahorramas.com/tomate-tumaca-al-natural-alipende-pack-2-81753.html",
+      "8425526235781": "https://www.online.bmsupermercados.es/es/p/pata-de-pulpo-cocido-200-240-g/11471",
+      "8431876275742": "https://www.carrefour.es/supermercado/mantequilla-carrefour-250-g/R-fprod1350155/p",
+      "8431876082111": "https://www.carrefour.es/supermercado/mantequilla-sin-sal-ecologico-carrefour-bio-250-g/R-VC4AECOMM-705232/p",
+      "8431876060751": "https://www.carrefour.es/supermercado/mantequilla-de-nuestra-tierra-250-g/R-521030140/p",
+      "8431876294293": "https://www.carrefour.es/supermercado/yogur-griego-natural-carrefour-extra-1-kg/R-843506598/p",
+      "3560070157198": "https://www.carrefour.es/supermercado/queso-rallado-parmesano-carrefour-extra-100-g/R-522714749/p",
+      "3560070418053": "https://www.carrefour.es/supermercado/queso-mozzarella-en-lonchas-carrefour-200-g/R-521030724/p",
+      "3560071085872": "https://www.carrefour.es/supermercado/atun-claro-al-natural-classic-carrefour-pack-de-6-latas-de-56-g/R-prod620143/p",
+      "8431876005141": "https://www.carrefour.es/supermercado/bonito-del-norte-en-aceite-de-oliva-carrefour-extra-72-g/R-521006234/p",
+      "8431876069556": "https://www.carrefour.es/supermercado/atun-claro-en-aceite-de-oliva-contenido-reducido-de-sal-classic-carrefour-pack-de-3-latas-de-52-g/R-569402473/p",
+      "8431876115741": "https://www.carrefour.es/supermercado/zumo-de-manzana-ecologico-carrefour-bio-brik-1-l/R-526600510/p",
+      "3560071276539": "https://www.carrefour.es/supermercado/chocolate-negro-peru-85-cacao-ecologico-carrefour-bio-100-g/R-VC4AECOMM-382837/p",
+      "8431876121551": "https://www.carrefour.es/supermercado/chocolate-negro-80-cacao-ecuador-ecologico-carrefour-bio-100-g/R-VC4AECOMM-035167/p",
+      "8431876282436": "https://www.carrefour.es/supermercado/miel-de-azahar-carrefour-classic-500-g/R-VC4AECOMM-420430/p",
+      "3560071176365": "https://www.carrefour.es/supermercado/fresas-carrefour-classic-650-g/R-prod830022/p",
+      "3560070259564": "https://www.carrefour.es/supermercado/mango-congelado-carrefour-classic-450-g/R-521031864/p",
+      "3560070122349": "https://www.carrefour.es/supermercado/coliflor-carrefour-classic-1-kg/R-521031606/p",
+      "3560071225315": "https://www.carrefour.es/supermercado/aguacate-en-dados-carrefour-450-g/R-fprod1410046/p",
+      "8431876047349": "https://www.carrefour.es/supermercado/gazpacho-con-hortalizas-frescas-carrefour-sin-gluten-1-l/R-521030389/p",
+      "8431876272741": "https://www.carrefour.es/supermercado/tomate-frito-ecologico-carrefour-bio-sin-gluten-tarro-340-g/R-526538957/p",
+      "8431876247022": "https://www.carrefour.es/supermercado/salsa-de-tomate-de-la-abuela-original-carrefour-tarro-550-g/R-824302027/p",
+      "8437004394385": "https://www.carrefour.es/supermercado/gazpacho-fresco-receta-mediterranea-garcia-millan-sin-gluten-1-l/R-VC4AECOMM-377450/p",
+      "8435257041728": "https://www.compraonline.alcampo.es/products/auchan-yogur-griego-sabor-natural-4-x-125-g-producto-alcampo/95390",
+      "8432022001574": "https://www.compraonline.alcampo.es/products/auchan-queso-fresco-batido-con-extra-de-prote%c3%adnas-500-g-producto-alcampo/245241",
+      "8410864125160": "https://www.compraonline.alcampo.es/products/ALBE-Reques%C3%B3n-light-ALBE-packs-2-uds-x-150-g/51380",
+      "8432022001710": "https://www.compraonline.alcampo.es/products/auchan-protein-queso-fresco-granulado-cottage-con-alto-contenido-en-proteina-200-g-producto-alcampo/245738",
+      "3254560171541": "https://www.compraonline.alcampo.es/products/auchan-queso-brie-200-g-producto-alcampo/96053",
+      "5601002058140": "https://www.compraonline.alcampo.es/products/auchan-mozzarella-fresca-125-g-producto-alcampo/53007",
+      "8429583011067": "https://www.compraonline.alcampo.es/products/producto-alcampo-at%c3%ban-en-aceite-de-oliva-pack-3-latas-de-52-g/97665",
+      "8437001928484": "https://www.compraonline.alcampo.es/products/producto-alcampo-miel-cruda-de-lavanda-450-gr/432794",
+      "8410171004523": "https://www.compraonline.alcampo.es/products/auchan-gazpacho-suave-pasteurizado-elaborado-con-aceite-de-oliva-virgen-extra-1-l-producto-alcampo/71498",
+      "8480017245786": "https://www.dia.es/huevos-leche-y-mantequilla/mantequilla-y-margarina/p/268200",
+      "8480017075185": "https://www.dia.es/yogures-y-postres/naturales-y-desnatados/p/128591",
+      "8480017142115": "https://www.dia.es/huevos-leche-y-mantequilla/leche-sin-lactosa-y-enriquecidas/p/185450",
+      "8480017226785": "https://www.dia.es/quesos/untable-y-en-porciones/p/263518",
+      "8436591110286": "https://www.dia.es/quesos/fresco/p/274204",
+      "8480017730626": "https://www.dia.es/quesos/fresco/p/73062",
+      "8480017324375": "https://www.dia.es/quesos/fresco/p/293265",
+      "8480017224460": "https://www.dia.es/conservas-caldos-y-cremas/atun-y-bonito/p/262439",
+      "8480017224408": "https://www.dia.es/conservas-caldos-y-cremas/atun-y-bonito/p/262432",
+      "8480017293954": "https://www.dia.es/conservas-caldos-y-cremas/atun-y-bonito/p/29395",
+      "8480017175687": "https://www.dia.es/bolleria-reposteria-y-azucar/azucar-miel-y-edulcorantes/p/222956",
+      "8480017213662": "https://www.dia.es/platos-preparados-y-pizzas/gazpachos-y-salmorejos/p/257566",
+      "8480017455000": "https://www.dia.es/aceites-salsas-y-especias/salsas-de-tomate-y-pasta/p/45500",
+      "8433329129558": "https://www.elcorteingles.es/supermercado/B001018003300482-el-corte-ingles-mejillones-de-chile-al-natural-13-18-piezas-lata-69-g-neto-escurrido/",
+      "8433329992473": "https://www.elcorteingles.es/supermercado/B001018827001852-el-corte-ingles-selection-zumo-de-naranja-recien-exprimido-botella-1-l/",
+      "8433329017855": "https://www.elcorteingles.es/supermercado/B001018827000839-el-corte-ingles-selection-zumo-de-pomelo-rosa-100-exprimido-brik-1-l/",
+      "8433329108492": "https://www.elcorteingles.es/supermercado/B001018827000433-el-corte-ingles-selection-zumo-de-pina-golden-sweet-100-exprimido-brik-1-l/",
+      "8433329108652": "https://www.elcorteingles.es/supermercado/B001018851201394-el-corte-ingles-gazpacho-tradicional-sin-gluten-brik-1-l/",
+      "8480024833563": "https://www.lupaonline.com/santander/leche-alteza-ent-s-lact-b-lt-123134",
+      "8480024649225": "https://www.lupaonline.com/burgos/yogur-alteza-natural-pack-4-unds-x-125-grs-102266",
+      "8480024823267": "https://www.lupaonline.com/santander/queso-alteza-azul-cuna-100-grs-100646",
+      "3760056266016": "https://www.lupaonline.com/valladolid/manteq-casa-azzurra-past-200gr-101881",
+      "8421691851887": "https://www.ahorramas.com/zumo-de-naranja-100-exprimida-con-pulpa-alipende-1l-85556.html",
+      "8433329097734": "https://www.elcorteingles.es/supermercado/B001018820101899-el-corte-ingles-yogur-natural-azucarado-pack-8-unidades-125-g/",
+      "8433329104692": "https://www.elcorteingles.es/supermercado/B001018820403691-el-corte-ingles-selection-yogur-natural-desnatado-0-mg-elaborado-con-leche-de-vaca-de-pastoreo-envase-500-g/",
+      "8433329072212": "https://www.elcorteingles.es/supermercado/B001018395000161-el-corte-ingles-queso-mascarpone-tarrina-250-g/",
+      "8433329070621": "https://www.elcorteingles.es/supermercado/B001018006600821-el-corte-ingles-atun-claro-en-aceite-de-oliva-lata-82-g-neto-escurrido/",
+      "8433329131902": "https://www.elcorteingles.es/supermercado/B001018382100842-el-corte-ingles-queso-fresco-natural-pack-2-x-250-g-envase-500-g/",
+      "8433329075831": "https://www.elcorteingles.es/supermercado/B001020616400295-el-corte-ingles-leche-entera-sin-lactosa-enriquecida-con-vitaminas-a-d-e-y-b9-brik-1-l/",
+      "3560071175115": "https://www.carrefour.es/supermercado/nata-carrefour-classic-200-ml/R-526627012/p",
+      "8480017140333": "https://www.dia.es/congelados-y-helados/verduras-y-patatas/p/265079",
+      "8480017329424": "https://www.dia.es/congelados-y-helados/verduras-y-patatas/p/264185",
+      "8480017517135": "https://www.dia.es/congelados-y-helados/verduras-y-patatas/p/51713",
+      "8480017785411": "https://www.dia.es/congelados-y-helados/verduras-y-patatas/p/253954",
+      "8433329037433": "https://www.elcorteingles.es/supermercado/B001018920900109-el-corte-ingles-ensaladilla-bolsa-1-kg/",
+      "8402001014062": "https://tienda.mercadona.es/product/5250/zumo-naranja-recien-exprimido-hacendado-botella",
+      "3415581105933": "https://www.online.bmsupermercados.es/es/p/helado-de-fresa-tarrina-460-ml/31587"
+    },
+    "variant_groups": [
+      {
+        "category_id": "natas-mantequilla",
+        "primary_code": "8480000207166",
+        "name": "Mantequilla (Mercadona)",
+        "variants": [
+          {"code": "8480000207166", "label": "Sin sal"},
+          {"code": "8480000207227", "label": "Con sal"}
+        ]
+      },
+      {
+        "category_id": "natas-mantequilla",
+        "primary_code": "4335619109001",
+        "name": "Mantequilla (Milbona)",
+        "variants": [
+          {"code": "4335619109001", "label": "Sin sal"},
+          {"code": "4335619209213", "label": "Con sal"}
+        ]
+      },
+      {
+        "category_id": "natas-mantequilla",
+        "primary_code": "8431876275742",
+        "name": "Mantequilla (Carrefour)",
+        "variants": [
+          {"code": "8431876275742", "label": "Sin sal"},
+          {"code": "8431876275759", "label": "Con sal"}
+        ]
+      },
+      {
+        "category_id": "natas-mantequilla",
+        "primary_code": "8480010161021",
+        "name": "Mantequilla (Eroski)",
+        "variants": [
+          {"code": "8480010161021", "label": "Sin sal"},
+          {"code": "8480010161038", "label": "Con sal"}
+        ]
+      },
+      {
+        "category_id": "natas-mantequilla",
+        "primary_code": "8410297132209",
+        "name": "Mantequilla tradicional (Central Lechera Asturiana)",
+        "variants": [
+          {"code": "8410297132209", "label": "Sin sal"},
+          {"code": "8410297132216", "label": "Con sal"}
+        ]
+      }
+    ],
+    "store_overrides": {
+      "8433329129558": [
+        "El Corte Inglés"
+      ],
+      "3760056266016": [
+        "Lupa"
+      ],
+      "8437004394385": [
+        "Alcampo",
+        "Carrefour"
+      ],
+      "4335619025080": [
+        "Lidl"
+      ]
+    },
+    "discard_codes": [
+      "8480024747174",
+      "8480017243409",
+      "8480010165623",
+      "8421691806191",
+      "8410261763101",
+      "3560071413767",
+      "3260711079765",
+      "3560071113599",
+      "8480024755858",
+      "B07BSHN8LJ",
+      "8433329135924",
+      "8436579753597",
+      "8480017251336",
+      "3560070047376",
+      "8431876229387",
+      "8431876305227",
+      "8431876286236",
+      "8436039437227",
+      "10051108",
+      "8436572142695",
+      "8424098564817",
+      "5411361011430",
+      "8425526000433",
+      "8410707003532",
+      "8436039435421",
+      "8413812100103",
+      "8431876293838",
+      "8431876275766",
+      "8410261608105",
+      "8410707006175",
+      "8480017257512",
+      "8410171014546",
+      "8414807544414",
+      "8433329014519",
+      "8480010047882",
+      "8480017135063",
+      "8410261593807",
+      "8433329014502",
+      "8480017108494",
+      "8480000390103",
+      "8480000390325",
+      "8410261160108",
+      "8422174025016",
+      "8480010198577",
+      "8480017125408",
+      "8480010083071",
+      "8480010033922",
+      "8480017432292",
+      "7613036886598",
+      "8480012005002",
+      "8431876251715",
+      "8436025311029",
+      "8480010202816",
+      "8480010204032",
+      "8480010130812",
+      "8425205012511",
+      "21407888",
+      "8431876306637",
+      "8421691708648",
+      "8480024832771",
+      "8410297112041",
+      "8480000103802",
+      "8410128010119",
+      "8480017005045",
+      "8431876011920",
+      "24008006",
+      "8414807514202",
+      "8480010113587",
+      "8433329075978",
+      "8423390100013",
+      "24052993",
+      "8411700026139",
+      "8410297114830",
+      "8421691851160",
+      "8480024833303",
+      "24008198",
+      "8480010157956",
+      "8433329075756",
+      "8480024831101",
+      "8410297012150",
+      "8410128010225",
+      "8431876011937",
+      "8431876100785",
+      "8431876011944",
+      "8411585465016",
+      "24008051",
+      "8480010182354",
+      "8437012404014",
+      "8437004314017",
+      "8402001008535",
+      "8402001018602",
+      "24050159",
+      "24050456",
+      "20556358",
+      "4056489170228",
+      "4056489408611",
+      "20562847",
+      "8421691827233",
+      "8421691843547",
+      "8421691726154",
+      "8421691490161",
+      "8480024824837",
+      "8480024823687",
+      "8480024820914",
+      "8480024820303",
+      "8421691000223",
+      "4335619149274",
+      "8437012681217",
+      "8435434307425",
+      "8410707003549",
+      "24095723",
+      "24001953",
+      "24048439",
+      "4056489108214",
+      "8480017287311",
+      "20144968",
+      "8480017314772",
+      "8480017075086",
+      "8429583006605",
+      "4056489800606",
+      "4056489800613",
+      "8410707006182",
+      "24069441",
+      "4335619025257",
+      "4056489355854",
+      "4056489872085",
+      "8410090051219",
+      "8410090051226",
+      "8410090051097",
+      "8431876295221",
+      "3560071175665",
+      "8480000180308",
+      "4056489170105",
+      "8480010167900",
+      "8429583020946",
+      "20041656",
+      "8480010005332",
+      "8410297110979",
+      "8480000205599",
+      "8414807530721",
+      "8431876275797",
+      "8410320380690",
+      "8480017230539",
+      "8480000399342",
+      "8480000399656",
+      "8437004394422",
+      "20645359",
+      "8410069020116",
+      "8424523030405",
+      "8433329991469",
+      "20194376",
+      "7798085681841",
+      "40889030",
+      "2014000041466",
+      "8480017723550",
+      "24098977",
+      "8480017157508",
+      "2024000060909",
+      "8480017079374",
+      "8414807530691"
+    ],
+    "discard_if_ingredients_match": [
+      "\\b(valor\\s+energ[eé]tico|informaci[oó]n\\s+nutricional|valores\\s+nutricionais|\\d+\\s*k[jJ]|\\d+\\s*kcal)\\b",
+      "\\b(jus\\s+d'?orange|sumo\\s+de\\s+laranja|leite\\s+de\\s+vaca|produit\\s+pasteuris[eé]|hortali[cç]as|azeite\\s+virgem|vinagre\\s+de\\s+vinho)\\b",
+      "^\\s*[\\w\\sáéíóúñÁÉÍÓÚÑ]+\\(\\s*9\\d(?:[.,]\\d+)?\\s*%?\\s*\\)\\s*$"
+    ],
+    "discard_if_name_or_brand_match": [
+      "\\b(tonadita|elcor\\s+s\\.?a\\.?)\\b"
+    ],
+    "discard_if_matiz_match": [
+      "\\b(etiqueta\\s+en\\s+franc[eé]s|en\\s+portugu[eé]s|origen\\s+dudoso|ocr\\s+roto)\\b"
+    ],
+    "by_category": {
+      "natas-mantequilla": {
+        "force_con_matiz": [
+          {
+            "target": "name_or_ingredients",
+            "match": "\\bf[áa]cil\\s+de\\s+untar\\b",
+            "matiz": "Fácil de untar (comprobar etiqueta)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(vitamina\\s*a|beta-?caroteno)\\b",
+            "matiz": "Lleva vitamina A / betacaroteno"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(lactasa|sin\\s+lactosa|[áa]cido\\s+l[áa]ctico)\\b",
+            "matiz": "Sin lactosa o lleva ácido láctico"
+          }
+        ]
+      },
+      "leche-yogur": {
+        "discard_if_ingredients_match": [
+          "\\bfosfato\\b"
+        ],
+        "upgrade_to_limpio_if": [
+          {
+            "matiz_match": "\\bdesnatad",
+            "matiz_unless": "\\b(polvo|prote[ií]n|lactasa|sin\\s+lactosa|vitamina|az[uú]car|b[ií]fid|fosfato|edulcorante)\\b",
+            "ingredients_unless": "\\b(en\\s+polvo|prote[ií]nas?\\s+(?:de\\s+la\\s+)?l[aáeé]c|lactasa|sin\\s+lactosa|vitamina|az[uú]car|fosfato|edulcorante)\\b"
+          }
+        ],
+        "force_con_matiz": [
+          {
+            "target": "ingredients",
+            "match": "\\bleche\\s+(?:desnatada\\s+)?en\\s+polvo|leche\\s+en\\s+polvo\\s+desnatada|prote[ií]nas?\\s+(?:de\\s+la\\s+)?l[aáeé]c",
+            "matiz": "Lleva leche en polvo o proteínas lácteas"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(lactasa|sin\\s+lactosa|vitamina[s]?\\s+[abde])\\b",
+            "matiz": "Sin lactosa o vitaminas añadidas"
+          }
+        ]
+      },
+      "quesos": {
+        "upgrade_to_limpio_if": [
+          {
+            "matiz_match": "\\b(desnatad|light|0\\s*%)\\b",
+            "matiz_unless": "\\b(cuajo|coagulante|e-?509|cloruro|c[ií]trico|e-?330|polvo|prote[ií]n|aroma)\\b",
+            "ingredients_unless": "\\b(cuajo|coagulante|caglio|quimosina|cloruro|e-?509|[áa]cido\\s+c[ií]trico|e-?330|en\\s+polvo|prote[ií]nas?\\s+de\\s+la\\s+leche)\\b"
+          }
+        ],
+        "force_con_matiz": [
+          {
+            "target": "ingredients",
+            "match": "\\b(cuajo\\s+(?:microbiano|vegetal|no\\s+animal)|coagulante\\s+(?:de\\s+leche\\s+)?microbiano)\\b",
+            "matiz": "Cuajo microbiano"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(cuajo|coagulante|caglio|quimosina)\\b",
+            "unless": "\\b(cuajo\\s+(?:animal|de\\s+cordero|de\\s+ternera|de\\s+cabrito|natural|tradicional|microbiano|vegetal|no\\s+animal)|coagulante\\s+(?:de\\s+leche\\s+)?microbiano)\\b",
+            "matiz": "Cuajo sin especificar"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(cloruro\\s+(?:de\\s+)?c[áa]lcic|e-?509)\\b",
+            "matiz": "Lleva E-509 (cloruro cálcico)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b([áa]cido\\s+c[ií]trico|e-?330)\\b",
+            "matiz": "Lleva ácido cítrico (E-330)"
+          }
+        ]
+      },
+      "conservas-mar": {
+        "discard_if_name_or_ingredients_match": [
+          "\\b(salm[oó]n|sardina[s]?|sardinilla[s]?|caballa|anchoa[s]?|boquer[oó]n|trucha|jurel|verdel)\\b"
+        ],
+        "force_con_matiz": [
+          {
+            "target": "ingredients",
+            "match": "\\baceite\\s+de\\s+oliva\\b",
+            "unless": "\\baceite\\s+de\\s+oliva\\s+virgen\\s+extra\\b",
+            "matiz": "Aceite de oliva (no virgen extra)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(omega\\s*3|epa|dha|aroma)\\b",
+            "matiz": "Lleva aroma o omega-3 añadido"
+          }
+        ]
+      },
+      "zumos": {
+        "upgrade_to_limpio_if": [
+          {
+            "matiz_match": "\\bpulpa\\b",
+            "matiz_unless": "\\b(concentrado|vitamina|asc[oó]rbico|c[ií]trico|origen|especifica|gasific)\\b",
+            "ingredients_unless": "\\b(concentrado|vitamina|asc[oó]rbico|e-?300|[áa]cido\\s+c[ií]trico|az[uú]car|gasificante)\\b"
+          }
+        ]
+      },
+      "chocolate-miel-mermeladas": {
+        "force_con_matiz": [
+          {
+            "target": "name_or_ingredients",
+            "match": "\\b(8[6-9]|9\\d|100)\\s*%",
+            "unless": "\\bmiel\\b",
+            "matiz": "Cacao muy alto (>85 %, más oxalatos/metales)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(aroma\\s+natural|extracto\\s+de\\s+vainilla|\\baroma\\b)\\b",
+            "matiz": "Lleva aroma / extracto de vainilla"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\blecitina\\s+de\\s+girasol\\b",
+            "matiz": "Lleva lecitina de girasol"
+          },
+          {
+            "target": "name_or_ingredients",
+            "match": "\\bmiel\\b",
+            "unless": "\\b(espa[ñn]a|galicia|asturias|granada|alcarria|murcia|andaluc[ií]a|valencia|arag[oó]n|extremadura|le[oó]n|zamora|cantabria)\\b",
+            "matiz": "Origen de la miel sin especificar"
+          }
+        ],
+        "upgrade_to_limpio_if": [
+          {
+            "matiz_match": "\\baz[uú]car\\s+de\\s+ca[ñn]a\\b",
+            "matiz_unless": "\\b(pectina|c[ií]trico|concentrado|lecitina|aroma|vainilla|85|90|92|95|99|origen)\\b",
+            "ingredients_unless": "\\b(pectina|c[ií]trico|concentrado|lecitina|aroma|extracto|8[6-9]%|9\\d%)\\b"
+          }
+        ]
+      },
+      "congelados": {
+        "discard_if_ingredients_match": [
+          "\\b(giraso[li]|colza|nabina|palma|soja|tofu|edamame|rebozad|empanad|sulfito|metabisulfito|e-?223|fosfato|e-?450|e-?451|e-?452|almid[oó]n\\s+modific|dextrosa)\\b"
+        ],
+        "upgrade_to_limpio_if": [
+          {
+            "matiz_match": "\\b(puede\\s+contener|trazas)\\b",
+            "matiz_unless": "\\b(pufa|azul|aguacate|c[ií]trico|asc[oó]rbico|oxalato|cruc[ií]fera|legumbre|agua\\s+y\\s+sal)\\b",
+            "ingredients_unless": "\\b(salm[oó]n|sardina|caballa|aguacate|c[ií]trico|asc[oó]rbico|e-?330|e-?300|espinaca|acelga|br[oó]col|br[eé]col|coliflor|guisantes|habas|jud[ií]a)\\b"
+          },
+          {
+            "matiz_match": "\\b(c[ií]trico|asc[oó]rbico)\\b",
+            "matiz_unless": "\\b(pufa|azul|aguacate|oxalato|cruc[ií]fera|legumbre)\\b",
+            "ingredients_unless": "\\b([áa]cido\\s+c[ií]trico|e-?330|[áa]cido\\s+asc[oó]rbico|e-?300|citrato|e-?331)\\b"
+          }
+        ],
+        "force_con_matiz": [
+          {
+            "target": "name_or_ingredients",
+            "match": "\\b(salm[oó]n|sardina[s]?|caballa|boquer[oó]n|anchoa[s]?|trucha|jurel)\\b",
+            "matiz": "Pescado azul (más PUFA)"
+          },
+          {
+            "target": "name_or_ingredients",
+            "match": "\\baguacate\\b",
+            "replace_matiz_if": "\\bpescado\\s+azul\\b",
+            "matiz": "Aguacate (algo más de PUFA)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b([áa]cido\\s+c[ií]trico|e-?330|[áa]cido\\s+asc[oó]rbico|e-?300|citrato|e-?331)\\b",
+            "matiz": "Lleva ácido cítrico / ascórbico"
+          },
+          {
+            "target": "name_or_ingredients",
+            "match": "\\b(espinaca[s]?|acelga[s]?)\\b",
+            "matiz": "Alto en oxalatos (cocinar bien)"
+          },
+          {
+            "target": "name_or_ingredients",
+            "match": "\\b(br[oó]col[io]s?|br[eé]col|coliflor|coles\\s+de\\s+bruselas|repollo|lombarda)\\b",
+            "matiz": "Crucífera (cocinar bien)"
+          },
+          {
+            "target": "name_or_ingredients",
+            "match": "\\b(guisantes|habas|jud[ií]a[s]?|alubia[s]?|garbanzo[s]?|lenteja[s]?)\\b",
+            "matiz": "Legumbre / vaina (más fibra fermentable)"
+          }
+        ]
+      },
+      "platos-preparados": {
+        "discard_if_ingredients_match": [
+          "\\b(extracto\\s+de\\s+levadura|tofu|soja|giraso[li]|colza|nabina|palma|almid[oó]n\\s+modific|dextrosa|maltodextrina|glutamato|e-?621|nitrito|e-?250)\\b"
+        ],
+        "upgrade_to_limpio_if": [
+          {
+            "matiz_match": "\\b(vinagre|ajo|aove|aceite\\s+de\\s+oliva\\s+virgen\\s+extra|az[uú]car)\\b",
+            "matiz_unless": "\\b(no\\s+virgen\\s+extra|trigo|gluten|pan|legumbre|quinoa|wakame|alga|integral|c[ií]trico|asc[oó]rbico|aroma|deshidratad)\\b",
+            "ingredients_unless": "\\b(pan|harina\\s+de\\s+trigo|gluten|pasta|fideos|s[eé]mola|cusc[uú]s|lenteja|garbanzo|alubia|jud[ií]a|guisantes|arroz\\s+integral|quinoa|avena|wakame|kombu|c[ií]trico|asc[oó]rbico|e-?330|e-?300|aroma)\\b"
+          }
+        ],
+        "force_con_matiz": [
+          {
+            "target": "ingredients",
+            "match": "\\baceite\\s+de\\s+oliva\\b",
+            "unless": "\\baceite\\s+de\\s+oliva\\s+virgen\\s+extra\\b",
+            "matiz": "Aceite de oliva (no virgen extra)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(pan|harina\\s+de\\s+trigo|gluten|pasta|fideos|s[eé]mola|cusc[uú]s|\\btrigo\\b)\\b",
+            "matiz": "Contiene trigo / gluten"
+          },
+          {
+            "target": "name_or_ingredients",
+            "match": "\\b(lenteja[s]?|garbanzo[s]?|alubia[s]?|jud[ií]a[s]?|guisantes)\\b",
+            "matiz": "Legumbres (más difíciles de digerir)"
+          },
+          {
+            "target": "name_or_ingredients",
+            "match": "\\b(arroz\\s+integral|quinoa|avena)\\b",
+            "matiz": "Cereal integral / semilla (más fibra)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b([áa]cido\\s+c[ií]trico|e-?330|[áa]cido\\s+asc[oó]rbico|e-?300)\\b",
+            "matiz": "Lleva ácido cítrico / ascórbico"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\baroma[s]?\\b",
+            "matiz": "Lleva aromas"
+          }
+        ]
+      },
+      "salsas": {
+        "discard_codes": ["8424523060020"],
+        "discard_if_ingredients_match": [
+          "\\b(giraso[li]|colza|nabina|palma|soja|e-?385|edta|sulfito|metabisulfito|e-?220|e-?223|e-?224|sorbato|e-?202|benzoato|e-?211|almid[oó]n\\s+modific|dextrosa|extracto\\s+de\\s+levadura|glutamato|e-?621)\\b"
+        ],
+        "upgrade_to_limpio_if": [
+          {
+            "matiz_match": "\\baz[uú]car\\b",
+            "matiz_unless": "\\b(no\\s+virgen\\s+extra|c[ií]trico|asc[oó]rbico|frutos\\s+secos|anacardo|pi[ñn][oó]n|aroma|jarabe|glucosa)\\b",
+            "ingredients_unless": "\\b([áa]cido\\s+c[ií]trico|e-?330|[áa]cido\\s+asc[oó]rbico|e-?300|anacardo|pi[ñn][oó]n|nuez|almendra|aroma|jarabe|glucosa)\\b"
+          }
+        ],
+        "force_con_matiz": [
+          {
+            "target": "ingredients",
+            "match": "\\baceite\\s+de\\s+oliva\\b",
+            "unless": "\\baceite\\s+de\\s+oliva\\s+virgen\\s+extra\\b",
+            "matiz": "Aceite de oliva (no virgen extra)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b(anacardo[s]?|pi[ñn][oó]n(?:es)?|nuez|nueces|almendra[s]?)\\b",
+            "matiz": "Lleva frutos secos (algo más de PUFA)"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\b([áa]cido\\s+c[ií]trico|e-?330|[áa]cido\\s+asc[oó]rbico|e-?300)\\b",
+            "replace_matiz_if": "no\\s+virgen\\s+extra",
+            "matiz": "Lleva ácido cítrico / ascórbico"
+          },
+          {
+            "target": "ingredients",
+            "match": "\\baroma[s]?\\b",
+            "matiz": "Lleva aromas"
+          }
+        ]
+      }
+    }
+  }
+}

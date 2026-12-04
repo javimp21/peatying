@@ -77,6 +77,11 @@ const TEXT = {
     tooLong: (n) => `El texto es demasiado largo: solo caben ${n.toLocaleString("es-ES")} caracteres y se ha cortado el final.`,
     quote: (quote, question) => `Sobre esta parte de tu respuesta anterior: «${quote}»\n\n${question}`,
     genericError: "Algo ha fallado. Inténtalo de nuevo.",
+    feedbackSending: "Enviando…",
+    feedbackThanks: "¡Gracias! Lo he recibido.",
+    feedbackShort: "Escribe al menos unas palabras.",
+    feedbackTooMany: "Has enviado varias sugerencias seguidas. Prueba de nuevo dentro de un rato.",
+    feedbackError: "No se ha podido enviar. Inténtalo de nuevo.",
     tooMany: "Has hecho muchas preguntas seguidas. Prueba de nuevo dentro de un rato.",
     connectionCut: "Se cortó la conexión. Inténtalo de nuevo.",
     noConnection: "No hay conexión con el servidor. Inténtalo de nuevo.",
@@ -143,6 +148,11 @@ const TEXT = {
     tooLong: (n) => `The text is too long: only ${n.toLocaleString("en-GB")} characters fit, so the end was cut off.`,
     quote: (quote, question) => `About this part of your previous answer: “${quote}”\n\n${question}`,
     genericError: "Something went wrong. Please try again.",
+    feedbackSending: "Sending…",
+    feedbackThanks: "Thank you! I've received it.",
+    feedbackShort: "Please write at least a few words.",
+    feedbackTooMany: "You've sent several suggestions in a row. Please try again in a while.",
+    feedbackError: "It couldn't be sent. Please try again.",
     tooMany: "You've asked a lot of questions in a row. Please try again in a while.",
     busy: "A lot of people are asking right now. Please try again in a few seconds.",
     connectionCut: "The connection was cut. Please try again.",
@@ -231,7 +241,7 @@ let conversationId = null;
 // En pantallas táctiles (móvil, tablet) poner el foco en la caja abre el teclado, que tapa media
 // pantalla. Ahí solo lo abrimos cuando la persona pulsa la caja; en ordenador, el foco ayuda.
 const isTouch = window.matchMedia("(pointer: coarse)").matches;
-const focusInputIfDesktop = () => { if (!isTouch) input.focus(); };
+const focusInputIfDesktop = () => { if (!isTouch) input.focus({ preventScroll: true }); };
 
 // Móvil: al pulsar fuera de la caja, se cierra el teclado (quitando el foco de la caja).
 document.addEventListener("pointerdown", (event) => {
@@ -1401,12 +1411,14 @@ function renderMarkdown(text, byNumber, live) {
 /**
  * Convierte un trozo de texto en HTML seguro:
  *  1. Escapamos TODO (<, >, &...) para que el texto del modelo no pueda meter HTML en la página.
- *  2. Sobre el texto ya escapado añadimos solo lo que nosotros controlamos: **negrita** y las citas [n].
+ *  2. Sobre el texto ya escapado añadimos solo lo que nosotros controlamos: **negrita**, enlaces internos y las citas [n].
  * Mientras se escribe (byNumber = null) las citas aún no se pueden pulsar: se pintan igual, pero inactivas.
  */
 function formatInline(text, byNumber) {
   return escapeHtml(text)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    // Solo enlaces a rutas de esta web ("/productos?cat=quesos"): nada de //otra-web ni https:// ni javascript:.
+    .replace(/\[([^\]\n]+)\]\((\/(?!\/)[a-zA-Z0-9/?=%_-]+(?:&amp;[a-zA-Z0-9=%_-]+)*)\)/g, '<a class="chat-link" href="$2">$1</a>')
     // La cita y el signo que la sigue ("[2]." o "[2],") van juntos en un <span> que no se parte de línea:
     // si no, a veces el punto se quedaba solo al principio de la línea siguiente.
     .replace(/\[(\d+)\]([.,;:)]?)/g, (match, n, punctuation) => {
@@ -1686,6 +1698,61 @@ document.getElementById("history-clear").addEventListener("click", () => {
 // Un clic en el fondo oscuro (fuera de la ventana) también la cierra.
 historyDialog.addEventListener("click", (event) => {
   if (event.target === historyDialog) historyDialog.close();
+});
+
+// --- Buzón de sugerencias -------------------------------------------------------------
+// POST /api/suggestions (anónimo). "website" es una trampa: las personas no lo ven y los programas lo rellenan.
+const feedbackDialog = document.getElementById("feedback-dialog");
+const feedbackForm = document.getElementById("feedback-form");
+const feedbackStatus = document.getElementById("feedback-status");
+
+function showFeedbackStatus(message) {
+  feedbackStatus.textContent = message;
+  feedbackStatus.hidden = !message;
+}
+
+for (const opener of document.querySelectorAll("[data-feedback-open]")) {
+  opener.addEventListener("click", (event) => {
+    event.preventDefault();
+    showFeedbackStatus("");
+    feedbackDialog.showModal();
+    document.getElementById("feedback-message").focus();
+  });
+}
+document.getElementById("feedback-close").addEventListener("click", () => feedbackDialog.close());
+feedbackDialog.addEventListener("click", (event) => {
+  if (event.target === feedbackDialog) feedbackDialog.close();
+});
+feedbackForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = document.getElementById("feedback-message").value.trim();
+  if (message.length < 3) return showFeedbackStatus(TEXT.feedbackShort);
+  const send = document.getElementById("feedback-send");
+  send.disabled = true;
+  showFeedbackStatus(TEXT.feedbackSending);
+  try {
+    const response = await fetch("/api/suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "feedback",
+        page: location.pathname,
+        message,
+        contact: document.getElementById("feedback-contact").value.trim(),
+        website: document.getElementById("feedback-website").value,
+      }),
+    });
+    if (response.status === 429) showFeedbackStatus(TEXT.feedbackTooMany);
+    else if (!response.ok) showFeedbackStatus(TEXT.feedbackError);
+    else {
+      feedbackForm.reset();
+      showFeedbackStatus(TEXT.feedbackThanks);
+    }
+  } catch (e) {
+    showFeedbackStatus(TEXT.feedbackError);
+  } finally {
+    send.disabled = false;
+  }
 });
 
 // Antes se guardaba solo la última conversación, con otra clave: borramos lo que pudiera quedar.

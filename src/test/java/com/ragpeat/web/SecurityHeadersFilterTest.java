@@ -1,0 +1,33 @@
+package com.ragpeat.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockFilterChain;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+
+class SecurityHeadersFilterTest {
+
+    private String cspFor(String uri) throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new SecurityHeadersFilter().doFilter(new MockHttpServletRequest("GET", uri), response, new MockFilterChain());
+        return response.getHeader("Content-Security-Policy");
+    }
+
+    @Test
+    void strictPolicyEverywhereExceptTheShop() throws Exception {
+        assertThat(cspFor("/")).isEqualTo(SecurityHeadersFilter.CSP).contains("img-src 'self' data:;")
+                .doesNotContain("openfoodfacts", "aktiosdigitalservices", "eroski", "capraboacasa", "media-amazon", "scene7", "alcampo", "ahorramas");
+        assertThat(cspFor("/temas/sal")).isEqualTo(SecurityHeadersFilter.CSP);
+    }
+
+    @Test
+    void shopServesProductPhotosFromItsOwnDomainOnly() throws Exception {
+        for (String uri : new String[] {"/productos", "/productos/", "/productos.html"}) {
+            assertThat(cspFor(uri)).isEqualTo(SecurityHeadersFilter.CSP_SHOP).contains("img-src 'self' data:")
+                    .doesNotContain("openfoodfacts", "mercadona", "aktiosdigitalservices", "eroski", "capraboacasa",
+                            "media-amazon", "scene7", "alcampo", "ahorramas");
+        }
+    }
+}

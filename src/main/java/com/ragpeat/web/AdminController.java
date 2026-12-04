@@ -21,7 +21,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.WebUtils;
@@ -187,7 +190,45 @@ public class AdminController {
                 FROM chat_messages m JOIN conversations c ON c.id = m.conversation_id
                 WHERE NOT c.internal
                 """).query().singleRow());
+        result.put("countryVotes", jdbc.sql(
+                "SELECT country, votes FROM country_votes ORDER BY votes DESC, country ASC LIMIT 50").query().listOfRows());
+        result.put("pendingSuggestions",
+                jdbc.sql("SELECT count(*) FROM suggestions WHERE status = 'pending'").query(Long.class).single());
         return ResponseEntity.ok(result);
+    }
+
+    /** Las sugerencias del buzón (comentarios y propuestas de productos): primero las pendientes, las más nuevas arriba. */
+    @GetMapping("/api/admin/suggestions")
+    public ResponseEntity<?> suggestions(HttpServletRequest http) {
+        ResponseEntity<?> no = denied(http);
+        if (no != null) {
+            return no;
+        }
+        return ResponseEntity.ok(jdbc.sql("""
+                SELECT id, kind, page, message, product, store, url, contact, status, country, created_at AS at
+                FROM suggestions
+                ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'reviewed' THEN 1 ELSE 2 END, created_at DESC
+                LIMIT 200
+                """).query().listOfRows());
+    }
+
+    record StatusUpdate(String status) {}
+
+    /** Marca una sugerencia como pendiente, revisada o descartada. */
+    @PatchMapping("/api/admin/suggestions/{id}")
+    public ResponseEntity<?> updateSuggestion(HttpServletRequest http, @PathVariable long id,
+                                              @RequestBody(required = false) StatusUpdate update) {
+        ResponseEntity<?> no = denied(http);
+        if (no != null) {
+            return no;
+        }
+        String status = update == null ? null : update.status();
+        if (!"pending".equals(status) && !"reviewed".equals(status) && !"dismissed".equals(status)) {
+            return ResponseEntity.badRequest().build();
+        }
+        int changed = jdbc.sql("UPDATE suggestions SET status = :status WHERE id = :id")
+                .param("status", status).param("id", id).update();
+        return changed == 0 ? ResponseEntity.notFound().build() : ResponseEntity.noContent().build();
     }
 
     /**

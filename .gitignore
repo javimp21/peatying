@@ -44,6 +44,9 @@ data/
 # Las hojas originales de la mascota: se guardan en local por si hay que recortar otra pose.
 mascota-originales/
 
+# Buzón de fotos de producto propias: se revisan a mano antes de pasar a static/productos/img/.
+fotos-nuevas/
+
 # Datos de la cuenta de AWS (ver aws/config.example.ps1)
 aws/config.ps1
 

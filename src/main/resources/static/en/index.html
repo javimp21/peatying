@@ -48,6 +48,7 @@
         <a href="/" class="ghost" hreflang="es" lang="es" title="Versión en español">ES</a>
         <a href="/en/about" class="ghost"><span class="wide-only">About Ray Peat</span><span class="narrow-only">About</span></a>
         <a href="/en/topics" class="ghost topics-link">Topics</a>
+        <button type="button" id="feedback-open" class="ghost feedback-link" data-feedback-open>Feedback</button>
         <!-- Solo se ve si hay conversaciones guardadas en este navegador (app.js lo muestra) -->
         <button type="button" id="history" class="ghost icon-ghost" aria-label="History" title="History" hidden>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
@@ -160,12 +161,32 @@
       <a class="email" data-user="fjaviermap" data-domain="gmail.com">fjaviermap [at] gmail.com</a> ·
       <a href="https://www.linkedin.com/in/francisco-javier-martinez-perez/" target="_blank" rel="noopener">LinkedIn</a> ·
       <a href="/en/topics">Topics</a> ·
+      <a href="#" data-feedback-open>Feedback</a> ·
       <a href="/en/how-it-works">How it works</a> ·
       <a href="https://github.com/javimp21/peatying" target="_blank" rel="noopener">GitHub</a> ·
       <a href="/en/privacy">Privacy</a> ·
       Location by <a href="https://db-ip.com" target="_blank" rel="noopener">DB-IP</a>
     </span>
   </footer>
+
+  <!-- Buzón de sugerencias: POST /api/suggestions (ver app.js). El campo "website" es una trampa para programas. -->
+  <dialog id="feedback-dialog" class="history-dialog feedback-dialog" aria-labelledby="feedback-title">
+    <div class="history-head">
+      <h2 id="feedback-title">Suggestion box</h2>
+      <button type="button" id="feedback-close" class="ghost">Close</button>
+    </div>
+    <p class="history-note">Tell me what you would improve, what is missing or what is broken. It is sent anonymously.</p>
+    <form id="feedback-form" class="suggest-form" novalidate>
+      <label for="feedback-message">Your message *</label>
+      <textarea id="feedback-message" rows="5" minlength="3" maxlength="2000" required></textarea>
+      <label for="feedback-contact">Contact (optional)</label>
+      <input id="feedback-contact" type="text" maxlength="150" autocomplete="off">
+      <p class="suggest-hint">Optional: email or @handle if you'd like a reply; leave blank to stay anonymous</p>
+      <div class="visually-hidden" aria-hidden="true"><label for="feedback-website">Leave empty</label><input id="feedback-website" type="text" tabindex="-1" autocomplete="off"></div>
+      <p id="feedback-status" class="suggest-status" role="status" hidden></p>
+      <button type="submit" id="feedback-send" class="suggest-submit">Send</button>
+    </form>
+  </dialog>
 
   <!-- Historial: las conversaciones anteriores, guardadas solo en este navegador (ver app.js). -->
   <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title">

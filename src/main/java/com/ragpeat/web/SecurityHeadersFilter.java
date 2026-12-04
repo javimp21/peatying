@@ -36,10 +36,21 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
             "form-action 'self'",
             "frame-ancestors 'none'");
 
+    /** La guía de productos sirve todas sus fotos desde nuestro propio dominio (/productos/img): no necesita dominios de terceros. */
+    static final String CSP_SHOP = String.join("; ",
+            "default-src 'self'",
+            "img-src 'self' data:",
+            "object-src 'none'",
+            "base-uri 'none'",
+            "form-action 'self'",
+            "frame-ancestors 'none'");
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        response.setHeader("Content-Security-Policy", CSP);
+        String uri = request.getRequestURI();
+        boolean shop = uri.equals("/productos") || uri.equals("/productos/") || uri.equals("/productos.html");
+        response.setHeader("Content-Security-Policy", shop ? CSP_SHOP : CSP);
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         response.setHeader("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
