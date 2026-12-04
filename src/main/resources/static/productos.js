@@ -298,7 +298,7 @@ function renderDialogVariant(group, variantIndex) {
   }
   if (tierOf(p).noteLabel && p.matiz) {
     const m = el("p", `shop-matiz ${tierOf(p).noteCls}`);
-    const whyPrompt = `Según las ideas de Ray Peat, ¿qué pega tiene «${p.matiz}» en «${p.name}» y cuánto importa en la práctica?`;
+    const whyPrompt = `En breve, según Ray Peat, ¿qué pega tiene «${p.matiz}» en «${p.name}» y cuánto importa en la práctica?`;
     const why = el("a", "shop-why-link", "¿Por qué? →");
     why.href = `/?q=${encodeURIComponent(whyPrompt)}`;
     why.rel = "nofollow";
