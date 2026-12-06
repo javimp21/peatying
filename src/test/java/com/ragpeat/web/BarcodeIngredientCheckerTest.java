@@ -80,4 +80,16 @@ class BarcodeIngredientCheckerTest {
         assertThat(check("Lote E2500 de azúcar y sal").verdict()).isEqualTo("clean_candidate");
         assertThat(check("Agua, E 211").flags()).containsExactly("Conservantes, nitritos, fosfatos o glutamato");
     }
+
+    @Test
+    void englishLabelsAreChecked() {
+        Result bad = check("Water, canola oil, guar gum, high-fructose corn syrup, reduced iron, polysorbate 80, sodium nitrite");
+        assertThat(bad.verdict()).isEqualTo("avoid");
+        assertThat(bad.flags()).containsExactly("Aceite de semillas o palma", "Carragenanos o gomas espesantes",
+                "Emulgentes industriales (E-471/472/481 o lecitina de soja)", "Edulcorantes artificiales o jarabe glucosa-fructosa",
+                "Conservantes, nitritos, fosfatos o glutamato", "Almidón modificado o hierro añadido");
+        Result clean = check("Whole milk, cream, salt. May contain soy. May contain traces of sesame and sunflower.");
+        assertThat(clean.verdict()).isEqualTo("clean_candidate");
+        assertThat(clean.flags()).isEmpty();
+    }
 }

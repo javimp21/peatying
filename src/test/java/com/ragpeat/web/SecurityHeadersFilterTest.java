@@ -39,7 +39,7 @@ class SecurityHeadersFilterTest {
 
     @Test
     void cameraIsAllowedOnlyOnTheShop() throws Exception {
-        for (String uri : new String[] {"/productos", "/productos/", "/productos.html"}) {
+        for (String uri : new String[] {"/productos", "/productos/", "/productos.html", "/en/products", "/en/products/", "/en/products.html"}) {
             assertThat(permissionsFor(uri)).contains("camera=(self)");
         }
         for (String uri : new String[] {"/", "/temas/sal"}) {

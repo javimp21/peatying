@@ -25,6 +25,8 @@ import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Las páginas en Markdown para agentes de IA (ChatGPT, Claude...): si una petición pide "Accept: text/markdown",
@@ -53,8 +55,12 @@ public class MarkdownPages extends OncePerRequestFilter {
             Map.entry("/como-funciona", "static/como-funciona.html"),
             Map.entry("/en/how-it-works", "static/en/how-it-works.html"),
             Map.entry("/productos", "static/productos.html"),
+            Map.entry("/en/products", "static/en/products.html"),
             Map.entry("/temas", "static/temas/index.html"),
             Map.entry("/en/topics", "static/en/topics/index.html"));
+
+    private static final String SHOP_CATALOG = "static/productos/catalogo-es.json";
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Ya convertidas: las páginas no cambian mientras la aplicación está en marcha. */
     private final Map<String, String> cache = new ConcurrentHashMap<>();
@@ -141,9 +147,60 @@ public class MarkdownPages extends OncePerRequestFilter {
         try (InputStream in = resource.getInputStream()) {
             text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
-        String markdown = source.endsWith(".md") ? text : fromHtml(text, path);
+        String markdown;
+        ClassPathResource catalog = new ClassPathResource(SHOP_CATALOG);
+        if ((path.equals("/productos") || path.equals("/en/products")) && catalog.exists()) {
+            try (InputStream in = catalog.getInputStream()) {
+                markdown = shopCatalogMarkdown(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        } else {
+            markdown = source.endsWith(".md") ? text : fromHtml(text, path);
+        }
         cache.put(path, markdown);
         return markdown;
+    }
+
+    /** La guía de compra completa en Markdown, sacada del catálogo que carga la página (que en HTML se pinta con JavaScript). */
+    static String shopCatalogMarkdown(String catalogJson) {
+        JsonNode root = JSON.readTree(catalogJson);
+        JsonNode categories = root.path("categories");
+        int products = 0;
+        for (JsonNode category : categories) products += category.path("products").size();
+        StringBuilder out = new StringBuilder("# Guía de compra: supermercados de España\n\n");
+        out.append(products).append(" productos en ").append(categories.size()).append(" categorías de ")
+                .append(root.path("stores").size()).append(" supermercados y tiendas de España, filtrados sin aceites de semillas, ")
+                .append("grasas vegetales industriales, gomas, carragenanos ni nitritos. Cada ficha lleva su nivel: **Limpio** ")
+                .append("(sin nada que objetar), **Con matiz** (un detalle menor, sin gomas ni aceites de semillas) o **Aceptable** ")
+                .append("(opción práctica en categorías difíciles).\n\n");
+        for (JsonNode category : categories) {
+            String id = category.path("id").asText("");
+            boolean books = id.equals("libros");
+            out.append("## ").append(category.path("name").asText("")).append(" (").append(category.path("products").size()).append(")\n\n")
+                    .append(SITE).append("/productos?cat=").append(id).append("\n\n");
+            String summary = category.path("discard_summary").asText("");
+            if (!summary.isBlank()) out.append(summary).append("\n\n");
+            for (JsonNode p : category.path("products")) {
+                List<String> where = new java.util.ArrayList<>();
+                for (JsonNode store : p.path("stores")) where.add(store.asText(""));
+                String quantity = p.path("quantity").asText("");
+                String place = String.join(", ", where) + (quantity.isBlank() ? "" : (where.isEmpty() ? "" : " · ") + quantity);
+                out.append("- **").append(p.path("name").asText("")).append("**");
+                if (!place.isBlank()) out.append(" (").append(place).append(')');
+                if (!books) out.append(" — ").append(level(p.path("tier").asText(""), p.path("matiz").asText("")));
+                out.append('\n');
+            }
+            out.append('\n');
+        }
+        return out.toString().strip() + "\n\n---\nWeb page: " + SITE + "/productos\n";
+    }
+
+    private static String level(String tier, String note) {
+        String label = switch (tier) {
+            case "limpio" -> "Limpio";
+            case "con_matiz" -> "Con matiz";
+            default -> "Aceptable";
+        };
+        return tier.equals("limpio") || note.isBlank() ? label : label + ": " + note;
     }
 
     /** El contenido de <main> en Markdown: títulos, párrafos, listas y enlaces (absolutos). */

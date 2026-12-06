@@ -50,7 +50,8 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String uri = request.getRequestURI();
-        boolean shop = uri.equals("/productos") || uri.equals("/productos/") || uri.equals("/productos.html");
+        boolean shop = uri.equals("/productos") || uri.equals("/productos/") || uri.equals("/productos.html")
+                || uri.equals("/en/products") || uri.equals("/en/products/") || uri.equals("/en/products.html");
         response.setHeader("Content-Security-Policy", shop ? CSP_SHOP : CSP);
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");

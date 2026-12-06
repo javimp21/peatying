@@ -22,6 +22,8 @@ final class BarcodeIngredientChecker {
     private static final int FLAGS = Pattern.CASE_INSENSITIVE;
 
     private static final List<Pattern> NOISE = List.of(
+            Pattern.compile("may\\s+contain[^.;\\n]*", FLAGS),
+            Pattern.compile("traces\\s+of[^.;\\n]*", FLAGS),
             Pattern.compile("puede\\s+contener\\s+trazas\\s+de[^.;\\n]*", FLAGS),
             Pattern.compile("puede\\s+contener[^.;\\n]*", FLAGS),
             Pattern.compile("trazas\\s+de[^.;\\n]*", FLAGS),
@@ -60,6 +62,14 @@ final class BarcodeIngredientChecker {
                     "almidon\\s+modific|almidon\\s+transform|fumarato\\s+ferroso|sulfato\\s+ferroso|hierro\\s+elemental"
                             + "|hierro\\s+reducido", FLAGS), Set.of()));
 
+    private static final List<Pattern> ENGLISH = List.of(
+            Pattern.compile("safflower|cottonseed|vegetable\\s+oil|vegetable\\s+fat|shortening|sunflower|rapeseed|soybean\\s+oil|palm\\s+(?:kernel\\s+)?oil", FLAGS),
+            Pattern.compile("carrageenan|guar\\s+gum|xanthan\\s+gum|locust\\s+bean\\s+gum|carob\\s+bean\\s+gum|gum\\s+arabic|acacia\\s+gum|gellan\\s+gum|tara\\s+gum|cellulose\\s+gum|carboxymethyl\\s*cellulose|microcrystalline\\s+cellulose", FLAGS),
+            Pattern.compile("mono-?\\s*(?:and|&)\\s*diglycerides|polysorbate|polyglycerol|soy(?:a)?\\s+lecithin", FLAGS),
+            Pattern.compile("aspartame|acesulfame|sucralose|saccharin|cyclamate|high[- ]fructose\\s+corn\\s+syrup|corn\\s+syrup|glucose[- ]fructose\\s+syrup", FLAGS),
+            Pattern.compile("nitrite|nitrate|sorbate|sorbic\\s+acid|benzoate|propionate|metabisulfite|metabisulphite|sulfite|sulphite|phosphate|monosodium\\s+glutamate|\\bmsg\\b", FLAGS),
+            Pattern.compile("modified\\s+(?:food\\s+|corn\\s+|tapioca\\s+|potato\\s+)?starch|ferrous\\s+(?:fumarate|sulfate|sulphate)|reduced\\s+iron|elemental\\s+iron", FLAGS));
+
     private BarcodeIngredientChecker() {}
 
     private static String e(String codes) {
@@ -92,8 +102,9 @@ final class BarcodeIngredientChecker {
             folded = noise.matcher(folded).replaceAll(" ");
         }
         Set<String> flags = new LinkedHashSet<>();
-        for (Family family : FAMILIES) {
-            boolean byText = family.text().matcher(folded).find();
+        for (int i = 0; i < FAMILIES.size(); i++) {
+            Family family = FAMILIES.get(i);
+            boolean byText = family.text().matcher(folded).find() || ENGLISH.get(i).matcher(folded).find();
             boolean byTag = tags.stream().anyMatch(tag -> family.tags().contains(tag == null ? "" : tag.toLowerCase(Locale.ROOT)));
             if (byText || byTag) {
                 flags.add(family.label());

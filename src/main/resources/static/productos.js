@@ -3,6 +3,116 @@
 // por https://; las fotos, también si son propias (/productos/img/).
 const PAGE_SIZE = 48;
 const MAX_STORES_ON_CARD = 2;
+const EN = document.documentElement.lang === "en";
+const BASE_PATH = EN ? "/en/products" : "/productos";
+const CAT_EN = {"natas-mantequilla": "Cream & butter", "leche-yogur": "Yogurt, kefir, shakes & lactose-free", "quesos": "Cheeses", "helados": "Ice cream & sorbets", "conservas-mar": "Canned fish & seafood", "jamon-embutidos": "Ham & cured meats", "carnes": "Organic & sulfite-free meats", "zumos": "Juices", "refrescos": "Soft drinks", "chocolate-miel-mermeladas": "Chocolate, honey & jams", "galletas-dulces": "Biscuits, sweets & snacks", "congelados": "Frozen foods", "platos-preparados": "Ready meals", "gazpachos-caldos": "Gazpachos, broths & sides", "salsas": "Sauces", "pan-tortillas": "Bread & tortillas", "despensa-amazon": "Pantry & supplements (Amazon)", "libros": "Books"};
+const CAT_DISCARD_EN = {"natas-mantequilla": "We exclude creams with carrageenan (E-407), gums, emulsifiers or starches, and any margarine or vegetable-oil blend.", "leche-yogur": "Plain milk is just milk almost anywhere; here we list yogurts, kefirs, shakes and lactose-free milks without gums, carrageenan (E-407), phosphates, sweeteners or modified starch (we exclude plant drinks and most commercial shakes).", "quesos": "We exclude cheeses with preservatives (sorbate E-202, natamycin, nitrates, lysozyme), anti-caking agents (starch/cellulose), melting salts (phosphates), gums or vegetable oils.", "helados": "We exclude ice creams with gums (guar, locust bean, xanthan, carrageenan), E-471, palm oil or seed oils. As a practical exception, \"Acceptable\" includes a classic flavour with soy lecithin at the end.", "conservas-mar": "We exclude cans in sunflower, soy or unspecified vegetable oil, sauces with gums, MSG (E-621) or EDTA, and fatty blue fish (sardines, mackerel, salmon, anchovies) for their high PUFA content; we focus on leaner fish and shellfish.", "jamon-embutidos": "We exclude cured meats with nitrites/nitrates, phosphates, added sugars, seed oils, gums or flavour enhancers.", "carnes": "Any fresh cut with no added ingredients is fine; here we list organic options and burgers/mince without sulfites (E-221), added water, cereals or pea fibre, dextrose or nitrites.", "zumos": "For orange juice any 100 % freshly squeezed one will do, so we show one per chain and make room for mandarin, apple, grape, pear, pineapple and grapefruit. We exclude nectars with sugar or sweeteners, gums, preservatives and iron or oil enrichments.", "refrescos": "We exclude soft drinks with artificial sweeteners, glucose-fructose syrup, gums and preservatives such as benzoate or sorbate.", "chocolate-miel-mermeladas": "We exclude chocolates with palm or seed oils, soy lecithin, artificial flavours and jams with glucose-fructose syrup, gums or preservatives.", "galletas-dulces": "We exclude baked goods, biscuits and fried snacks with palm, sunflower (including high oleic) or rapeseed oil, glucose-fructose syrup, soy flour, emulsifiers (E-471/472/481), gums or preservatives. We favour pure-butter biscuits and snacks fried only in virgin olive oil.", "congelados": "We exclude frozen foods with seed oils, gums, added starches, flavour enhancers or glazes with additives.", "platos-preparados": "We exclude ready meals with sunflower, rapeseed or palm oil, modified starches, gums, glutamate (E-621), yeast extract, nitrites, preservatives, seaweed or fatty pork cuts with legumes.", "gazpachos-caldos": "We exclude gazpachos, salmorejos, broths and sides with sunflower, rapeseed or palm oil, yeast extract, glutamate (E-621), modified starches, gums or preservatives.", "salsas": "We exclude sauces with seed oils, modified starches, gums, added sugars or flavour enhancers.", "pan-tortillas": "We exclude tortillas, wraps, pizza doughs, pita breads and flatbreads with sunflower, rapeseed or palm oil, gums (guar, xanthan, cellulose), preservatives (E-202, E-282) or soy lecithin. In this very industrial category we include an \"Acceptable\" option without seed oils or preservatives.", "despensa-amazon": "", "libros": ""};
+const EN_TEXT = new Map(Object.entries({
+  "Limpio": "Clean", "Con matiz": "Minor caveat", "Aceptable": "Acceptable", "Matiz:": "Caveat:", "A tener en cuenta:": "Acceptable:",
+  "Ver en tienda ↗": "View in store ↗", "Ver en la tienda ↗": "View in store ↗", "Selección propia": "Our selection",
+  "Guardar": "Save", "Guardado ✓": "Saved ✓", "Quitar de mi lista": "Remove from my list", "Guardar en mi lista": "Save to my list",
+  "¿Por qué? →": "Why? →", "¿Ya no está o cambió?": "Gone or changed?", "Sigue igual ✓": "Still the same ✓", "Confirmado ✓": "Confirmed ✓",
+  "Por qué está aquí": "Why it's here", "Ingredientes": "Ingredients", "Sobre el libro": "About the book",
+  "Elige un país o escribe el tuyo.": "Pick a country or type yours.", "Enviando…": "Sending…",
+  "Ya registramos un voto desde tu conexión hoy.": "We already counted a vote from your connection today.",
+  "No se ha podido enviar. Inténtalo de nuevo.": "Could not send. Please try again.",
+  "Producto y marca *": "Product and brand *", "Producto *": "Product *", "Nombre del producto en la guía": "Product name in the guide",
+  "Ej.: Queso fresco batido, Hacendado": "e.g. Greek yogurt, Hacendado",
+  "Qué lleva en la etiqueta o por qué crees que encaja": "What the label says or why you think it fits",
+  "¿Otro supermercado? Escríbelo": "Another supermarket? Type it", "Ej.: Bonpreu, Caprabo, Gadis, Froiz, Hipercor…": "e.g. Bonpreu, Caprabo, Gadis, Froiz, Hipercor…",
+  "Zona o comentario (opcional)": "Area or comment (optional)", "Dónde lo usas o qué te gustaría encontrar": "Where you shop or what you would like to find",
+  "Detalle (opcional)": "Detail (optional)", "Detalle opcional (ej. ahora lleva aceite de girasol)": "Optional detail (e.g. now contains sunflower oil)",
+  "Ingredientes o nota (opcional)": "Ingredients or note (optional)",
+  "Enviar propuesta": "Send suggestion", "Pedir supermercado": "Request supermarket", "Enviar aviso": "Send report",
+  "Añadir enlace, ingredientes o contacto (opcional)": "Add link, ingredients or contact (optional)",
+  "Añadir zona, comentario o contacto (opcional)": "Add area, comment or contact (optional)", "Añadir contacto (opcional)": "Add contact (optional)",
+  "Escribe el supermercado.": "Type the supermarket.", "Escribe el producto y la marca.": "Type the product and brand.",
+  "Elige un motivo o cuéntame qué pasa con el producto.": "Pick a reason or tell me what is wrong with the product.",
+  "El enlace debe empezar por https://": "The link must start with https://",
+  "Has enviado varias propuestas seguidas. Prueba de nuevo dentro de un rato.": "You have sent several suggestions in a row. Try again in a while.",
+  "¡Gracias! He recibido tu aviso y lo revisaré.": "Thanks! I got your report and will review it.",
+  "¡Gracias! He recibido tu propuesta y la revisaré.": "Thanks! I got your suggestion and will review it.",
+  "Apunta al código de barras…": "Point the camera at the barcode…",
+  "No se pudo abrir la cámara. Puedes escribir el código de barras abajo.": "Couldn't open the camera. You can type the barcode below.",
+  "Ese código no parece un EAN (8 a 14 dígitos).": "That doesn't look like a barcode (8 to 14 digits).",
+  "Escribe el código (8–14 dígitos) o apunta la cámara.": "Type the barcode (8–14 digits) or point the camera.",
+  "No pasa el filtro": "Flagged ingredients found", "Pinta bien · no está aún en la guía": "No major red flags found · not in the guide yet",
+  "Código encontrado, pero sin ingredientes registrados.": "Barcode found, but no ingredient list available.",
+  "Escanear otro": "Scan another", "¿Cambió la etiqueta? Proponer": "Label changed? Suggest", "Proponer para la guía →": "Suggest this product →",
+  "Proponerlo a mano →": "Suggest it manually →",
+  "Has consultado muchos códigos seguidos. Prueba dentro de un rato o proponlo a mano.": "You have checked many barcodes in a row. Try again in a while or suggest it manually.",
+  "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.": "Could not check the barcode right now. Try again or suggest it manually.",
+  "Aceite de semillas o palma": "Seed oil or palm oil", "Carragenanos o gomas espesantes": "Carrageenan or thickening gums",
+  "Emulgentes industriales (E-471/472/481 o lecitina de soja)": "Industrial emulsifiers (E-471/472/481 or soy lecithin)",
+  "Edulcorantes artificiales o jarabe glucosa-fructosa": "Artificial sweeteners or high-fructose corn syrup",
+  "Conservantes, nitritos, fosfatos o glutamato": "Preservatives, nitrites, phosphates or MSG", "Almidón modificado o hierro añadido": "Modified starch or added iron",
+  "Copiar lista": "Copy list", "Copiada ✓": "Copied ✓", "Compartir enlace": "Share link", "Enlace copiado ✓": "Link copied ✓", "Vaciar": "Clear",
+  "¿Seguro? Pulsa otra vez": "Sure? Click again", "No se pudo copiar": "Couldn't copy", "Añadir a mi lista": "Add to my list", "Ver toda la guía": "See the whole guide",
+  "Aún no has guardado productos. Pulsa el marcador en cualquier ficha para montar tu lista de la compra.": "You have not saved any products yet. Tap the bookmark on any item to build your shopping list.",
+  "Ningún producto coincide con estos filtros. Prueba a quitar alguno.": "No product matches these filters. Try removing one.",
+  "No se ha podido cargar el catálogo. Recarga la página en un momento.": "Could not load the catalog. Reload the page in a moment.",
+  "Todos los productos": "All products", "Todas": "All", "Cerrar": "Close",
+}));
+const EN_AGE = (s) => s.replace(/^hoy$/, "today").replace(/^hace 1 día$/, "1 day ago").replace(/^hace (\d+) días$/, "$1 days ago")
+  .replace(/^hace 1 mes$/, "1 month ago").replace(/^hace (\d+) meses$/, "$1 months ago").replace(/^hace 1 año$/, "1 year ago").replace(/^hace (\d+) años$/, "$1 years ago");
+const EN_RULES = [
+  [/^Ver en (.+) ↗$/, (m) => `View on ${m[1]} ↗`],
+  [/^Revisado (.+)$/, (m) => `Reviewed ${EN_AGE(m[1])}`],
+  [/^Fuente: (.+?)(?: · Revisado (.+?) \((.+)\))?$/, (m) => `Source: ${m[1].replace("Selección propia", "Our selection").replace("(verificado)", "(verified)")}${m[2] ? ` · Reviewed ${EN_AGE(m[2])} (${m[3]})` : ""}`],
+  [/^País pedido: (.+) ✓$/, (m) => `Country requested: ${m[1]} ✓`],
+  [/^Buscando código (\d+)…$/, (m) => `Checking barcode ${m[1]}…`],
+  [/^Código (\d+)$/, (m) => `Barcode ${m[1]}`],
+  [/^No encontramos los ingredientes de este código \((\d+)\) en Open Food Facts\.$/, (m) => `Not found: no ingredients for this barcode (${m[1]}) in Open Food Facts.`],
+  [/^Mi lista \((\d+) (?:guardado|guardados)\)$/, (m) => `My list (${m[1]} saved)`],
+  [/^Lista compartida \((\d+) (?:producto|productos)\)$/, (m) => `Shared list (${m[1]} ${m[1] === "1" ? "product" : "products"})`],
+  [/^(\d+) productos?$/, (m) => `${m[1]} ${m[1] === "1" ? "product" : "products"}`],
+  [/^Mostrar más \(quedan (\d+)\)$/, (m) => `Show more (${m[1]} left)`],
+  [/^\+ Proponer «(.+)»$/, (m) => `+ Suggest “${m[1]}”`],
+];
+
+function tr(text) {
+  if (!EN || !text) return text;
+  const trimmed = text.trim();
+  if (!trimmed) return text;
+  let out = EN_TEXT.get(trimmed);
+  if (out === undefined) {
+    for (const [rule, fn] of EN_RULES) {
+      const m = rule.exec(trimmed);
+      if (m) { out = fn(m); break; }
+    }
+  }
+  return out === undefined ? text : text.replace(trimmed, out);
+}
+
+function translateTree(root) {
+  if (root.nodeType === Node.TEXT_NODE) {
+    const next = tr(root.nodeValue);
+    if (next !== root.nodeValue) root.nodeValue = next;
+    return;
+  }
+  if (root.nodeType !== Node.ELEMENT_NODE) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const next = tr(node.nodeValue);
+    if (next !== node.nodeValue) node.nodeValue = next;
+  }
+  for (const target of [root, ...root.querySelectorAll("[placeholder],[aria-label],[title]")]) {
+    for (const name of ["placeholder", "aria-label", "title"]) {
+      const value = target.getAttribute && target.getAttribute(name);
+      if (value && tr(value) !== value) target.setAttribute(name, tr(value));
+    }
+  }
+}
+
+if (EN) {
+  new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === "childList") record.addedNodes.forEach(translateTree);
+      else translateTree(record.target);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
+}
+
 const SOURCES = { off: "Open Food Facts", mercadona_live: "Mercadona (verificado)", curated: "Selección propia" };
 
 const els = {
@@ -11,6 +121,11 @@ const els = {
   tierAll: document.getElementById("shop-tier-all"),
   tierLimpio: document.getElementById("shop-tier-limpio"),
   q: document.getElementById("shop-q"),
+  sort: document.getElementById("shop-sort"),
+  listToggle: document.getElementById("shop-list-toggle"),
+  listCount: document.getElementById("shop-list-count"),
+  listBar: document.getElementById("shop-list-bar"),
+  emptyAction: document.getElementById("shop-empty-action"),
   bro: document.getElementById("shop-bro"),
   count: document.getElementById("shop-count"),
   sectionTitle: document.getElementById("shop-section-title"),
@@ -32,7 +147,7 @@ let catalog = null;
 let products = [];          // todas las fichas, con su categoría y un texto ya normalizado para buscar
 let filtered = [];
 let shown = 0;
-const filters = { cat: "", super: "", nivel: "", q: "" };
+const filters = { cat: "", super: "", nivel: "", q: "", orden: "", lista: false, sharedList: null };
 
 const normalize = (text) => String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const safeUrl = (url) => (typeof url === "string" && url.startsWith("https://") ? url : null);
@@ -239,10 +354,19 @@ function buildCard(p) {
   if (meta.childNodes.length) body.append(meta);
   if ((p.variants || []).length > 1) body.append(el("span", "shop-variants-hint", p.variants.map((v) => v.label).join(" · ")));
   if (tierOf(p).noteLabel && p.matiz) body.append(el("span", `shop-matiz ${tierOf(p).noteCls}`, p.matiz));
+  const reviewed = filters.orden ? productTimestamp(p, filters.orden) : "";
+  if (reviewed) body.append(el("span", "shop-age", `Revisado ${formatAge(reviewed)}`));
 
   card.append(media, body);
   card.addEventListener("click", () => openDialog(p));
-  item.append(card);
+  const save = el("button", "shop-save");
+  save.type = "button";
+  save.dataset.saveCode = p.code;
+  save.append(bookmarkIcon());
+  save.setAttribute("aria-pressed", String(savedCodes.has(p.code)));
+  save.setAttribute("aria-label", savedCodes.has(p.code) ? "Quitar de mi lista" : "Guardar en mi lista");
+  save.addEventListener("click", () => toggleSaved(p.code));
+  item.append(card, save);
   return item;
 }
 
@@ -288,6 +412,7 @@ function toSubjunctiveClause(part, plural) {
 
 function buildWhyPrompt(p) {
   if (!p.matiz || /portalámparas/i.test(p.matiz)) return null;
+  if (EN) return `In ${p.name}, what concern did Ray Peat have with "${p.matiz}"? How much does it matter in practice?`;
   const cleaned = p.matiz.replace(/\s*\((?:verificar|cocinar bien)\)/gi, "").trim();
   const rawParts = cleaned
     .split(/\s*[·;]\s*/)
@@ -352,6 +477,110 @@ function buildWhyPrompt(p) {
 
 // --- Ficha de detalle -----------------------------------------------------------------------------------------
 
+const SAVED_KEY = "rp-shop-list";
+const confirmedCodes = new Set();
+let savedCodes = new Set(readSaved());
+
+function readSaved() {
+  try {
+    const list = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((code) => typeof code === "string") : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function writeSaved() {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify([...savedCodes]));
+  } catch (e) { /* sin almacenamiento: la lista dura mientras la página está abierta */ }
+}
+
+const codesOf = (p) => [p.code, ...(p.variants || []).map((v) => v.code)];
+
+function productTimestamp(p, mode) {
+  const dates = [p.updated, ...(p.variants || []).map((v) => v.updated)].filter(Boolean).sort();
+  if (!dates.length) return "";
+  return mode === "recientes" ? dates[dates.length - 1] : dates[0];
+}
+
+function formatAge(iso) {
+  const date = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "";
+  const days = Math.floor((Date.now() - date.getTime()) / 86400000);
+  if (days < 1) return "hoy";
+  if (days < 30) return days === 1 ? "hace 1 día" : `hace ${days} días`;
+  if (days < 365) {
+    const months = Math.floor(days / 30);
+    return months === 1 ? "hace 1 mes" : `hace ${months} meses`;
+  }
+  const years = Math.floor(days / 365);
+  return years === 1 ? "hace 1 año" : `hace ${years} años`;
+}
+
+function bookmarkIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  for (const [name, value] of [["viewBox", "0 0 24 24"], ["width", "16"], ["height", "16"], ["aria-hidden", "true"]]) svg.setAttribute(name, value);
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z");
+  svg.append(path);
+  return svg;
+}
+
+function syncSaveUI() {
+  for (const button of document.querySelectorAll("[data-save-code]")) {
+    const on = savedCodes.has(button.dataset.saveCode);
+    button.setAttribute("aria-pressed", String(on));
+    if (button.classList.contains("shop-save")) button.setAttribute("aria-label", on ? "Quitar de mi lista" : "Guardar en mi lista");
+    else button.querySelector("span").textContent = on ? "Guardado ✓" : "Guardar";
+  }
+  els.listCount.textContent = savedCodes.size ? String(savedCodes.size) : "";
+}
+
+function toggleSaved(code) {
+  if (savedCodes.has(code)) savedCodes.delete(code);
+  else savedCodes.add(code);
+  writeSaved();
+  syncSaveUI();
+  if (filters.lista) applyFilters();
+}
+
+function saveButton(code) {
+  const button = el("button", "shop-btn shop-btn--small shop-dialog-save");
+  button.type = "button";
+  button.dataset.saveCode = code;
+  button.append(bookmarkIcon(), el("span", null, ""));
+  button.addEventListener("click", () => toggleSaved(code));
+  return button;
+}
+
+function confirmButton(p) {
+  const done = confirmedCodes.has(p.code);
+  const button = el("button", "shop-clear shop-dialog-confirm", done ? "Confirmado ✓" : "Sigue igual ✓");
+  button.type = "button";
+  button.disabled = done;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const response = await fetch("/api/suggestions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "product", page: "/productos", product: `[Verificado OK] ${p.name}`.slice(0, 200),
+          store: (p.stores || []).join(", ").slice(0, 100), message: "Confirmado sin cambios en etiqueta", website: "",
+        }),
+      });
+      if (response.ok) {
+        confirmedCodes.add(p.code);
+        button.textContent = "Confirmado ✓";
+        return;
+      }
+    } catch (e) { /* se puede reintentar */ }
+    button.disabled = false;
+  });
+  return button;
+}
+
 function openDialog(group, initialVariantIndex = 0) {
   els.dialogCat.textContent = group.category.name;
   renderDialogVariant(group, initialVariantIndex);
@@ -406,7 +635,7 @@ function renderDialogVariant(group, variantIndex) {
     const whyPrompt = buildWhyPrompt(p);
     if (whyPrompt) {
       const why = el("a", "shop-why-link", "¿Por qué? →");
-      why.href = `/?q=${encodeURIComponent(whyPrompt)}`;
+      why.href = `${EN ? "/en" : "/"}?q=${encodeURIComponent(whyPrompt)}`;
       why.rel = "nofollow";
       m.append(document.createTextNode(" "), why);
     }
@@ -416,7 +645,7 @@ function renderDialogVariant(group, variantIndex) {
   if (p.ingredients) {
     const box = el("div", "shop-dialog-ing");
     const date = formatDate(p.updated);
-    const source = el("small", null, `Fuente: ${SOURCES[p.source] || "Open Food Facts"}${date ? " · " + date : ""}`);
+    const source = el("small", null, `Fuente: ${SOURCES[p.source] || "Open Food Facts"}${date ? ` · Revisado ${formatAge(p.updated)} (${date})` : ""}`);
     const off = safeUrl(p.off_url);
     if (off && !(externalLink(p) || {}).isOff) {
       const offLink = el("a", "shop-off-link", "Open Food Facts ↗");
@@ -447,11 +676,16 @@ function renderDialogVariant(group, variantIndex) {
     els.dialog.close();
   });
   foot.unshift(report);
+  const extras = [];
+  if (p.category.id !== "libros") extras.push(confirmButton(p));
+  extras.push(saveButton(group.code));
+  foot.splice(1, 0, ...extras);
   const close = el("button", "shop-btn", "Cerrar");
   close.type = "button";
   close.addEventListener("click", () => els.dialog.close());
   foot.push(close);
   els.dialogFoot.replaceChildren(...foot);
+  syncSaveUI();
 }
 
 // --- ¿Otro país? ------------------------------------------------------------------------------------------------
@@ -473,6 +707,11 @@ function countryStatus(message) {
 }
 
 function markCountryRequested(name) {
+  const banner = document.getElementById("shop-intl-text");
+  if (banner) {
+    banner.textContent = `Vote counted for ${name} — thanks!`;
+    document.getElementById("shop-intl-vote").textContent = "Change country";
+  }
   country.open.textContent = `País pedido: ${name} ✓`;
   country.open.disabled = true;
 }
@@ -492,6 +731,13 @@ function rememberCountry(name) {
 }
 
 if (rememberedCountry()) markCountryRequested(rememberedCountry());
+const introVote = document.getElementById("shop-intl-vote");
+if (introVote) {
+  introVote.addEventListener("click", () => {
+    country.open.disabled = false;
+    country.open.click();
+  });
+}
 function selectedPick() {
   return country.picks.find((pick) => pick.getAttribute("aria-pressed") === "true") || null;
 }
@@ -558,7 +804,6 @@ const suggest = {
   form: document.getElementById("shop-suggest-form"),
   status: document.getElementById("sg-status"),
   send: document.getElementById("sg-send"),
-  stores: document.getElementById("sg-store-list"),
 };
 
 function suggestStatus(message) {
@@ -572,16 +817,55 @@ const SUGGEST_MODES = {
     message: "Ingredientes o nota (opcional)", messageHint: "Qué lleva en la etiqueta o por qué crees que encaja", send: "Enviar propuesta",
   },
   store: {
-    product: "Supermercado *", productHint: "Ej.: Bonpreu, Caprabo, Gadis, Froiz, Hipercor…", store: false, url: false,
+    product: "¿Otro supermercado? Escríbelo", productHint: "Ej.: Bonpreu, Caprabo, Gadis, Froiz, Hipercor…", store: false, url: false,
     message: "Zona o comentario (opcional)", messageHint: "Dónde lo usas o qué te gustaría encontrar", send: "Pedir supermercado",
   },
   remove: {
     product: "Producto *", productHint: "Nombre del producto en la guía", store: true, url: false,
-    message: "Qué pasa *", messageHint: "Ej.: Ya no lo venden en este súper / han cambiado la etiqueta y ahora lleva aceite de girasol", send: "Enviar aviso",
+    message: "Detalle (opcional)", messageHint: "Detalle opcional (ej. ahora lleva aceite de girasol)", send: "Enviar aviso",
   },
 };
 let suggestMode = "add";
 const suggestTabs = [...document.querySelectorAll("#sg-tabs button")];
+
+const sgEl = (id) => document.getElementById(id);
+const pickedValue = (id) => {
+  const pressed = sgEl(id).querySelector('[aria-pressed="true"]');
+  return pressed ? pressed.dataset.value : "";
+};
+
+function clearPicks(id) {
+  for (const button of sgEl(id).children) button.setAttribute("aria-pressed", "false");
+}
+
+function wirePicks(id, onPick) {
+  sgEl(id).addEventListener("click", (e) => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    const wasOn = button.getAttribute("aria-pressed") === "true";
+    clearPicks(id);
+    button.setAttribute("aria-pressed", String(!wasOn));
+    if (onPick) onPick(wasOn ? "" : button.dataset.value);
+  });
+}
+
+wirePicks("sg-store-picks", (value) => { if (value) sgEl("sg-product").value = ""; });
+wirePicks("sg-remove-picks");
+wirePicks("sg-known-stores", (value) => { if (value) sgEl("sg-store").value = ""; });
+sgEl("sg-product").addEventListener("input", () => { if (suggestMode === "store") clearPicks("sg-store-picks"); });
+sgEl("sg-store").addEventListener("input", () => clearPicks("sg-known-stores"));
+
+const SUGGEST_SUMMARIES = {
+  add: "Añadir enlace, ingredientes o contacto (opcional)",
+  store: "Añadir zona, comentario o contacto (opcional)",
+  remove: "Añadir contacto (opcional)",
+};
+
+function placeMessage(mode) {
+  const wrap = sgEl("sg-message-wrap");
+  if (mode === "remove") sgEl("sg-extra").before(wrap);
+  else sgEl("sg-url-wrap").after(wrap);
+}
 
 function setSuggestMode(mode) {
   suggestMode = mode;
@@ -592,6 +876,10 @@ function setSuggestMode(mode) {
   document.getElementById("sg-store-wrap").hidden = !cfg.store;
   document.getElementById("sg-url-wrap").hidden = !cfg.url;
   document.getElementById("sg-scan-wrap").hidden = mode !== "add";
+  sgEl("sg-store-picks").hidden = mode !== "store";
+  sgEl("sg-remove-picks").hidden = mode !== "remove";
+  placeMessage(mode);
+  sgEl("sg-extra").querySelector("summary").textContent = SUGGEST_SUMMARIES[mode];
   document.getElementById("sg-message-label").textContent = cfg.message;
   document.getElementById("sg-message").placeholder = cfg.messageHint;
   suggest.send.textContent = cfg.send;
@@ -602,16 +890,21 @@ for (const tab of suggestTabs) tab.addEventListener("click", () => setSuggestMod
 
 function openSuggest(mode = "add", prefill = null) {
   suggest.form.reset();
+  for (const id of ["sg-store-picks", "sg-remove-picks", "sg-known-stores"]) clearPicks(id);
+  sgEl("sg-extra").open = false;
   setSuggestMode(typeof mode === "string" ? mode : "add");
   if (prefill) {
     document.getElementById("sg-product").value = prefill.product;
-    document.getElementById("sg-store").value = prefill.store || "";
+    const knownChip = [...sgEl("sg-known-stores").children].find((chip) => chip.dataset.value === prefill.store);
+    if (knownChip) knownChip.setAttribute("aria-pressed", "true");
+    else document.getElementById("sg-store").value = prefill.store || "";
     document.getElementById("sg-url").value = prefill.url || "";
     document.getElementById("sg-message").value = prefill.message || "";
+    if (prefill.url || prefill.message) sgEl("sg-extra").open = true;
   }
   document.body.classList.add("shop-locked");
   suggest.dialog.showModal();
-  document.getElementById(prefill ? "sg-message" : "sg-product").focus();
+  sgEl(suggestMode === "remove" || (prefill && prefill.message) ? "sg-message" : "sg-product").focus();
 }
 
 for (const id of ["shop-suggest-open", "shop-suggest-note"]) document.getElementById(id).addEventListener("click", () => openSuggest());
@@ -621,17 +914,20 @@ suggest.dialog.addEventListener("close", () => document.body.classList.remove("s
 suggest.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const value = (id) => document.getElementById(id).value.trim();
-  const productValue = value("sg-product");
+  let productValue = value("sg-product");
+  if (suggestMode === "store" && !productValue) productValue = pickedValue("sg-store-picks");
   const url = SUGGEST_MODES[suggestMode].url ? value("sg-url") : "";
-  const message = value("sg-message");
+  let message = value("sg-message");
   let product = productValue;
-  let store = SUGGEST_MODES[suggestMode].store ? value("sg-store") : "";
+  let store = SUGGEST_MODES[suggestMode].store ? value("sg-store") || pickedValue("sg-known-stores") : "";
   if (productValue.length < 2) return suggestStatus(suggestMode === "store" ? "Escribe el supermercado." : "Escribe el producto y la marca.");
   if (suggestMode === "store") {
     product = `[Supermercado] ${productValue}`;
     store = productValue;
   } else if (suggestMode === "remove") {
-    if (message.length < 3) return suggestStatus("Cuéntame qué pasa con el producto.");
+    const reason = pickedValue("sg-remove-picks");
+    if (!reason && message.length < 3) return suggestStatus("Elige un motivo o cuéntame qué pasa con el producto.");
+    if (reason) message = message ? `${reason}: ${message}` : reason;
     product = `[Retirar/corregir] ${productValue}`;
   }
   product = product.slice(0, 200);
@@ -651,6 +947,7 @@ suggest.form.addEventListener("submit", async (event) => {
     else if (!response.ok) suggestStatus("No se ha podido enviar. Inténtalo de nuevo.");
     else {
       suggest.form.reset();
+      for (const id of ["sg-store-picks", "sg-remove-picks", "sg-known-stores"]) clearPicks(id);
       suggestStatus(suggestMode === "remove" ? "¡Gracias! He recibido tu aviso y lo revisaré." : "¡Gracias! He recibido tu propuesta y la revisaré.");
     }
   } catch (e) {
@@ -1049,7 +1346,7 @@ els.dialog.addEventListener("close", () => document.body.classList.remove("shop-
 // --- Filtros y lista ------------------------------------------------------------------------------------------
 
 function hasFilters() {
-  return Boolean(filters.cat || filters.super || filters.nivel || filters.q);
+  return Boolean(filters.cat || filters.super || filters.nivel || filters.q || filters.orden || filters.lista || filters.sharedList);
 }
 
 function updateUrl() {
@@ -1058,8 +1355,11 @@ function updateUrl() {
   if (filters.super) params.set("super", filters.super);
   if (filters.nivel) params.set("nivel", filters.nivel);
   if (filters.q) params.set("q", filters.q);
+  if (filters.orden) params.set("orden", filters.orden);
+  if (filters.sharedList) params.set("lista", filters.sharedList.join(","));
+  else if (filters.lista) params.set("lista", "1");
   const query = params.toString();
-  history.replaceState(null, "", query ? `/productos?${query}` : "/productos");
+  history.replaceState(null, "", query ? `${BASE_PATH}?${query}` : BASE_PATH);
 }
 
 function renderChunk() {
@@ -1089,9 +1389,106 @@ function renderBro(show) {
   els.bro.hidden = false;
 }
 
+function listAction(label, onClick) {
+  const button = el("button", "shop-clear shop-list-action", label);
+  button.type = "button";
+  button.addEventListener("click", () => onClick(button));
+  return button;
+}
+
+function flash(button, text) {
+  const label = button.textContent;
+  button.textContent = text;
+  setTimeout(() => { button.textContent = label; }, 2000);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) { /* sin permiso de portapapeles: probamos con un campo temporal */ }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.cssText = "position:fixed;opacity:0";
+  document.body.append(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  area.remove();
+  return ok;
+}
+
+function listText() {
+  const groups = new Map();
+  for (const p of products) {
+    if (!savedCodes.has(p.code)) continue;
+    const store = (p.stores || [])[0] || (EN ? "Other" : "Otros");
+    if (!groups.has(store)) groups.set(store, []);
+    groups.get(store).push(`- ${p.name}${p.quantity ? ` (${p.quantity})` : ""}`);
+  }
+  return [EN ? "My shopping list · peatying.com/en/products" : "Mi lista de la compra · peatying.com/productos", ...[...groups].map(([store, lines]) => `\n${store}:\n${lines.join("\n")}`)].join("\n");
+}
+
+function renderListBar() {
+  const bar = els.listBar;
+  bar.replaceChildren();
+  bar.hidden = !(filters.lista || filters.sharedList);
+  if (bar.hidden) return;
+  if (!filters.sharedList && !savedCodes.size) {
+    bar.hidden = true;
+    return;
+  }
+  if (filters.sharedList) {
+    const shared = new Set(filters.sharedList);
+    const matches = products.filter((p) => codesOf(p).some((code) => shared.has(code)));
+    bar.append(el("span", "shop-list-title", `Lista compartida (${matches.length} ${matches.length === 1 ? "producto" : "productos"})`),
+      listAction("Añadir a mi lista", () => {
+        for (const p of matches) savedCodes.add(p.code);
+        writeSaved();
+        Object.assign(filters, { sharedList: null, lista: true });
+        applyFilters();
+      }),
+      listAction("Ver toda la guía", () => {
+        Object.assign(filters, { sharedList: null, lista: false });
+        applyFilters();
+      }));
+    return;
+  }
+  let armed = 0;
+  bar.append(el("span", "shop-list-title", `Mi lista (${savedCodes.size} ${savedCodes.size === 1 ? "guardado" : "guardados"})`),
+    listAction("Copiar lista", async (button) => flash(button, (await copyText(listText())) ? "Copiada ✓" : "No se pudo copiar")),
+    listAction("Compartir enlace", async (button) => {
+      const link = `${location.origin}${BASE_PATH}?lista=${[...savedCodes].join(",")}`;
+      flash(button, (await copyText(link)) ? "Enlace copiado ✓" : "No se pudo copiar");
+    }),
+    listAction("Vaciar", (button) => {
+      if (!armed) {
+        button.textContent = "¿Seguro? Pulsa otra vez";
+        armed = setTimeout(() => { armed = 0; button.textContent = "Vaciar"; }, 4000);
+        return;
+      }
+      clearTimeout(armed);
+      savedCodes.clear();
+      writeSaved();
+      applyFilters();
+    }));
+}
+
+function renderEmptyAction(show) {
+  els.emptyAction.replaceChildren();
+  els.emptyAction.hidden = !show;
+  if (!show) return;
+  const button = el("button", "shop-btn shop-btn--small", `+ Proponer «${filters.q}»`);
+  button.type = "button";
+  button.addEventListener("click", () => openSuggest("add", { product: filters.q, store: filters.super }));
+  els.emptyAction.append(button);
+}
+
 function applyFilters() {
   const scores = new Map();
+  const listSet = filters.sharedList ? new Set(filters.sharedList) : filters.lista ? savedCodes : null;
   filtered = products.filter((p) => {
+    if (listSet && !codesOf(p).some((code) => listSet.has(code))) return false;
     if ((filters.cat && p.category.id !== filters.cat) || (filters.super && !(p.stores || []).includes(filters.super))
       || (filters.nivel && p.tier !== "limpio")) return false;
     if (!filters.q) return true;
@@ -1102,6 +1499,13 @@ function applyFilters() {
   });
   if (filters.q) filtered.sort((a, b) => scores.get(b) - scores.get(a) || tierOrder(a) - tierOrder(b));
   else if (!filters.cat) filtered.sort((a, b) => tierOrder(a) - tierOrder(b));
+  if (filters.orden) {
+    filtered.sort((a, b) => {
+      const ta = productTimestamp(a, filters.orden);
+      const tb = productTimestamp(b, filters.orden);
+      return filters.orden === "recientes" ? tb.localeCompare(ta) : ta.localeCompare(tb);
+    });
+  }
 
   els.grid.replaceChildren();
   shown = 0;
@@ -1109,10 +1513,17 @@ function applyFilters() {
 
   els.count.textContent = filtered.length === 1 ? "1 producto" : `${filtered.length} productos`;
   els.clear.hidden = !hasFilters();
-  const bro = !filtered.length && Boolean(filters.q) && ANTI_PEAT.test(normalize(filters.q));
+  const listActive = filters.lista || Boolean(filters.sharedList);
+  const bro = !filtered.length && Boolean(filters.q) && !listActive && ANTI_PEAT.test(normalize(filters.q));
   renderBro(bro);
+  renderEmptyAction(!filtered.length && Boolean(filters.q) && !bro && !listActive);
   els.status.hidden = filtered.length > 0 || bro;
-  if (!filtered.length) els.status.textContent = "Ningún producto coincide con estos filtros. Prueba a quitar alguno.";
+  if (!filtered.length) {
+    els.status.textContent = filters.lista && !savedCodes.size
+      ? "Aún no has guardado productos. Pulsa el marcador en cualquier ficha para montar tu lista de la compra."
+      : "Ningún producto coincide con estos filtros. Prueba a quitar alguno.";
+  }
+  renderListBar();
 
   const category = catalog.categories.find((c) => c.id === filters.cat);
   els.sectionTitle.textContent = category ? category.name : "Todos los productos";
@@ -1125,6 +1536,9 @@ function applyFilters() {
   els.tierLimpio.setAttribute("aria-pressed", String(Boolean(filters.nivel)));
   if (els.store.value !== filters.super) els.store.value = filters.super;
   if (els.q.value !== filters.q) els.q.value = filters.q;
+  els.sort.value = filters.orden;
+  els.listToggle.setAttribute("aria-pressed", String(listActive));
+  syncSaveUI();
   updateUrl();
 }
 
@@ -1159,8 +1573,14 @@ function buildControls() {
   els.tierAll.addEventListener("click", () => { filters.nivel = ""; applyFilters(); });
   els.tierLimpio.addEventListener("click", () => { filters.nivel = "limpio"; applyFilters(); });
   els.q.addEventListener("input", () => { filters.q = els.q.value.trim(); applyFilters(); });
+  els.sort.addEventListener("change", () => { filters.orden = els.sort.value; applyFilters(); });
+  els.listToggle.addEventListener("click", () => {
+    if (filters.sharedList) Object.assign(filters, { sharedList: null, lista: true });
+    else filters.lista = !filters.lista;
+    applyFilters();
+  });
   els.clear.addEventListener("click", () => {
-    Object.assign(filters, { cat: "", super: "", nivel: "", q: "" });
+    Object.assign(filters, { cat: "", super: "", nivel: "", q: "", orden: "", lista: false, sharedList: null });
     applyFilters();
   });
   els.more.addEventListener("click", renderChunk);
@@ -1174,6 +1594,11 @@ function readInitialFilters() {
   filters.super = catalog.stores.includes(store) ? store : "";
   filters.nivel = params.get("nivel") === "limpio" ? "limpio" : "";
   filters.q = (params.get("q") || "").slice(0, 100);
+  filters.orden = ["antiguos", "recientes"].includes(params.get("orden")) ? params.get("orden") : "";
+  const list = params.get("lista") || "";
+  filters.lista = list === "1";
+  const codes = list === "1" ? [] : list.split(",").filter((code) => /^[A-Za-z0-9-]{4,30}$/.test(code)).slice(0, 200);
+  filters.sharedList = codes.length ? codes : null;
   if (filters.cat) {
     const active = [...els.cats.children].find((b) => b.dataset.cat === filters.cat);
     if (active) active.scrollIntoView({ inline: "center", block: "nearest" });
@@ -1185,6 +1610,12 @@ async function init() {
     const response = await fetch("/productos/catalogo-es.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     catalog = await response.json();
+    if (EN) {
+      for (const category of catalog.categories) {
+        category.name = CAT_EN[category.id] || category.name;
+        category.discard_summary = CAT_DISCARD_EN[category.id] || "";
+      }
+    }
   } catch (error) {
     els.status.textContent = "No se ha podido cargar el catálogo. Recarga la página en un momento.";
     return;
@@ -1196,10 +1627,14 @@ async function init() {
       products.push(item);
     }
   }
-  for (const name of [...catalog.stores.filter((s) => s !== "Varios supermercados"), "Otro"]) {
-    const option = document.createElement("option");
-    option.value = name;
-    suggest.stores.append(option);
+  const knownStores = catalog.stores.filter((s) => !["raypeat.com", "Varios supermercados", "Amazon"].includes(s));
+  if (catalog.stores.includes("Amazon")) knownStores.push("Amazon");
+  for (const name of knownStores) {
+    const chip = el("button", "country-pick", name);
+    chip.type = "button";
+    chip.dataset.value = name;
+    chip.setAttribute("aria-pressed", "false");
+    sgEl("sg-known-stores").append(chip);
   }
   buildControls();
   readInitialFilters();
