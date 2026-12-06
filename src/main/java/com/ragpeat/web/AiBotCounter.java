@@ -78,7 +78,8 @@ public class AiBotCounter extends OncePerRequestFilter {
 
     /** La página tal como se apunta, o null si no es una página: la API, el panel, imágenes, estilos... */
     static String page(String uri) {
-        if (uri.startsWith("/api/") || uri.startsWith("/panel") || uri.length() > MAX_PAGE_LENGTH) {
+        if (uri.startsWith("/api/") || uri.startsWith("/panel") || uri.equals("/mcp") || uri.equals("/mcp/")
+                || uri.length() > MAX_PAGE_LENGTH) {
             return null;
         }
         if (uri.startsWith("/r/")) {

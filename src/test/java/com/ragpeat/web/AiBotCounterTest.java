@@ -28,6 +28,8 @@ class AiBotCounterTest {
         assertThat(AiBotCounter.page("/robots.txt")).isNull();
         assertThat(AiBotCounter.page("/api/visit")).isNull();
         assertThat(AiBotCounter.page("/panel")).isNull();
+        assertThat(AiBotCounter.page("/mcp")).isNull();
+        assertThat(AiBotCounter.page("/mcp/")).isNull();
         assertThat(AiBotCounter.page("/" + "x".repeat(300))).isNull();
     }
 }

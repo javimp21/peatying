@@ -37,3 +37,9 @@ No account, no API and no cost for the person. Questions are stored anonymously.
 - [Sitemap](https://peatying.com/sitemap.xml)
 
 Every page above is also available as Markdown: request it with the header `Accept: text/markdown`.
+
+## MCP server
+
+Remote Streamable HTTP endpoint (no authentication required): `https://peatying.com/mcp`
+
+- Tool: `ask_peat(question, lang?)` — read-only lookup over Ray Peat's 78 articles, 5 books, 53 newsletters and 221 interviews, returning a cited answer with links.

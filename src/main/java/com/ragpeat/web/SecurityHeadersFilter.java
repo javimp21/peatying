@@ -56,7 +56,7 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         response.setHeader("Permissions-Policy",
                 shop ? "camera=(self), microphone=(self), geolocation=()" : "camera=(), microphone=(self), geolocation=()");
-        if (request.getRequestURI().startsWith("/api/admin/")) {
+        if (uri.startsWith("/api/admin/") || uri.equals("/mcp") || uri.equals("/mcp/")) {
             response.setHeader("Cache-Control", "no-store");
         }
         chain.doFilter(request, response);

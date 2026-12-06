@@ -24,6 +24,11 @@ public class ClientInfo {
         return visitorHasher.hash(ip(http), String.valueOf(http.getHeader("User-Agent")));
     }
 
+    /** Huella anónima separada por canal (p. ej. "mcp"), para no mezclar visitas web con llamadas MCP. */
+    public String visitorHash(HttpServletRequest http, String channel) {
+        return visitorHasher.hash(ip(http), channel + "|" + http.getHeader("User-Agent"));
+    }
+
     /**
      * La IP de quien pregunta.
      *

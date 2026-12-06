@@ -46,4 +46,13 @@ class SecurityHeadersFilterTest {
             assertThat(permissionsFor(uri)).contains("camera=()").doesNotContain("camera=(self)");
         }
     }
+
+    @Test
+    void mcpAndAdminResponsesAreNotCached() throws Exception {
+        for (String uri : new String[] {"/mcp", "/mcp/", "/api/admin/summary"}) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            new SecurityHeadersFilter().doFilter(new MockHttpServletRequest("POST", uri), response, new MockFilterChain());
+            assertThat(response.getHeader("Cache-Control")).as(uri).isEqualTo("no-store");
+        }
+    }
 }

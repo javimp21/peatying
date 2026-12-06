@@ -83,7 +83,8 @@ public class MarkdownPages extends OncePerRequestFilter {
         if (markdown == null) {
             // Archivos (imágenes, estilos, llms.txt...), la API y las respuestas compartidas (/r/...) siguen su
             // camino; lo demás no existe.
-            if (path.startsWith("/api/") || path.startsWith("/r/") || path.substring(path.lastIndexOf('/') + 1).contains(".")) {
+            if (path.startsWith("/api/") || path.startsWith("/r/") || path.equals("/mcp")
+                    || path.substring(path.lastIndexOf('/') + 1).contains(".")) {
                 chain.doFilter(request, response);
                 return;
             }
