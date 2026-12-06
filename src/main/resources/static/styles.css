@@ -1367,8 +1367,11 @@ li .source-panel { margin: 8px 0 4px; }
 .shop-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--frame); }
 .shop-sidebar-label { display: none; margin: 0 0 6px; font: 600 0.72rem/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .shop-dialog-body .shop-stores, .shop-cats-section { margin-top: 10px; }
-.shop-cats { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 10px; padding: 2px 0; overflow-x: auto; flex-direction: row; margin: 0; scrollbar-width: none; }
-.shop-cats::-webkit-scrollbar { display: none; }
+.shop-cats { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 10px; padding: 2px 0; overflow-x: auto; flex-direction: row; margin: 0; }
+@media (max-width: 959px) {
+  .shop-cats { scrollbar-width: none; }
+  .shop-cats::-webkit-scrollbar { display: none; }
+}
 .shop-cat { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--shop-border); background: var(--shop-surface); color: var(--ink); font: 600 0.88rem/1.2 var(--sans); white-space: nowrap; cursor: pointer; }
 .country-pick:hover, .shop-cat:hover { border-color: var(--ink); }
 .shop-cat-n { font-weight: 400; opacity: 0.65; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
@@ -1551,3 +1554,19 @@ li .source-panel { margin: 8px 0 4px; }
 .shop-bro[hidden] { display: none; }
 .shop-bro img { display: block; width: 100%; height: auto; margin-bottom: 8px; }
 .shop-bro p { margin: 0; font: 700 1.4rem/1.2 var(--shop-font); color: var(--ink); }
+
+@media (min-width: 960px) {
+  .shop-sidebar { display: flex; flex-direction: column; position: sticky; top: 16px; max-height: calc(100vh - var(--shop-sidebar-top, 16px) - 16px); max-height: calc(100dvh - var(--shop-sidebar-top, 16px) - 16px); overflow: hidden; padding-right: 0; }
+  .shop-sidebar-controls { flex: none; }
+  .shop-cats-section { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 12px; }
+  .shop-sidebar-label { flex: none; }
+  .shop-cats { flex: 1; min-height: 0; flex-direction: column; flex-wrap: nowrap; gap: 2px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; padding-bottom: 6px; }
+  .shop-cats::-webkit-scrollbar { width: 6px; }
+  .shop-cats::-webkit-scrollbar-track { background: color-mix(in oklab, var(--ink) 5%, transparent); border-radius: 999px; }
+  .shop-cats::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--ink) 22%, transparent); border-radius: 999px; }
+  .shop-cats::-webkit-scrollbar-thumb:hover { background: color-mix(in oklab, var(--ink) 40%, transparent); }
+  .shop-cats::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  @supports not selector(::-webkit-scrollbar) {
+    .shop-cats { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ink) 24%, transparent) transparent; }
+  }
+}

@@ -615,16 +615,6 @@ function openSuggest(mode = "add", prefill = null) {
 }
 
 for (const id of ["shop-suggest-open", "shop-suggest-note"]) document.getElementById(id).addEventListener("click", () => openSuggest());
-const supportJump = document.getElementById("shop-support-jump");
-if (supportJump) {
-  supportJump.addEventListener("click", (event) => {
-    const target = document.getElementById("apoyar");
-    if (!target) return;
-    event.preventDefault();
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-  });
-}
 for (const id of ["shop-suggest-close", "shop-suggest-cancel"]) document.getElementById(id).addEventListener("click", () => suggest.dialog.close());
 suggest.dialog.addEventListener("click", (e) => { if (e.target === suggest.dialog) suggest.dialog.close(); });
 suggest.dialog.addEventListener("close", () => document.body.classList.remove("shop-locked"));
@@ -1217,3 +1207,27 @@ async function init() {
 }
 
 init();
+
+const shopSidebar = document.querySelector(".shop-sidebar");
+const desktopLayout = window.matchMedia("(min-width: 960px)");
+let sidebarTopFrame = 0;
+
+function updateSidebarTop() {
+  sidebarTopFrame = 0;
+  if (!shopSidebar) return;
+  if (!desktopLayout.matches) {
+    shopSidebar.style.removeProperty("--shop-sidebar-top");
+    return;
+  }
+  const top = Math.min(Math.max(16, Math.round(shopSidebar.getBoundingClientRect().top)), Math.max(16, window.innerHeight - 220));
+  shopSidebar.style.setProperty("--shop-sidebar-top", `${top}px`);
+}
+
+function scheduleSidebarTop() {
+  if (!sidebarTopFrame) sidebarTopFrame = requestAnimationFrame(updateSidebarTop);
+}
+
+window.addEventListener("scroll", scheduleSidebarTop, { passive: true });
+window.addEventListener("resize", scheduleSidebarTop, { passive: true });
+desktopLayout.addEventListener("change", scheduleSidebarTop);
+scheduleSidebarTop();

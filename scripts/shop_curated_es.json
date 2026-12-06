@@ -32,6 +32,12 @@
       "name": "Galletas, dulces y snacks",
       "after_category": "chocolate-miel-mermeladas",
       "discard_summary": "Descartamos bollería, galletas y snacks fritos con aceite de palma, palmiste, girasol (incluido alto oleico) o colza, jarabe de glucosa-fructosa, harina de soja, emulgentes (E-471/472/481), gomas o conservantes (E-200/202). Priorizamos galletas de mantequilla pura y snacks fritos exclusivamente en aceite de oliva virgen; en «Aceptable» incluimos gominolas sin aceites vegetales ni colorantes artificiales."
+    },
+    {
+      "id": "carnes",
+      "name": "Carnes bio y sin sulfitos",
+      "after_category": "jamon-embutidos",
+      "discard_summary": "Cualquier corte fresco sin ingredientes añadidos (ternera, cordero, casquería) es válido; aquí recogemos opciones ecológicas y hamburguesas/picadas sin sulfitos (E-221), sin agua añadida, sin cereales ni guisante, sin dextrosa ni nitritos — descartando la gran mayoría de «burger meat» y carnes marinadas del súper."
     }
   ],
   "products": [
@@ -2658,6 +2664,692 @@
       "store_url": "https://tienda.mercadona.es/product/68348/tocino-cielo-hacendado-pack-2",
       "last_modified": "2026-12-04",
       "unique_scans_n": 9868
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8480024690852",
+      "display_name": "Lasaña Boloñesa (Rikisssimo)",
+      "brands": [
+        "Rikisssimo"
+      ],
+      "stores": [
+        "Lupa"
+      ],
+      "quantity": "700 g",
+      "tier": "con_matiz",
+      "matiz": "Carne de cerdo y vacuno · harina de trigo y aromas naturales (en la versión antigua de 350 g llevaba nata con carragenano y xantana: revisar etiqueta)",
+      "motivo": "Gratinada hecha con tomate, carne, leche, mantequilla, aceite de oliva y quesos mozzarella y emmental, sin aceites de semillas, gomas ni conservantes.",
+      "ingredients_text": "Salsa boloñesa (49%): tomate (43%), carne de cerdo y vacuno (34%), tomate concentrado (10%), cebolla, almidón de arroz, aceite de oliva, sal, azúcar, ajo, especias y aromas naturales. Salsa bechamel: leche, mantequilla, harina de trigo, almidón de arroz, sal, azúcar, especias y aroma natural. Pasta fresca: sémola de trigo, agua, huevo y sal. Mezcla de quesos: mozzarella y emmental.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8480024690852.webp",
+      "off_url": null,
+      "store_url": "https://www.lupaonline.com/santander/lasana-rikisssimo-bolon-700-gr-101971",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9867
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "dia-307071",
+      "display_name": "Magdalenas Madeleines de mantequilla (Dia Selección Mundial)",
+      "brands": [
+        "Dia Selección Mundial"
+      ],
+      "stores": [
+        "Dia"
+      ],
+      "quantity": "175 g",
+      "tier": "con_matiz",
+      "matiz": "Contiene gluten · jarabe de glucosa, glicerol (E-422), difosfatos (E-450) y aromas",
+      "motivo": "Magdalenas francesas elaboradas con mantequilla concentrada (23 %) y huevo (18 %), sin aceites de semillas, palma, lecitina de soja ni sorbato potásico.",
+      "ingredients_text": "Harina de trigo, mantequilla concentrada (23 %), azúcar, huevos (18 %), jarabe de glucosa, estabilizante (E-422), aroma de vainilla (contiene alcohol), gasificantes (E-450 y carbonatos de sodio), sal y aromas naturales.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/dia-307071.webp",
+      "off_url": null,
+      "store_url": "https://www.dia.es/bolleria-reposteria-y-azucar/magdalenas-y-bolleria-clasica/p/307071",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9866
+    },
+    {
+      "category_id": "pan-tortillas",
+      "code": "4061459712001",
+      "display_name": "Base para pinsa con masa madre y AOVE (Aldi Cucina)",
+      "brands": [
+        "Cucina"
+      ],
+      "stores": [
+        "Aldi"
+      ],
+      "quantity": "230 g",
+      "tier": "con_matiz",
+      "matiz": "Contiene gluten · tratada con alcohol etílico (se evapora al hornear); comprobar que el lote no lleve harina de soja",
+      "motivo": "Base italiana de masa madre y aceite de oliva virgen extra (3,5 %), sin aceites de semillas, gomas ni conservantes químicos (E-202/E-282).",
+      "ingredients_text": "Harina de trigo blando (59 %), agua, sémola de trigo duro (6,6 %), masa madre (5,5 %) (agua, harina de trigo), aceite de oliva virgen extra (3,5 %), sal, fibra de trigo, levadura de cerveza, harina de malta de cebada y alcohol etílico (tratamiento de superficie).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/4061459712001.webp",
+      "off_url": null,
+      "store_url": "https://www.aldi.es/producto/base-para-pinsa-601236300.html",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9865
+    },
+    {
+      "category_id": "carnes",
+      "code": "8480010356335",
+      "display_name": "Carne picada de vacuno ecológica (Eroski Bio)",
+      "brands": [
+        "Eroski Bio"
+      ],
+      "stores": [
+        "Eroski"
+      ],
+      "quantity": "400 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo carne picada de vacuno ecológica y una pizca de pimienta negra: sin sulfitos, agua añadida, cereales ni antioxidantes.",
+      "ingredients_text": "Carne de vacuno ecológica (99,99 %) y pimienta negra ecológica (0,01 %).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8480010356335.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8480010356335",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9864
+    },
+    {
+      "category_id": "carnes",
+      "code": "8480010345377",
+      "display_name": "Hamburguesas de vacuno ecológicas (Eroski Bio)",
+      "brands": [
+        "Eroski Bio"
+      ],
+      "stores": [
+        "Eroski"
+      ],
+      "quantity": "2 × 120 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Hamburguesas de vacuno ecológico sin aditivos: ni sulfitos, ni antioxidantes, ni almidones ni fibra vegetal.",
+      "ingredients_text": "Carne de vacuno ecológica (96,15 %), agua (2,88 %), sal (0,86 %) y pimienta negra ecológica.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8480010345377.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8480010345377",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9863
+    },
+    {
+      "category_id": "carnes",
+      "code": "8431876275438",
+      "display_name": "Carne picada de vacuno ecológica (Carrefour Bio)",
+      "brands": [
+        "Carrefour Bio"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "400 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Prácticamente 100 % vacuno ecológico con una pizca de especias, sin sulfitos ni ningún aditivo.",
+      "ingredients_text": "Carne picada de vacuno ecológica (99,9 %) y especias ecológicas (0,1 %).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8431876275438.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8431876275438",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9862
+    },
+    {
+      "category_id": "carnes",
+      "code": "8431876275445",
+      "display_name": "Hamburguesas de vacuno ecológicas (Carrefour Bio)",
+      "brands": [
+        "Carrefour Bio"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "240 g (2 × 120 g)",
+      "tier": "con_matiz",
+      "matiz": "Lleva antioxidantes suaves (citrato sódico y ácido ascórbico) y aroma natural; sin sulfitos",
+      "motivo": "99 % carne de vacuno ecológico de España, sin sulfitos (E-221), agua, cereales ni fibra de guisante.",
+      "ingredients_text": "Carne de vacuno ecológico (99 %), antioxidantes (citrato sódico y ácido ascórbico), pimienta negra ecológica, sal y aroma natural ecológico.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8431876275445.webp",
+      "off_url": null,
+      "store_url": "https://www.carrefour.es/supermercado/hamburguesas-de-vacuno-ecologica-carrefour-bio-240-g/R-prod1070059/p",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9861
+    },
+    {
+      "category_id": "carnes",
+      "code": "8436569890073",
+      "display_name": "Entrecot de ternera ecológica (Alcampo Cultivamos lo Bueno)",
+      "brands": [
+        "Alcampo Ecológico"
+      ],
+      "stores": [
+        "Alcampo"
+      ],
+      "quantity": "250 g aprox.",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Corte fresco de ternera ecológica española de ingrediente único, sin marinados ni aditivos.",
+      "ingredients_text": "100 % carne de ternera ecológica.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8436569890073.webp",
+      "off_url": null,
+      "store_url": "https://www.compraonline.alcampo.es/products/alcampo-cultivamos-lo-bueno-ecol%C3%B3gico-entrecot-de-ternera-ecol%C3%B3gica-especial-plancha-o-barbacoa/16224",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9860
+    },
+    {
+      "category_id": "carnes",
+      "code": "8436569890127",
+      "display_name": "Carne picada de ternera ecológica (Alcampo Cultivamos lo Bueno)",
+      "brands": [
+        "Alcampo Ecológico"
+      ],
+      "stores": [
+        "Alcampo"
+      ],
+      "quantity": "300 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva antioxidantes suaves (lactato sódico y citratos de sodio); sin sulfitos",
+      "motivo": "Carne picada de ternera ecológica española casi pura, sin sulfitos (E-221), agua, cereales ni guisante.",
+      "ingredients_text": "Carne de ternera ecológica (98,5 %), antioxidantes (lactato sódico y citratos de sodio) y pimienta negra ecológica.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8436569890127.webp",
+      "off_url": null,
+      "store_url": "https://www.compraonline.alcampo.es/products/alcampo-cultivamos-lo-bueno-ecol%C3%B3gico-preparado-de-carne-picada-de-ternera-ecol%C3%B3gica-300-g/479438",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9859
+    },
+    {
+      "category_id": "carnes",
+      "code": "8436569890110",
+      "display_name": "Hamburguesas de ternera ecológica (Alcampo Cultivamos lo Bueno)",
+      "brands": [
+        "Alcampo Ecológico"
+      ],
+      "stores": [
+        "Alcampo"
+      ],
+      "quantity": "2 × 120 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva antioxidantes suaves (lactato sódico y citratos de sodio); sin sulfitos",
+      "motivo": "Hamburguesa limpia (no burger meat) con 98,1 % de ternera ecológica, sin sulfitos, almidones ni fibra vegetal.",
+      "ingredients_text": "Carne de ternera ecológica (98,1 %), sal ecológica, antioxidantes (lactato sódico y citratos de sodio) y pimienta negra ecológica.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8436569890110.webp",
+      "off_url": null,
+      "store_url": "https://www.compraonline.alcampo.es/products/alcampo-cultivamos-lo-bueno-ecol%C3%B3gico-hamburguesas-de-tenernera-ecol%C3%B3gica-2-x-120-g/479439",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9858
+    },
+    {
+      "category_id": "carnes",
+      "code": "8437007574777",
+      "display_name": "Filetes de ternera ecológica IGP Asturiana (Xata Roxa)",
+      "brands": [
+        "Xata Roxa"
+      ],
+      "stores": [
+        "El Corte Inglés"
+      ],
+      "quantity": "400 g aprox.",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Ternera ecológica raza Asturiana de los Valles de ingrediente único, sin marinados ni aditivos.",
+      "ingredients_text": "100 % carne de ternera ecológica IGP Ternera Asturiana.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8437007574777.webp",
+      "off_url": null,
+      "store_url": "https://www.elcorteingles.es/supermercado/B001018419700861-xata-roxa-ternera-ecologica-raza-asturiana-de-los-valles-filetes-1-a-igp-ternera-asturiana-bandeja-400-g-peso-aproximado/",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9857
+    },
+    {
+      "category_id": "carnes",
+      "code": "24011556",
+      "display_name": "Carne picada de vacuno ecológica (Aldi GutBio)",
+      "brands": [
+        "GutBio"
+      ],
+      "stores": [
+        "Aldi"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva citratos de sodio, ácido ascórbico y ácido láctico; sin sulfitos",
+      "motivo": "99,5 % carne de vacuno ecológica sin sulfitos (E-221), agua añadida, cereales ni fibra de guisante.",
+      "ingredients_text": "Carne de vacuno ecológica (99,5 %), antioxidantes (citratos de sodio, ácido ascórbico) y corrector de acidez (ácido láctico).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/24011556.webp",
+      "off_url": null,
+      "store_url": "https://www.aldi.es/producto/carne-picada-de-vacuno-ecologica-115500.html",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9856
+    },
+    {
+      "category_id": "carnes",
+      "code": "24051743",
+      "display_name": "Hamburguesas de vacuno ecológicas (Aldi GutBio)",
+      "brands": [
+        "GutBio"
+      ],
+      "stores": [
+        "Aldi"
+      ],
+      "quantity": "2 × 120 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva lactato sódico y ácido ascórbico; sin sulfitos",
+      "motivo": "99,5 % vacuno ecológico de origen nacional sin sulfitos, soja, cereales ni rellenos.",
+      "ingredients_text": "Carne de vacuno ecológica (99,5 %), sal, lactato sódico, antioxidante (ácido ascórbico) y pimienta ecológica.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/24051743.webp",
+      "off_url": null,
+      "store_url": "https://www.aldi.es/producto/hamburguesas-de-vacuno-ecologicas-517400.html",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9855
+    },
+    {
+      "category_id": "carnes",
+      "code": "40889375",
+      "display_name": "Hamburguesa ecológica de vacuno origen Pirineos (Lidl)",
+      "brands": [
+        "Lidl"
+      ],
+      "stores": [
+        "Lidl"
+      ],
+      "quantity": "2 × 120 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva citratos de sodio, ácido ascórbico y ácido láctico; sin sulfitos",
+      "motivo": "Vacuno ecológico español (98,7 %) sin sulfitos (E-221), almidones ni fibra vegetal.",
+      "ingredients_text": "Carne de vacuno ecológica (98,7 %), sal, antioxidantes (citratos de sodio, ácido ascórbico) y corrector de acidez (ácido láctico).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/40889375.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/40889375",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9854
+    },
+    {
+      "category_id": "carnes",
+      "code": "8480017245748",
+      "display_name": "Hamburguesa de vacuno ecológica (Dia)",
+      "brands": [
+        "Dia"
+      ],
+      "stores": [
+        "Dia"
+      ],
+      "quantity": "2 × 120 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva lactato sódico y ácido ascórbico; sin sulfitos",
+      "motivo": "99,5 % carne de vacuno ecológica sin sulfitos ni rellenos.",
+      "ingredients_text": "Carne de vacuno ecológica (99,5 %), sal, corrector de la acidez (lactato sódico), antioxidante (ácido ascórbico) y pimienta ecológica.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8480017245748.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8480017245748",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9853
+    },
+    {
+      "category_id": "carnes",
+      "code": "2105100028614",
+      "display_name": "Filetes de hígado de vacuno (Mercadona)",
+      "brands": [
+        "Mercadona"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Bandeja",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Ingrediente único sin aditivos; el hígado de rumiante una vez por semana es uno de los alimentos más recomendados por Ray Peat por su aporte de vitamina A, cobre y vitaminas del grupo B.",
+      "ingredients_text": "100 % hígado de vacuno.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/2105100028614.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/2861/filetes-higado-vacuno-anojo-bandeja",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9852
+    },
+    {
+      "category_id": "carnes",
+      "code": "8402001036910",
+      "display_name": "Carrillada de vacuno congelada (Mercadona)",
+      "brands": [
+        "Mercadona"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "Paquete",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Corte gelatinoso de vacuno sin aditivos ni salsas: rico en colágeno y glicina, con mejor equilibrio de aminoácidos que el músculo magro solo.",
+      "ingredients_text": "100 % carrillada de vacuno.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001036910.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/21101/carrillada-vacuno-congelado-paquete",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9851
+    },
+    {
+      "category_id": "carnes",
+      "code": "8436569263365",
+      "display_name": "Hamburguesa de vaca madurada (Mercadona)",
+      "brands": [
+        "Mercadona"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "2 × 120 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva antioxidantes (E-301, E-331) y aroma; sin sulfitos ni cereales",
+      "motivo": "Una de las pocas hamburguesas frescas de Mercadona sin sulfito (E-221), agua añadida, harina de arroz ni fibra de guisante.",
+      "ingredients_text": "Carne de vaca (98,5 %), sal, antioxidantes (E-301 y E-331), aroma, especias y extractos vegetales.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8436569263365.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/8840/burger-vaca-madurada-paquete",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9850
+    },
+    {
+      "category_id": "carnes",
+      "code": "8436569262924",
+      "display_name": "Hamburguesa de lomo de vacuno (Mercadona)",
+      "brands": [
+        "Mercadona"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "2 × 120 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva antioxidantes (E-301, E-331) y aroma; sin sulfitos ni cereales",
+      "motivo": "98,5 % carne de vacuno sin sulfitos (E-221), almidones ni fibra vegetal, a diferencia del resto de «burger meat» de la cadena.",
+      "ingredients_text": "Carne de vacuno seleccionada (98,5 %), sal, antioxidantes (E-301 y E-331), aroma, especias y extractos vegetales.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8436569262924.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/35884/hamburguesa-lomo-vacuno-paquete",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9849
+    },
+    {
+      "category_id": "carnes",
+      "code": "carrefour-429804",
+      "display_name": "Carne picada de vacuno 99 % (El Encinar de Humienta)",
+      "brands": [
+        "El Encinar de Humienta"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva citrato sódico, ácido ascórbico y fermentos; sin sulfitos",
+      "motivo": "Carne picada de vacuno español al 99 % sin sulfitos (E-221), agua, cereales ni fibra de guisante.",
+      "ingredients_text": "Carne de vacuno (99 %), antioxidantes (citrato sódico y ácido ascórbico), fermentos lácticos, pimienta negra, extracto de acerola y sal.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/carrefour-429804.webp",
+      "off_url": null,
+      "store_url": "https://www.carrefour.es/supermercado/preparado-de-carne-picada-de-vacuno-el-encinar-de-humienta-400-g/R-VC4AECOMM-429804/p",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9848
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8410297060007",
+      "display_name": "Batido de chocolate 100 % Natural (Central Lechera Asturiana)",
+      "brands": [
+        "Central Lechera Asturiana"
+      ],
+      "stores": [
+        "Alcampo",
+        "El Corte Inglés"
+      ],
+      "quantity": "1 L",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "El único batido de chocolate habitual de supermercado sin carragenano (E-407), goma celulosa, fosfatos ni aromas: solo leche, azúcar de caña, cacao y chocolate.",
+      "ingredients_text": "Leche semidesnatada baja en lactosa (92 %), azúcar de caña (8,5 %), cacao (2 %) y chocolate (1 %).",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8410297060007.webp",
+      "off_url": null,
+      "store_url": "https://www.compraonline.alcampo.es/products/central-lechera-asturiana-batido-de-chocolate-elaborado-sin-aditivos-artificiales-1-l/53009",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9847
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8402001020568",
+      "display_name": "Yogur líquido natural con azúcar de caña (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "1,2 kg (pack 12)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "El yogur líquido azucarado limpio de Mercadona: sin almidón modificado, gomas ni sorbato potásico (a diferencia de los de sabores de la misma gama).",
+      "ingredients_text": "Leche pasteurizada parcialmente desnatada, agua, azúcar de caña (7,5 %), sólidos lácteos, leche en polvo desnatada y fermentos lácticos.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001020568.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/7878/yogur-liquido-natural-hacendado-con-azucar-cana-pack-12",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9845
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "carrefour-741794",
+      "display_name": "Yogur líquido natural azucarado (Carrefour Classic)",
+      "brands": [
+        "Carrefour Classic"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "1 kg",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo leche, nata, agua, azúcar y fermentos: sin almidón modificado, pectinas, gomas ni conservadores.",
+      "ingredients_text": "Leche desnatada pasteurizada, agua, azúcar (7 %), nata pasteurizada, sólidos lácteos y fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/carrefour-741794.webp",
+      "off_url": null,
+      "store_url": "https://www.carrefour.es/supermercado/yogur-liquido-semidesnatado-natural-azucarado-carrefour-classic-1-kg/R-VC4AECOMM-741794/p",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9844
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8480017210722",
+      "display_name": "Yogur líquido natural con azúcar de caña (Dia Láctea)",
+      "brands": [
+        "Dia Láctea"
+      ],
+      "stores": [
+        "Dia"
+      ],
+      "quantity": "1 kg",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Yogur líquido azucarado sencillo sin almidones modificados, gomas ni conservadores.",
+      "ingredients_text": "Leche parcialmente desnatada, azúcar de caña (7,6 %), lactosa, proteínas de la leche y fermentos lácteos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8480017210722.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8480017210722",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9843
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8424395142138",
+      "display_name": "Yogur líquido con azúcar de caña (La Fageda)",
+      "brands": [
+        "La Fageda"
+      ],
+      "stores": [
+        "Carrefour",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "550 ml",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo 4 ingredientes con leche fresca entera y azúcar integral de caña, sin almidones, aromas ni gomas.",
+      "ingredients_text": "Leche fresca pasteurizada, azúcar integral de caña (5,5 %), proteínas de leche y fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8424395142138.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8424395142138",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9842
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "3560071230036",
+      "display_name": "Yogur líquido de fresa ecológico (Carrefour Bio)",
+      "brands": [
+        "Carrefour Bio"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "6 × 100 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva almidón de maíz (sin modificar) y aroma natural de fresa",
+      "motivo": "Yogur líquido con fresa ecológica real (7 %) y azúcar de caña, sin gomas, carragenano, sorbato ni jarabe de glucosa-fructosa.",
+      "ingredients_text": "Leche parcialmente desnatada ecológica (1,9 % MG), fresa ecológica (7 %), azúcar de caña ecológico (6,6 %), leche desnatada en polvo ecológica, almidón de maíz, aroma natural de fresa y fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/3560071230036.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/3560071230036",
+      "store_url": null,
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9841
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8410500016029",
+      "display_name": "Yogur líquido Bebedino fresa / fresa y plátano (Danonino)",
+      "brands": [
+        "Danonino"
+      ],
+      "stores": [
+        "Carrefour",
+        "El Corte Inglés"
+      ],
+      "quantity": "4 × 100 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva almidón de maíz, aroma natural y zumos concentrados; sin gomas ni almidón modificado",
+      "motivo": "A diferencia de la versión pouch (con almidón modificado) y de Danone líquido 550 g (con glucosa-fructosa), las botellitas de 100 g llevan solo azúcar, fruta, leche, nata y fermentos, sin gomas ni hierro añadido.",
+      "ingredients_text": "Leche pasteurizada desnatada, azúcar, nata pasteurizada, purés de fresa (3 %) y plátano (3 %), leche en polvo desnatada, almidón de maíz, sales de calcio, aroma natural, zumos concentrados de zanahoria negra, calabaza y limón, fermentos lácticos y vitamina D.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8410500016029.webp",
+      "off_url": null,
+      "store_url": "https://www.carrefour.es/supermercado/yogur-liquido-sabor-fresa-y-platano-danone-danonino-pack-de-4-unidades-de-100-g/R-711410914/p",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9840
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "alcampo-206150",
+      "display_name": "Yogur líquido fresa y plátano (Nestlé)",
+      "brands": [
+        "Nestlé"
+      ],
+      "stores": [
+        "Alcampo"
+      ],
+      "quantity": "900 ml",
+      "tier": "con_matiz",
+      "matiz": "Lleva aromas y zumo de fruta mínimo (1 %); sin gomas ni almidón modificado",
+      "motivo": "Formato de 900 ml sin jarabe de glucosa-fructosa, sin almidón modificado, sin gomas ni sorbato potásico (revisar etiqueta porque el formato de 750 g sí llevaba glucosa-fructosa).",
+      "ingredients_text": "Leche pasteurizada desnatada, azúcar, nata, zumo de fresa a partir de concentrado (0,5 %), zumo de plátano a partir de concentrado (0,5 %), aromas, leche desnatada en polvo y fermentos lácteos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/alcampo-206150.webp",
+      "off_url": null,
+      "store_url": "https://www.compraonline.alcampo.es/products/nestl%c3%a9-yogur-l%c3%adquido-para-beber-con-fresa-y-pl%c3%a1tano-900-ml/206150",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9839
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8480000156624",
+      "display_name": "Bebida kéfir natural 0 % MG (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "500 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Kéfir bebible de solo leche y fermentos, sin azúcar añadido, gomas ni almidones (puedes endulzarlo en casa con azúcar o miel).",
+      "ingredients_text": "Leche desnatada pasteurizada de vaca, fermentos lácticos de kéfir y otros fermentos lácticos.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000156624.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/15662/bebida-kefir-natural-hacendado-0-mg-botella",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9838
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8437020964500",
+      "display_name": "Kéfir bebible suave natural ecológico (Casa Grande de Xanceda)",
+      "brands": [
+        "Casa Grande de Xanceda"
+      ],
+      "stores": [
+        "El Corte Inglés"
+      ],
+      "quantity": "500 ml",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Kéfir bebible ecológico de vacas de pastoreo en Galicia, con solo dos ingredientes y sin gomas ni espesantes.",
+      "ingredients_text": "Leche semidesnatada pasteurizada ecológica y 14 fermentos lácticos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8437020964500.webp",
+      "off_url": null,
+      "store_url": "https://www.elcorteingles.es/supermercado/B001018822400489-casa-grande-de-xanceda-kefir-14-suave-natural-ecologico-botella-500-g/",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9837
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8414044000339",
+      "display_name": "Batido de chocolate 90 % leche (Leche Celta)",
+      "brands": [
+        "Leche Celta"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "Lleva aromas (pero sin carragenano, sin gomas ni fosfatos)",
+      "motivo": "Solo 5 ingredientes y cero estabilizantes (sin E-407 ni E-466), muy raro en batidos de cacao comerciales.",
+      "ingredients_text": "Leche parcialmente desnatada (1,4 % MG), azúcar, cacao desgrasado en polvo (1,5 %), sal y aromas.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8414044000339.webp",
+      "off_url": null,
+      "store_url": "https://www.carrefour.es/supermercado/batido-de-chocolate-celta-1-l/R-VC4AECOMM-548926/p",
+      "last_modified": "2026-12-06",
+      "unique_scans_n": 9865
     }
   ]
 }

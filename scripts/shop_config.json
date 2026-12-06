@@ -163,8 +163,8 @@
     },
     {
       "id": "leche-yogur",
-      "name": "Yogur, kéfir y sin lactosa",
-      "discard_summary": "Cualquier leche clásica (entera, semi o desnatada) cuyo único ingrediente sea leche vale en cualquier supermercado; aquí listamos solo yogures, kéfires y leches sin lactosa sin fosfatos ni estabilizantes (descartamos bebidas vegetales, gomas, edulcorantes y almidones).",
+      "name": "Yogur, kéfir, batidos y sin lactosa",
+      "discard_summary": "Cualquier leche clásica (entera, semi o desnatada) cuyo único ingrediente sea leche vale en cualquier supermercado; aquí listamos yogures, kéfires, batidos y leches sin lactosa sin gomas, carragenano (E-407), fosfatos, edulcorantes ni almidones modificados (descartamos bebidas vegetales y casi todos los batidos comerciales por E-407/E-466).",
       "off_queries": [
         "categories:\"en:cow-milks\" -categories:\"en:plant-based-foods-and-beverages\"",
         "categories:\"en:plain-yogurts\" -categories:\"en:plant-based-foods-and-beverages\""
