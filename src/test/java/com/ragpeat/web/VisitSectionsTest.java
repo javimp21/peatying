@@ -1,0 +1,85 @@
+package com.ragpeat.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.Map;
+
+import com.ragpeat.TestcontainersConfiguration;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+
+/** Las visitas se reparten por secciones (chat, guía, temas) y se acumulan en una sola fila por visitante y día. */
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+@Transactional
+class VisitSectionsTest {
+
+    @Autowired
+    WebApplicationContext context;
+
+    @Autowired
+    JdbcClient jdbc;
+
+    MockMvc mvc;
+
+    @BeforeEach
+    void setUp() {
+        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        jdbc.sql("DELETE FROM page_views").update();
+    }
+
+    private void visit(String page) throws Exception {
+        mvc.perform(post("/api/visit").contentType("application/json").header("User-Agent", "visit-sections-test")
+                .content("{\"referrer\":\"\",\"page\":\"" + page + "\"}")).andExpect(status().isNoContent());
+    }
+
+    private Map<String, Object> onlyRow() {
+        List<Map<String, Object>> rows = jdbc.sql("SELECT entry_section, saw_chat, saw_shop, saw_topics, used_shop FROM page_views").query().listOfRows();
+        assertThat(rows).hasSize(1);
+        return rows.get(0);
+    }
+
+    @Test
+    void firstPageSetsTheEntrySectionAndLaterPagesAccumulateWhatWasSeen() throws Exception {
+        visit("/");
+        visit("/productos");
+        visit("/temas/azucar");
+        visit("/about");
+        Map<String, Object> row = onlyRow();
+        assertThat(row.get("entry_section")).isEqualTo("chat");
+        assertThat(row.get("saw_chat")).isEqualTo(true);
+        assertThat(row.get("saw_shop")).isEqualTo(true);
+        assertThat(row.get("saw_topics")).isEqualTo(true);
+        assertThat(row.get("used_shop")).isEqualTo(false);
+    }
+
+    @Test
+    void shopActionMarksUsedShopAndRejectsCrossSite() throws Exception {
+        visit("/en");
+        mvc.perform(post("/api/visit/shop-action").header("User-Agent", "visit-sections-test")).andExpect(status().isNoContent());
+        Map<String, Object> row = onlyRow();
+        assertThat(row.get("entry_section")).isEqualTo("chat");
+        assertThat(row.get("saw_shop")).isEqualTo(true);
+        assertThat(row.get("used_shop")).isEqualTo(true);
+        mvc.perform(post("/api/visit/shop-action").header("Sec-Fetch-Site", "cross-site")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shopActionWithoutPriorVisitCreatesTheRow() throws Exception {
+        mvc.perform(post("/api/visit/shop-action").header("User-Agent", "visit-sections-test")).andExpect(status().isNoContent());
+        Map<String, Object> row = onlyRow();
+        assertThat(row.get("entry_section")).isEqualTo("productos");
+        assertThat(row.get("used_shop")).isEqualTo(true);
+    }
+}

@@ -31,6 +31,7 @@ public class RetentionJob {
         jdbc.sql("DELETE FROM ai_bot_hits WHERE day < CURRENT_DATE - interval '24 months'").update();
         jdbc.sql("DELETE FROM suggestions WHERE status = 'dismissed' AND created_at < now() - interval '30 days'").update();
         jdbc.sql("DELETE FROM suggestions WHERE status = 'reviewed' AND created_at < now() - interval '12 months'").update();
+        jdbc.sql("DELETE FROM suggestion_photos WHERE created_at < now() - interval '30 days'").update();
         if (conversations > 0 || visits > 0) {
             log.info("Borradas {} conversaciones de hace más de 12 meses y {} visitas de hace más de 24", conversations, visits);
         }

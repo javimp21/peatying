@@ -44,6 +44,12 @@
         <div id="chart" class="panel-chart"></div>
         <p class="panel-legend"><span class="sw sw-visits"></span> visitantes <span class="sw sw-askers"></span> de ellos preguntan · encima: visitantes y % que pregunta</p>
 
+        <details class="panel-fold" open>
+          <summary><h2>Chat vs. Guía de productos</h2><span id="section-funnel-top" class="panel-sub"></span></summary>
+          <p id="section-funnel-since" class="panel-sub"></p>
+          <table id="section-funnel" class="panel-table"></table>
+        </details>
+
         <div class="panel-cols">
           <!-- Cerrados de entrada: son listas largas y casi siempre se baja a ver las conversaciones. -->
           <details class="panel-fold">
@@ -66,6 +72,12 @@
             <summary><h2>Países pedidos (/productos)</h2><span id="country-votes-top" class="panel-sub"></span></summary>
             <p class="panel-sub">Visitantes que han pedido añadir los supermercados de su país.</p>
             <table id="country-votes" class="panel-table"></table>
+          </details>
+          <details class="panel-fold">
+            <summary><h2>Escaneos de códigos (/productos)</h2><span id="barcode-scans-top" class="panel-sub"></span></summary>
+            <p class="panel-sub">Productos que la gente escanea, de forma anónima (solo código, resultado y país).</p>
+            <p id="barcode-verdicts" class="panel-sub"></p>
+            <table id="barcode-scans" class="panel-table"></table>
           </details>
         </div>
 

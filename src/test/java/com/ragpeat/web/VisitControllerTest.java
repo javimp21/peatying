@@ -42,4 +42,22 @@ class VisitControllerTest {
         assertThat(VisitController.origin(new VisitController.VisitRequest("https://www.google.com/", null, " ChatGPT.com "))).isEqualTo("chatgpt.com");
         assertThat(VisitController.origin(new VisitController.VisitRequest("", "reddit", "chatgpt.com"))).isEqualTo("reddit");
     }
+
+    @Test
+    void sectionOf_clasificaLasRutas() {
+        assertThat(VisitController.sectionOf("/")).isEqualTo("chat");
+        assertThat(VisitController.sectionOf("/index.html")).isEqualTo("chat");
+        assertThat(VisitController.sectionOf("/en")).isEqualTo("chat");
+        assertThat(VisitController.sectionOf("/EN/")).isEqualTo("chat");
+        assertThat(VisitController.sectionOf("/productos")).isEqualTo("productos");
+        assertThat(VisitController.sectionOf("/productos/?cat=quesos#x")).isEqualTo("productos");
+        assertThat(VisitController.sectionOf("/en/products")).isEqualTo("productos");
+        assertThat(VisitController.sectionOf("/en/products.html")).isEqualTo("productos");
+        assertThat(VisitController.sectionOf("/temas/azucar")).isEqualTo("temas");
+        assertThat(VisitController.sectionOf("/en/topics/sugar")).isEqualTo("temas");
+        assertThat(VisitController.sectionOf("/about")).isEqualTo("other");
+        assertThat(VisitController.sectionOf("/privacidad")).isEqualTo("other");
+        assertThat(VisitController.sectionOf(null)).isEqualTo("other");
+        assertThat(VisitController.sectionOf("  ")).isEqualTo("other");
+    }
 }

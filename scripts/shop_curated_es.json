@@ -288,7 +288,7 @@
       "motivo": "100 % gelatina bovina alimentada con pasto, sin aditivos ni aromas; rica en glicina para equilibrar la proteína muscular.",
       "ingredients_text": "100 % gelatina de vacuno (sin azúcar, sin lactosa, sin colorantes ni conservantes).",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/61JD4K2fk0L._AC_SL1254_.jpg",
+      "image_url": "https://animalbased.es/cdn/shop/files/rindergelatinehalalpulver_beefgelatinpowder.jpg?v=1787327990",
       "amazon_url": "https://www.amazon.es/dp/B0FLQPL148",
       "last_modified": "2026-12-01",
       "unique_scans_n": 100
@@ -309,7 +309,7 @@
       "motivo": "Formato ahorro de 1 kg con 100 % gelatina bovina neutra (260 Bloom), sin colorantes, azúcares ni conservantes.",
       "ingredients_text": "100 % gelatina bovina neutra en polvo (260 Bloom).",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/618YcSipkBL._AC_SL1254_.jpg",
+      "image_url": "https://foods.raian.es/images/products/gelatina-bovina-main.svg",
       "amazon_url": "https://www.amazon.es/dp/B0H2QMJHPD",
       "last_modified": "2026-12-01",
       "unique_scans_n": 98
@@ -330,7 +330,7 @@
       "motivo": "Grasa saturada muy estable al calor y casi sin PUFA; versión refinada ecológica y sin sabor, la preferida por Peat para cocinar sin sustancias alergénicas del coco.",
       "ingredients_text": "100 % aceite de coco ecológico refinado (sin olor ni sabor, apto para uso alimentario).",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/61IUckn1dUL._AC_SL1500_.jpg",
+      "image_url": "https://eu.naissance.com/cdn/shop/files/1-coconut_refined_organic_250g.jpg?v=1726736474&width=1024",
       "amazon_url": "https://www.amazon.es/dp/B008UR4O1G",
       "last_modified": "2026-12-01",
       "unique_scans_n": 95
@@ -351,7 +351,7 @@
       "motivo": "100 % L-glicina pura en polvo fabricada en España, sin estearato de magnesio, sin dióxido de silicio ni aromas.",
       "ingredients_text": "100 % L-glicina pura (sin estearato de magnesio, sin dióxidos, sin conservantes ni edulcorantes).",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/7184zAiN-1L._AC_SL1500_.jpg",
+      "image_url": "https://www.hivital.com/wp-content/uploads/2024/10/Frontal-Glicina-800x800-JPG-Web-Attrezzo-1.jpg",
       "amazon_url": "https://www.amazon.es/dp/B0D6RV3YZ2",
       "last_modified": "2026-12-01",
       "unique_scans_n": 90
@@ -372,7 +372,7 @@
       "motivo": "100 % savia de arce de Quebec en botella de vidrio tradicional, sin conservantes ni jarabes añadidos.",
       "ingredients_text": "100 % jarabe de arce puro Grado A (Ámbar).",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/71y9jJWfJfL._AC_SL1500_.jpg",
+      "image_url": "https://maplefarmsyrup.com/cdn/shop/files/Puro-sciroppo-d_acero_Amber_Bottiglia-da-189ml-maple-farm.png?v=1787322885",
       "amazon_url": "https://www.amazon.es/dp/B07PHGMGXK",
       "last_modified": "2026-12-01",
       "unique_scans_n": 85
@@ -393,31 +393,10 @@
       "motivo": "Sal marina natural virgen de origen español sin antiaglomerantes (sin ferrocianuro E-535/E-536).",
       "ingredients_text": "100 % sal marina virgen natural (origen España).",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/71lfrwvxniL._AC_SL1500_.jpg",
+      "image_url": "https://www.naturcent.com/web/image/product.template/12257/image_1024",
       "amazon_url": "https://www.amazon.es/dp/B0BNCCXXT2",
       "last_modified": "2026-12-01",
       "unique_scans_n": 82
-    },
-    {
-      "category_id": "despensa-amazon",
-      "code": "B0H6QKKBV1",
-      "display_name": "Sal gris de Guérande sin refinar (Avida Zen)",
-      "brands": [
-        "Avida Zen"
-      ],
-      "stores": [
-        "Amazon"
-      ],
-      "quantity": "1,2 kg",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Sal marina gruesa cosechada a mano en Guérande, 100 % natural sin refinar ni antiaglomerantes.",
-      "ingredients_text": "100 % sal marina gris de Guérande sin refinar.",
-      "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/714mYvvGDGL._AC_SL1254_.jpg",
-      "amazon_url": "https://www.amazon.es/dp/B0H6QKKBV1",
-      "last_modified": "2026-12-01",
-      "unique_scans_n": 80
     },
     {
       "category_id": "despensa-amazon",
@@ -456,7 +435,7 @@
       "motivo": "Lámpara incandescente infrarroja clásica de espectro continuo rojo/infrarrojo cercano (no LED), muy usada en el enfoque bioenergético. Al ser de 250 W, conviene usarla siempre con un portalámparas cerámico.",
       "ingredients_text": "Lámpara reflectora infrarroja Philips BR125IR, 250 W, 230-250 V, casquillo E27, frontal transparente.",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/41-PGDA11wL._AC_SL1000_.jpg",
+      "image_url": "https://www.assets.signify.com/is/image/Signify/LPPR1_IRSG_E27_R125_CLEAR",
       "amazon_url": "https://www.amazon.es/dp/B00YQW8VCW",
       "last_modified": "2026-12-01",
       "unique_scans_n": 70
@@ -477,7 +456,7 @@
       "motivo": "Introducción en español al enfoque bioenergético de Ray Peat sobre metabolismo, tiroides, azúcar, PUFA y hormonas.",
       "ingredients_text": "Libro en papel (español): Ray Peat y el enfoque bioenergético: Metabolismo, alimentación y salud.",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/61bBa5EOFSL._SL1499_.jpg",
+      "image_url": "https://raypeatenespanol.github.io/#libro-metabolismo",
       "amazon_url": "https://www.amazon.es/dp/B0FC6Z38GD",
       "last_modified": "2026-12-01",
       "unique_scans_n": 65
@@ -498,7 +477,7 @@
       "motivo": "Segundo volumen de la serie «Ray Peat y el enfoque bioenergético» en español, centrado en historia, fisiología y enfoque terapéutico de la tiroides.",
       "ingredients_text": "Libro en español (serie Ray Peat y el enfoque bioenergético, n.º 2): La Tiroides: Historia, enfermedad, tratamientos.",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/91hO7zewU9L._SL1500_.jpg",
+      "image_url": "https://raypeatenespanol.github.io/#libro-tiroides",
       "amazon_url": "https://www.amazon.es/dp/B0FMGWXGF5",
       "last_modified": "2026-12-02",
       "unique_scans_n": 64
@@ -519,7 +498,7 @@
       "motivo": "Tercer volumen de la serie «Ray Peat y el enfoque bioenergético» en español, dedicado a la historia, bioquímica e impacto metabólico de los aceites poliinsaturados (PUFA).",
       "ingredients_text": "Libro en español (serie Ray Peat y el enfoque bioenergético, n.º 3): La epidemia invisible de los aceites de semillas: Historia, bioquímica y salud metabólica.",
       "ingredients_source": "curated",
-      "image_url": "https://m.media-amazon.com/images/I/71fTL6xD2QL._SL1500_.jpg",
+      "image_url": "https://raypeatenespanol.github.io/#libro-aceites",
       "amazon_url": "https://www.amazon.es/dp/B0GZWZ6R1S",
       "last_modified": "2026-12-02",
       "unique_scans_n": 63

@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.ragpeat.web.BarcodeLookupController.BarcodeResponse;
 import com.ragpeat.web.BarcodeLookupController.Fetcher;
 import com.ragpeat.web.BarcodeLookupController.RawProduct;
+import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -159,5 +160,74 @@ class BarcodeLookupControllerTest {
         assertThat(body.store()).isEqualTo("Mercadona");
         assertThat(body.storeUrl()).contains("mercadona.es");
         assertThat(body.verdict()).isEqualTo("clean_candidate");
+    }
+
+    private final List<String[]> scans = new ArrayList<>();
+
+    private BarcodeLookupController loggingController(Fetcher fetcher, RateLimiter logLimiter) {
+        ClientInfo clientInfo = mock(ClientInfo.class);
+        when(clientInfo.ip(any())).thenReturn("203.0.113.9");
+        GeoLocator geo = mock(GeoLocator.class);
+        when(geo.country(any())).thenReturn("España");
+        return new BarcodeLookupController(fetcher, clientInfo, new RateLimiter(30, Duration.ofHours(1), 100, 500, clock), clock,
+                (code, source, verdict, name, brand, store, country) -> scans.add(new String[] {code, source, verdict, name, brand, store, country}),
+                geo, logLimiter);
+    }
+
+    @Test
+    void lookupsAreLoggedOnCacheMissAndCacheHit() {
+        BarcodeLookupController clean = loggingController(counting(Optional.of(product("Harina, mantequilla, azúcar.", List.of()))),
+                new RateLimiter(60, Duration.ofHours(1), 200, 2000, clock));
+        get(clean, "8410000000001");
+        get(clean, "8410000000001");
+        assertThat(scans).hasSize(2);
+        assertThat(scans.get(0)).containsExactly("8410000000001", "lookup", "clean_candidate", "Galletas", "Marca", "Súper", "España");
+        assertThat(scans.get(1)[2]).isEqualTo("clean_candidate");
+
+        scans.clear();
+        get(loggingController(counting(Optional.of(product("Aceite de girasol, harina.", List.of()))), new RateLimiter(60, Duration.ofHours(1), 200, 2000, clock)), "8410000000002");
+        assertThat(scans.get(0)[2]).isEqualTo("avoid");
+
+        scans.clear();
+        get(loggingController(counting(Optional.empty()), new RateLimiter(60, Duration.ofHours(1), 200, 2000, clock)), "8410000000003");
+        assertThat(scans.get(0)[2]).isEqualTo("not_found");
+
+        scans.clear();
+        BarcodeResponse noIngredients = get(loggingController(counting(Optional.of(product("", List.of()))), new RateLimiter(60, Duration.ofHours(1), 200, 2000, clock)), "8410000000004").getBody();
+        assertThat(scans.get(0)[2]).isEqualTo(noIngredients.verdict());
+    }
+
+    @Test
+    void catalogHitsAreLoggedAndValidated() {
+        BarcodeLookupController controller = loggingController(counting(Optional.empty()), new RateLimiter(60, Duration.ofHours(1), 200, 2000, clock));
+        MockHttpServletRequest http = new MockHttpServletRequest();
+        assertThat(controller.catalogHit(new BarcodeLookupController.CatalogHit("8410297132209", " Mantequilla ", "CLA", "BM"), http)
+                .getStatusCode().value()).isEqualTo(204);
+        assertThat(scans.get(0)).containsExactly("8410297132209", "catalog", "in_catalog", "Mantequilla", "CLA", "BM", "España");
+        assertThat(controller.catalogHit(new BarcodeLookupController.CatalogHit("abc", "x", null, null), http).getStatusCode().value()).isEqualTo(400);
+        assertThat(controller.catalogHit(null, http).getStatusCode().value()).isEqualTo(400);
+        MockHttpServletRequest crossSite = new MockHttpServletRequest();
+        crossSite.addHeader("Sec-Fetch-Site", "cross-site");
+        assertThat(controller.catalogHit(new BarcodeLookupController.CatalogHit("8410297132209", "x", null, null), crossSite).getStatusCode().value()).isEqualTo(403);
+        assertThat(scans).hasSize(1);
+    }
+
+    @Test
+    void loggingHasItsOwnLimitAndNeverBlocksTheAnswer() {
+        BarcodeLookupController controller = loggingController(counting(Optional.empty()), new RateLimiter(1, Duration.ofHours(1), 200, 2000, clock));
+        assertThat(get(controller, "8410000000005").getStatusCode().value()).isEqualTo(200);
+        assertThat(get(controller, "8410000000006").getStatusCode().value()).isEqualTo(200);
+        assertThat(scans).hasSize(1);
+    }
+
+    @Test
+    void productWithNameButWithoutIngredientsIsFoundAsUnknown() {
+        RawProduct noIngredients = new RawProduct("Leche entera Hacendado", "Hacendado", "Mercadona", null, null, List.of(), null,
+                "https://tienda.mercadona.es/product/1234/leche");
+        BarcodeResponse response = get(controller(counting(Optional.of(noIngredients))), "8480000012345").getBody();
+        assertThat(response.found()).isTrue();
+        assertThat(response.name()).isEqualTo("Leche entera Hacendado");
+        assertThat(response.verdict()).isEqualTo("unknown");
+        assertThat(response.ingredients()).isNull();
     }
 }

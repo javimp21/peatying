@@ -138,7 +138,13 @@ function renderAiBots(rows) {
   $("ai-bots-top").textContent = top3(total("bot")) || "Ninguna lectura todavía";
 }
 
-function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pendingSuggestions, countryVotes }) {
+const VERDICT_LABEL = {
+  in_catalog: "En guía", clean_candidate: "Pinta bien · falta en guía", avoid: "No pasa filtro",
+  unknown: "Sin ingredientes", not_found: "No encontrado",
+};
+
+function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pendingSuggestions, countryVotes,
+  barcodeScansTotal, barcodeScansByVerdict, barcodeScans, sectionFunnel }) {
   const sum = (rows, key) => rows.reduce((total, r) => total + Number(r[key] || 0), 0);
   const visitors = sum(visits, "visitors");
   const kpis = [
@@ -148,6 +154,7 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pen
     ["Coste IA", sum(daily, "cost").toLocaleString("es-ES", { style: "currency", currency: "USD" })],
     ["Votos 👍 / 👎", `${num(votes.up)} / ${num(votes.down)}`],
     ["Sugerencias pendientes", num(pendingSuggestions)],
+    ["Escaneos", num(barcodeScansTotal)],
     // De la suma de los días, no la media de porcentajes: un día de 5 visitantes no pesa como uno de 200.
     ["Visitantes que preguntan", visitors ? `${Math.round(100 * sum(visits, "askers") / visitors)} %` : "–"],
   ];
@@ -169,7 +176,81 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pen
   const requested = (countryVotes || []).map((r) => [r.country, r.votes]);
   fillTable($("country-votes"), requested);
   $("country-votes-top").textContent = top3(requested) || "Ninguno todavía";
+  renderBarcodeScans(barcodeScans || []);
+  renderSectionFunnel(sectionFunnel || []);
+  $("barcode-scans-top").textContent = `${num(barcodeScansTotal)} escaneos`;
+  $("barcode-verdicts").textContent = (barcodeScansByVerdict || [])
+    .map((r) => `${VERDICT_LABEL[r.verdict] || r.verdict} ${num(r.scans)}`).join(" · ");
   renderAiBots(aiBots);
+}
+
+const pct = (n, total) => (total ? `${num(n)} (${Math.round((100 * n) / total)} %)` : "–");
+const ratio = (n, total) => (total ? `${num(n)} / ${num(total)} (${Math.round((100 * n) / total)} %)` : "–");
+
+function renderSectionFunnel(scopes) {
+  const table = $("section-funnel");
+  const visitors = scopes.length ? Number(scopes[0].visitors) : 0;
+  if (!visitors) {
+    table.replaceChildren();
+    $("section-funnel-since").textContent = "Todavía sin datos (empieza a contar desde hoy).";
+    $("section-funnel-top").textContent = "";
+    return;
+  }
+  const since = scopes[0].since ? scanDate.format(new Date(scopes[0].since)) : "";
+  $("section-funnel-since").textContent = `Visitantes medidos desde el ${since}, un visitante por día.`;
+  $("section-funnel-top").textContent = `${num(visitors)} visitantes`;
+  const n = (scope, key) => Number(scope[key] || 0);
+  const rows = [
+    ["Visitantes medidos", (s) => num(n(s, "visitors"))],
+    ["Visitan el chat", (s) => pct(n(s, "saw_chat"), n(s, "visitors"))],
+    ["Visitan la guía", (s) => pct(n(s, "saw_shop"), n(s, "visitors"))],
+    ["Entran por el chat → luego van a la guía", (s) => ratio(n(s, "chat_to_shop"), n(s, "entry_chat"))],
+    ["Entran por la guía → luego van al chat", (s) => ratio(n(s, "shop_to_chat"), n(s, "entry_shop"))],
+    ["Preguntan (de los que visitan el chat)", (s) => ratio(n(s, "chat_asked"), n(s, "saw_chat"))],
+    ["Usan la guía (de los que visitan la guía)", (s) => ratio(n(s, "shop_used"), n(s, "saw_shop"))],
+  ];
+  const head = document.createElement("tr");
+  for (const label of ["Métrica", ...scopes.map((s) => s.scope)]) {
+    const th = document.createElement("th");
+    th.textContent = label;
+    head.append(th);
+  }
+  table.replaceChildren(head, ...rows.map(([label, cell]) => {
+    const tr = document.createElement("tr");
+    const first = document.createElement("td");
+    first.textContent = label;
+    tr.append(first, ...scopes.map((s) => {
+      const td = document.createElement("td");
+      td.textContent = cell(s);
+      return td;
+    }));
+    return tr;
+  }));
+}
+
+const scanDate = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", year: "numeric" });
+
+function renderBarcodeScans(rows) {
+  if (!rows.length) return fillTable($("barcode-scans"), []);
+  $("barcode-scans").replaceChildren(...rows.map((r) => {
+    const tr = document.createElement("tr");
+    const first = document.createElement("td");
+    const label = [r.name, r.brand].filter(Boolean).join(" · ");
+    first.textContent = label ? `${r.code} · ${label}` : r.code;
+    if (!label) {
+      const link = document.createElement("a");
+      link.href = `https://www.google.com/search?q=${encodeURIComponent(r.code)}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Buscar EAN ↗";
+      first.append(document.createTextNode(" · "), link);
+    }
+    const second = document.createElement("td");
+    const date = r.last_at ? scanDate.format(new Date(r.last_at)) : "";
+    second.textContent = [VERDICT_LABEL[r.verdict] || r.verdict, num(r.scans), date].filter(Boolean).join(" · ");
+    tr.append(first, second);
+    return tr;
+  }));
 }
 
 const top3 = (rows) => rows.slice(0, 3).map(([name, n]) => `${name} ${num(n)}`).join(" · ");
@@ -246,7 +327,10 @@ async function setSuggestionStatus(id, status) {
   });
   if (!response.ok) return alert("No se pudo actualizar: HTTP " + response.status);
   const item = suggestions.find((s) => s.id === id);
-  if (item) item.status = status;
+  if (item) {
+    item.status = status;
+    if (status !== "pending") item.photoIds = [];
+  }
   const pending = suggestions.filter((s) => s.status === "pending").length;
   const kpi = [...$("kpis").children].find((box) => box.lastChild.textContent === "Sugerencias pendientes");
   if (kpi) kpi.firstChild.textContent = num(pending);
@@ -281,6 +365,28 @@ function suggestionCard(s) {
     const text = document.createElement("p");
     text.textContent = s.message;
     card.append(text);
+  }
+  if ((s.photoIds || []).length) {
+    const gallery = document.createElement("div");
+    gallery.className = "panel-sug-photos";
+    for (const photoId of s.photoIds) {
+      const url = `/api/admin/suggestions/${s.id}/photos/${photoId}`;
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "Foto adjunta";
+      img.loading = "lazy";
+      link.append(img);
+      const download = document.createElement("a");
+      download.href = url;
+      download.download = "";
+      download.textContent = "Descargar";
+      gallery.append(link, download);
+    }
+    card.append(gallery);
   }
   if (s.contact) {
     const contact = document.createElement("p");

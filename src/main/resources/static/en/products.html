@@ -175,7 +175,7 @@
           </div>
           <div class="shop-head-actions">
             <a href="https://ko-fi.com/javimp21" target="_blank" rel="noopener" class="shop-btn shop-btn--small shop-btn--juice"><img src="/img/mascota/juice.webp" alt="" width="20" height="20" aria-hidden="true"><span>Buy me a<span class="wide-only">n orange</span> juice ↗</span></a>
-            <button type="button" id="shop-suggest-open" class="shop-btn shop-btn--small">+ Suggest / report</button>
+            <button type="button" id="shop-suggest-open" class="shop-btn shop-btn--small shop-btn--icon"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Suggest product</span></button>
           </div>
         </div>
         <p class="shop-legend">
@@ -186,7 +186,7 @@
       </header>
 
       <aside class="shop-intl-banner" id="shop-intl-banner">
-        <p id="shop-intl-text"><strong>Currently Spain only</strong> (463 products, labels in Spanish) — the barcode scanner works worldwide. Want a guide for your country?</p>
+        <p id="shop-intl-text"><strong>Currently Spain only</strong> (462 products, labels in Spanish) — the barcode scanner works worldwide. Want a guide for your country?</p>
         <button type="button" class="shop-btn shop-btn--small shop-btn--solid" id="shop-intl-vote">Vote for your country →</button>
       </aside>
 
@@ -228,10 +228,12 @@
           <ul class="shop-grid" id="shop-grid"></ul>
           <p class="shop-more-wrap"><button type="button" id="shop-more" class="shop-btn" hidden>Show more products</button></p>
 
+          <div class="shop-suggest-bar" id="shop-suggest-bar" hidden></div>
         <aside class="shop-note">
           <h2>Before you buy</h2>
           <p>Always check the label: brands change formulas without notice and this guide may lag behind. The data comes from <a href="https://es.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, from verified store pages and from our own selection, and goes through an automatic ingredient filter followed by a review.</p>
           <p>Has a label changed, or are you missing a product? <button type="button" id="shop-suggest-note" class="shop-clear">Suggest it here</button>.</p>
+          <p class="shop-aff-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
         </aside>
         <aside class="support-card">
           <img src="/img/mascota/juice.webp" alt="" width="82" height="81" loading="lazy">
@@ -256,7 +258,7 @@
   </dialog>
   <dialog class="shop-dialog shop-suggest-dialog" id="shop-suggest-dialog" aria-labelledby="shop-suggest-title">
     <div class="shop-dialog-head">
-      <span class="shop-dialog-cat" id="shop-suggest-title">Suggest or report</span>
+      <span class="shop-dialog-cat" id="shop-suggest-title">Suggest product</span>
       <button type="button" class="shop-dialog-close" id="shop-suggest-close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="shop-dialog-body">
@@ -296,6 +298,12 @@
           <label for="sg-store">Supermarket</label>
           <div class="country-picks sg-picks" id="sg-known-stores" role="group" aria-label="Supermarkets in the guide"></div>
           <input id="sg-store" type="text" maxlength="100" autocomplete="off" placeholder="Another?">
+        </div>
+        <div id="sg-photo-wrap">
+          <input id="sg-photos" type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple hidden>
+          <button type="button" id="sg-photo-btn" class="shop-btn shop-btn--small shop-btn--icon"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Add photo (pack or label)</span></button>
+          <p class="suggest-hint" id="sg-photo-hint">Up to 2 photos · name is optional if you attach a photo.</p>
+          <div class="sg-photo-list" id="sg-photo-list" hidden></div>
         </div>
         <details id="sg-extra" class="sg-extra">
           <summary>Add link, ingredients or contact (optional)</summary>

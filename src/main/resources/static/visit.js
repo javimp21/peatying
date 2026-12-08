@@ -13,6 +13,6 @@
     // De qué página viene (el servidor guarda solo el dominio). Vacío si se llega directo.
     // ref: la marca de un enlace que pusimos nosotros (?ref=reddit), para saberlo aunque la app no diga el origen.
     // utm: la marca que añaden otros, como ChatGPT (utm_source=chatgpt.com).
-    body: JSON.stringify({ referrer: document.referrer, ref: params.get("ref"), utm: params.get("utm_source") }),
+    body: JSON.stringify({ referrer: document.referrer, ref: params.get("ref"), utm: params.get("utm_source"), page: location.pathname }),
   }).catch(() => {});
 })();

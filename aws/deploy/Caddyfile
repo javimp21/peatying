@@ -7,7 +7,7 @@ peatying.com {
 	# es un abuso (subir megas para agotar la memoria). Se corta aquí, antes de llegar a la app.
 	# Las excepciones: adjuntar un documento (PDF o foto de hasta 5 MB) y una pregunta por voz (hasta 3 MB);
 	# la app vuelve a comprobar los dos tamaños.
-	@small not path /api/document /api/transcribe
+	@small not path /api/document /api/transcribe /api/suggestions
 	request_body @small {
 		max_size 16KB
 	}
@@ -15,6 +15,9 @@ peatying.com {
 		max_size 6MB
 	}
 	request_body /api/transcribe {
+		max_size 4MB
+	}
+	request_body /api/suggestions {
 		max_size 4MB
 	}
 	# HTTPS obligatorio durante un año: el navegador no volverá a intentar http:// con este dominio.

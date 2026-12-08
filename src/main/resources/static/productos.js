@@ -51,7 +51,12 @@ const EN_TEXT = new Map(Object.entries({
   "Aún no has guardado productos. Pulsa el marcador en cualquier ficha para montar tu lista de la compra.": "You have not saved any products yet. Tap the bookmark on any item to build your shopping list.",
   "Ningún producto coincide con estos filtros. Prueba a quitar alguno.": "No product matches these filters. Try removing one.",
   "No se ha podido cargar el catálogo. Recarga la página en un momento.": "Could not load the catalog. Reload the page in a moment.",
-  "Todos los productos": "All products", "Todas": "All", "Cerrar": "Close",
+  "Enlace de afiliado de Amazon.": "Amazon affiliate link.", "Todos los productos": "All products", "Todas": "All", "Cerrar": "Close",
+  "Proponer producto": "Suggest product", "+ Proponer producto": "+ Suggest product", "Retirar o corregir": "Remove or fix",
+  "Todavía no está en la guía.": "It's not in the guide yet.", "Escanear código": "Scan barcode",
+  "¿Echas en falta algún producto aquí?": "Missing a product here?",
+  "No se pudo leer esa imagen. Usa JPG, PNG o WebP.": "Couldn't read that image. Use JPG, PNG or WebP.", "Máximo 2 fotos.": "Up to 2 photos.",
+  "Quitar foto": "Remove photo",
 }));
 const EN_AGE = (s) => s.replace(/^hoy$/, "today").replace(/^hace 1 día$/, "1 day ago").replace(/^hace (\d+) días$/, "$1 days ago")
   .replace(/^hace 1 mes$/, "1 month ago").replace(/^hace (\d+) meses$/, "$1 months ago").replace(/^hace 1 año$/, "1 year ago").replace(/^hace (\d+) años$/, "$1 years ago");
@@ -67,7 +72,7 @@ const EN_RULES = [
   [/^Lista compartida \((\d+) (?:producto|productos)\)$/, (m) => `Shared list (${m[1]} ${m[1] === "1" ? "product" : "products"})`],
   [/^(\d+) productos?$/, (m) => `${m[1]} ${m[1] === "1" ? "product" : "products"}`],
   [/^Mostrar más \(quedan (\d+)\)$/, (m) => `Show more (${m[1]} left)`],
-  [/^\+ Proponer «(.+)»$/, (m) => `+ Suggest “${m[1]}”`],
+  [/^(?:\+ )?Proponer «(.+)»$/, (m) => `Suggest “${m[1]}”`],
 ];
 
 function tr(text) {
@@ -113,9 +118,11 @@ if (EN) {
   }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
 }
 
+const AMAZON_TAG = "peatying-21";
 const SOURCES = { off: "Open Food Facts", mercadona_live: "Mercadona (verificado)", curated: "Selección propia" };
 
 const els = {
+  suggestBar: document.getElementById("shop-suggest-bar"),
   cats: document.getElementById("shop-cats"),
   store: document.getElementById("shop-store"),
   tierAll: document.getElementById("shop-tier-all"),
@@ -278,9 +285,20 @@ function storeLinkText(url) {
   }
 }
 
+function amazonAffiliateUrl(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "www.amazon.es" || parsed.hostname === "amazon.es") {
+      parsed.searchParams.set("tag", AMAZON_TAG);
+      return parsed.toString();
+    }
+  } catch (e) { /* enlace tal cual */ }
+  return url;
+}
+
 function externalLink(p) {
   const amazon = safeUrl(p.amazon_url), store = safeUrl(p.store_url), off = safeUrl(p.off_url);
-  if (amazon) return { text: "Ver en Amazon ↗", href: amazon, rel: "noopener", cls: "shop-btn shop-btn--accent", isOff: false };
+  if (amazon) return { text: "Ver en Amazon ↗", href: amazonAffiliateUrl(amazon), rel: "noopener sponsored", cls: "shop-btn shop-btn--accent", isOff: false, isAffiliate: true };
   if (store) return { text: storeLinkText(store), href: store, rel: "noopener", cls: "shop-btn shop-btn--solid", isOff: false };
   if (off) return { text: "Open Food Facts ↗", href: off, rel: "noopener", cls: "shop-btn shop-btn--solid", isOff: true };
   return null;
@@ -354,7 +372,7 @@ function buildCard(p) {
   if (meta.childNodes.length) body.append(meta);
   if ((p.variants || []).length > 1) body.append(el("span", "shop-variants-hint", p.variants.map((v) => v.label).join(" · ")));
   if (tierOf(p).noteLabel && p.matiz) body.append(el("span", `shop-matiz ${tierOf(p).noteCls}`, p.matiz));
-  const reviewed = filters.orden ? productTimestamp(p, filters.orden) : "";
+  const reviewed = p.category.id !== "libros" ? productTimestamp(p, filters.orden === "antiguos" ? "antiguos" : "recientes") : "";
   if (reviewed) body.append(el("span", "shop-age", `Revisado ${formatAge(reviewed)}`));
 
   card.append(media, body);
@@ -473,6 +491,14 @@ function buildWhyPrompt(p) {
 
   return `En ${p.name}, ¿qué problema veía Ray Peat con ${clause}? ¿Cuánto importa en la práctica?`;
 }
+function buildCleanWhyPrompt(p) {
+  if (!p || (p.category && p.category.id === "libros")) return null;
+  const ing = (p.ingredients || "").trim();
+  const short = ing.length > 140 ? `${ing.slice(0, 137).trimEnd()}…` : ing;
+  if (EN) return short ? `According to Ray Peat, why does “${p.name}” (${short}) fit his ideas?` : `According to Ray Peat, why does “${p.name}” fit his ideas?`;
+  return short ? `Según Ray Peat, ¿por qué encaja «${p.name}» (${short}) con sus ideas?` : `Según Ray Peat, ¿por qué encaja «${p.name}» con sus ideas?`;
+}
+
 // --- why:end
 
 // --- Ficha de detalle -----------------------------------------------------------------------------------------
@@ -527,6 +553,21 @@ function bookmarkIcon() {
   return svg;
 }
 
+function cameraIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  for (const [name, value] of [["viewBox", "0 0 24 24"], ["width", "16"], ["height", "16"], ["aria-hidden", "true"], ["fill", "none"], ["stroke", "currentColor"],
+    ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) svg.setAttribute(name, value);
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z");
+  const circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx", "12");
+  circle.setAttribute("cy", "13");
+  circle.setAttribute("r", "4");
+  svg.append(path, circle);
+  return svg;
+}
+
 function syncSaveUI() {
   for (const button of document.querySelectorAll("[data-save-code]")) {
     const on = savedCodes.has(button.dataset.saveCode);
@@ -537,7 +578,19 @@ function syncSaveUI() {
   els.listCount.textContent = savedCodes.size ? String(savedCodes.size) : "";
 }
 
+let shopActionSent = false;
+
+function markShopUsed() {
+  if (shopActionSent) return;
+  shopActionSent = true;
+  try {
+    if (new URLSearchParams(location.search).has("interno") || localStorage.getItem("rp-internal") === "1") return;
+  } catch (e) { /* sin almacenamiento: se cuenta */ }
+  fetch("/api/visit/shop-action", { method: "POST", keepalive: true }).catch(() => {});
+}
+
 function toggleSaved(code) {
+  markShopUsed();
   if (savedCodes.has(code)) savedCodes.delete(code);
   else savedCodes.add(code);
   writeSaved();
@@ -566,7 +619,7 @@ function confirmButton(p) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          kind: "product", page: "/productos", product: `[Verificado OK] ${p.name}`.slice(0, 200),
+          kind: "product", page: BASE_PATH, product: `[Verificado OK] ${p.name}`.slice(0, 200),
           store: (p.stores || []).join(", ").slice(0, 100), message: "Confirmado sin cambios en etiqueta", website: "",
         }),
       });
@@ -582,6 +635,7 @@ function confirmButton(p) {
 }
 
 function openDialog(group, initialVariantIndex = 0) {
+  markShopUsed();
   els.dialogCat.textContent = group.category.name;
   renderDialogVariant(group, initialVariantIndex);
   document.body.classList.add("shop-locked");
@@ -641,7 +695,17 @@ function renderDialogVariant(group, variantIndex) {
     }
     body.push(m);
   }
-  if (p.motivo) body.push(el("h3", null, "Por qué está aquí"), el("p", null, p.motivo));
+  if (p.motivo) {
+    const motivo = el("p", null, p.motivo);
+    const cleanWhy = p.tier === "limpio" && p.category.id !== "libros" ? buildCleanWhyPrompt(p) : null;
+    if (cleanWhy) {
+      const why = el("a", "shop-why-link", "¿Por qué? →");
+      why.href = `${EN ? "/en" : "/"}?q=${encodeURIComponent(cleanWhy)}`;
+      why.rel = "nofollow";
+      motivo.append(document.createTextNode(" "), why);
+    }
+    body.push(el("h3", null, "Por qué está aquí"), motivo);
+  }
   if (p.ingredients) {
     const box = el("div", "shop-dialog-ing");
     const date = formatDate(p.updated);
@@ -657,6 +721,8 @@ function renderDialogVariant(group, variantIndex) {
     box.append(el("p", null, p.ingredients), source);
     body.push(el("h3", null, p.category.id === "libros" ? "Sobre el libro" : "Ingredientes"), box);
   }
+  const affiliate = externalLink(p);
+  if (affiliate && affiliate.isAffiliate) body.push(el("p", "shop-aff-note", "Enlace de afiliado de Amazon."));
   els.dialogBody.replaceChildren(...body);
   els.dialogBody.scrollTop = 0;
 
@@ -855,11 +921,87 @@ wirePicks("sg-known-stores", (value) => { if (value) sgEl("sg-store").value = ""
 sgEl("sg-product").addEventListener("input", () => { if (suggestMode === "store") clearPicks("sg-store-picks"); });
 sgEl("sg-store").addEventListener("input", () => clearPicks("sg-known-stores"));
 
+const SUGGEST_TITLES = { add: "Proponer producto", store: "Pedir supermercado", remove: "Retirar o corregir" };
+
 const SUGGEST_SUMMARIES = {
   add: "Añadir enlace, ingredientes o contacto (opcional)",
   store: "Añadir zona, comentario o contacto (opcional)",
   remove: "Añadir contacto (opcional)",
 };
+
+const MAX_SUGGEST_PHOTOS = 2;
+const PHOTO_MAX_SIDE = 1200;
+let suggestPhotos = [];
+
+function renderSuggestPhotos() {
+  const list = sgEl("sg-photo-list");
+  list.hidden = !suggestPhotos.length;
+  list.replaceChildren(...suggestPhotos.map((photo, index) => {
+    const item = el("div", "sg-photo");
+    const img = document.createElement("img");
+    img.src = photo.thumb;
+    img.alt = "";
+    const remove = el("button", "sg-photo-remove", "×");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "Quitar foto");
+    remove.addEventListener("click", () => {
+      suggestPhotos.splice(index, 1);
+      renderSuggestPhotos();
+    });
+    item.append(img, remove);
+    return item;
+  }));
+  sgEl("sg-photo-btn").disabled = suggestPhotos.length >= MAX_SUGGEST_PHOTOS;
+}
+
+function resetSuggestPhotos() {
+  suggestPhotos = [];
+  sgEl("sg-photos").value = "";
+  renderSuggestPhotos();
+}
+
+function readSuggestPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("read"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("decode"));
+      img.onload = () => {
+        const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => (blob ? resolve({ blob, thumb: canvas.toDataURL("image/jpeg", 0.7) }) : reject(new Error("blob"))), "image/jpeg", 0.82);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+sgEl("sg-photo-btn").addEventListener("click", () => sgEl("sg-photos").click());
+sgEl("sg-photos").addEventListener("change", async () => {
+  const files = [...sgEl("sg-photos").files];
+  sgEl("sg-photos").value = "";
+  suggestStatus("");
+  for (const file of files) {
+    if (suggestPhotos.length >= MAX_SUGGEST_PHOTOS) {
+      suggestStatus("Máximo 2 fotos.");
+      break;
+    }
+    try {
+      suggestPhotos.push(await readSuggestPhoto(file));
+    } catch (e) {
+      suggestStatus("No se pudo leer esa imagen. Usa JPG, PNG o WebP.");
+    }
+  }
+  renderSuggestPhotos();
+});
 
 function placeMessage(mode) {
   const wrap = sgEl("sg-message-wrap");
@@ -879,6 +1021,8 @@ function setSuggestMode(mode) {
   sgEl("sg-store-picks").hidden = mode !== "store";
   sgEl("sg-remove-picks").hidden = mode !== "remove";
   placeMessage(mode);
+  sgEl("shop-suggest-title").textContent = SUGGEST_TITLES[mode];
+  sgEl("sg-photo-wrap").hidden = mode === "store";
   sgEl("sg-extra").querySelector("summary").textContent = SUGGEST_SUMMARIES[mode];
   document.getElementById("sg-message-label").textContent = cfg.message;
   document.getElementById("sg-message").placeholder = cfg.messageHint;
@@ -891,6 +1035,7 @@ for (const tab of suggestTabs) tab.addEventListener("click", () => setSuggestMod
 function openSuggest(mode = "add", prefill = null) {
   suggest.form.reset();
   for (const id of ["sg-store-picks", "sg-remove-picks", "sg-known-stores"]) clearPicks(id);
+  resetSuggestPhotos();
   sgEl("sg-extra").open = false;
   setSuggestMode(typeof mode === "string" ? mode : "add");
   if (prefill) {
@@ -920,34 +1065,42 @@ suggest.form.addEventListener("submit", async (event) => {
   let message = value("sg-message");
   let product = productValue;
   let store = SUGGEST_MODES[suggestMode].store ? value("sg-store") || pickedValue("sg-known-stores") : "";
-  if (productValue.length < 2) return suggestStatus(suggestMode === "store" ? "Escribe el supermercado." : "Escribe el producto y la marca.");
+  const hasPhotos = suggestMode !== "store" && suggestPhotos.length > 0;
+  if (productValue.length < 2 && !hasPhotos) return suggestStatus(suggestMode === "store" ? "Escribe el supermercado." : "Escribe el producto y la marca.");
   if (suggestMode === "store") {
     product = `[Supermercado] ${productValue}`;
     store = productValue;
   } else if (suggestMode === "remove") {
     const reason = pickedValue("sg-remove-picks");
-    if (!reason && message.length < 3) return suggestStatus("Elige un motivo o cuéntame qué pasa con el producto.");
+    if (!reason && message.length < 3 && !hasPhotos) return suggestStatus("Elige un motivo o cuéntame qué pasa con el producto.");
     if (reason) message = message ? `${reason}: ${message}` : reason;
-    product = `[Retirar/corregir] ${productValue}`;
+    product = `[Retirar/corregir] ${productValue || "[Foto]"}`;
   }
   product = product.slice(0, 200);
   if (url && !/^https?:\/\//i.test(url)) return suggestStatus("El enlace debe empezar por https://");
   suggest.send.disabled = true;
   suggestStatus("Enviando…");
   try {
-    const response = await fetch("/api/suggestions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        kind: "product", page: "/productos", product, store, url,
-        message, contact: value("sg-contact"), website: document.getElementById("sg-website").value,
-      }),
-    });
+    const fields = {
+      kind: "product", page: BASE_PATH, product, store, url,
+      message, contact: value("sg-contact"), website: document.getElementById("sg-website").value,
+    };
+    let request;
+    if (hasPhotos) {
+      const data = new FormData();
+      for (const [name, field] of Object.entries(fields)) if (field) data.append(name, field);
+      suggestPhotos.forEach((photo, index) => data.append("photos", photo.blob, `foto-${index + 1}.jpg`));
+      request = { method: "POST", body: data };
+    } else {
+      request = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields) };
+    }
+    const response = await fetch("/api/suggestions", request);
     if (response.status === 429) suggestStatus("Has enviado varias propuestas seguidas. Prueba de nuevo dentro de un rato.");
     else if (!response.ok) suggestStatus("No se ha podido enviar. Inténtalo de nuevo.");
     else {
       suggest.form.reset();
       for (const id of ["sg-store-picks", "sg-remove-picks", "sg-known-stores"]) clearPicks(id);
+      resetSuggestPhotos();
       suggestStatus(suggestMode === "remove" ? "¡Gracias! He recibido tu aviso y lo revisaré." : "¡Gracias! He recibido tu propuesta y la revisaré.");
     }
   } catch (e) {
@@ -1180,6 +1333,7 @@ async function startScannerCamera() {
 }
 
 function openScanner() {
+  markShopUsed();
   clearScanResult();
   scanStatus("");
   scan.code.value = "";
@@ -1299,6 +1453,13 @@ async function handleScannedCode(raw) {
   const local = findLocalProduct(code);
   if (local) {
     scanBusy = false;
+    const hit = local.product.variants && local.product.variants[local.index] ? local.product.variants[local.index] : local.product;
+    fetch("/api/barcode/hit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, name: hit.name || local.product.name, brand: (local.product.brands || [])[0] || "", store: (local.product.stores || [])[0] || "" }),
+      keepalive: true,
+    }).catch(() => {});
     closeScannerThen(() => openDialog(local.product, local.index));
     return true;
   }
@@ -1478,10 +1639,25 @@ function renderEmptyAction(show) {
   els.emptyAction.replaceChildren();
   els.emptyAction.hidden = !show;
   if (!show) return;
-  const button = el("button", "shop-btn shop-btn--small", `+ Proponer «${filters.q}»`);
+  const button = el("button", "shop-btn shop-btn--small shop-btn--solid shop-btn--icon");
+  button.append(cameraIcon(), el("span", null, `Proponer «${filters.q}»`));
   button.type = "button";
   button.addEventListener("click", () => openSuggest("add", { product: filters.q, store: filters.super }));
-  els.emptyAction.append(button);
+  const scanButton = el("button", "shop-btn shop-btn--small", "Escanear código");
+  scanButton.type = "button";
+  scanButton.addEventListener("click", () => openScanner());
+  els.emptyAction.append(button, scanButton);
+}
+
+function renderSuggestBar(show) {
+  els.suggestBar.hidden = !show;
+  els.suggestBar.replaceChildren();
+  if (!show) return;
+  const button = el("button", "shop-btn shop-btn--small shop-btn--icon");
+  button.append(cameraIcon(), el("span", null, "Proponer producto"));
+  button.type = "button";
+  button.addEventListener("click", () => openSuggest("add", { product: filters.q || "", store: filters.super || "" }));
+  els.suggestBar.append(el("span", null, "¿Echas en falta algún producto aquí?"), button);
 }
 
 function applyFilters() {
@@ -1521,9 +1697,11 @@ function applyFilters() {
   if (!filtered.length) {
     els.status.textContent = filters.lista && !savedCodes.size
       ? "Aún no has guardado productos. Pulsa el marcador en cualquier ficha para montar tu lista de la compra."
+      : filters.q && !listActive ? "Todavía no está en la guía."
       : "Ningún producto coincide con estos filtros. Prueba a quitar alguno.";
   }
   renderListBar();
+  renderSuggestBar(filtered.length > 0 && !listActive && filters.cat !== "libros");
 
   const category = catalog.categories.find((c) => c.id === filters.cat);
   els.sectionTitle.textContent = category ? category.name : "Todos los productos";
@@ -1556,6 +1734,7 @@ function buildControls() {
   els.cats.addEventListener("click", (e) => {
     const button = e.target.closest("button");
     if (!button) return;
+    markShopUsed();
     filters.cat = button.dataset.cat;
     applyFilters();
   });
@@ -1569,12 +1748,17 @@ function buildControls() {
     option.textContent = `${s} (${counts.get(s) || 0})`;
     els.store.append(option);
   }
-  els.store.addEventListener("change", () => { filters.super = els.store.value; applyFilters(); });
-  els.tierAll.addEventListener("click", () => { filters.nivel = ""; applyFilters(); });
-  els.tierLimpio.addEventListener("click", () => { filters.nivel = "limpio"; applyFilters(); });
-  els.q.addEventListener("input", () => { filters.q = els.q.value.trim(); applyFilters(); });
-  els.sort.addEventListener("change", () => { filters.orden = els.sort.value; applyFilters(); });
+  els.store.addEventListener("change", () => { markShopUsed(); filters.super = els.store.value; applyFilters(); });
+  els.tierAll.addEventListener("click", () => { markShopUsed(); filters.nivel = ""; applyFilters(); });
+  els.tierLimpio.addEventListener("click", () => { markShopUsed(); filters.nivel = "limpio"; applyFilters(); });
+  els.q.addEventListener("input", () => {
+    filters.q = els.q.value.trim();
+    if (filters.q.length >= 2) markShopUsed();
+    applyFilters();
+  });
+  els.sort.addEventListener("change", () => { markShopUsed(); filters.orden = els.sort.value; applyFilters(); });
   els.listToggle.addEventListener("click", () => {
+    markShopUsed();
     if (filters.sharedList) Object.assign(filters, { sharedList: null, lista: true });
     else filters.lista = !filters.lista;
     applyFilters();

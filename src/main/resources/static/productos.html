@@ -192,7 +192,7 @@
           </div>
           <div class="shop-head-actions">
             <a href="https://ko-fi.com/javimp21" target="_blank" rel="noopener" class="shop-btn shop-btn--small shop-btn--juice"><img src="/img/mascota/juice.webp" alt="" width="20" height="20" aria-hidden="true"><span>Invítame a un zumo<span class="wide-only"> de naranja</span> ↗</span></a>
-            <button type="button" id="shop-suggest-open" class="shop-btn shop-btn--small">+ Proponer / avisar</button>
+            <button type="button" id="shop-suggest-open" class="shop-btn shop-btn--small shop-btn--icon"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Proponer producto</span></button>
           </div>
         </div>
         <p class="shop-legend">
@@ -240,10 +240,12 @@
           <ul class="shop-grid" id="shop-grid"></ul>
           <p class="shop-more-wrap"><button type="button" id="shop-more" class="shop-btn" hidden>Mostrar más productos</button></p>
 
+          <div class="shop-suggest-bar" id="shop-suggest-bar" hidden></div>
         <aside class="shop-note">
           <h2>Antes de comprar</h2>
           <p>Comprueba siempre la etiqueta: las marcas cambian de fórmula sin avisar y esta guía puede ir por detrás. Los datos salen de <a href="https://es.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, de fichas de tienda verificadas y de una selección propia, y pasan un filtro automático de ingredientes seguido de una revisión.</p>
           <p>¿Ha cambiado una etiqueta o echas en falta un producto? <button type="button" id="shop-suggest-note" class="shop-clear">Proponlo aquí</button>.</p>
+          <p class="shop-aff-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</p>
         </aside>
         <aside class="support-card">
           <img src="/img/mascota/juice.webp" alt="" width="82" height="81" loading="lazy">
@@ -268,7 +270,7 @@
   </dialog>
   <dialog class="shop-dialog shop-suggest-dialog" id="shop-suggest-dialog" aria-labelledby="shop-suggest-title">
     <div class="shop-dialog-head">
-      <span class="shop-dialog-cat" id="shop-suggest-title">Proponer o avisar</span>
+      <span class="shop-dialog-cat" id="shop-suggest-title">Proponer producto</span>
       <button type="button" class="shop-dialog-close" id="shop-suggest-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="shop-dialog-body">
@@ -308,6 +310,12 @@
           <label for="sg-store">Supermercado</label>
           <div class="country-picks sg-picks" id="sg-known-stores" role="group" aria-label="Supermercados de la guía"></div>
           <input id="sg-store" type="text" maxlength="100" autocomplete="off" placeholder="¿Otro?">
+        </div>
+        <div id="sg-photo-wrap">
+          <input id="sg-photos" type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple hidden>
+          <button type="button" id="sg-photo-btn" class="shop-btn shop-btn--small shop-btn--icon"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Añadir foto (envase o etiqueta)</span></button>
+          <p class="suggest-hint" id="sg-photo-hint">Hasta 2 fotos · si mandas foto, el nombre es opcional.</p>
+          <div class="sg-photo-list" id="sg-photo-list" hidden></div>
         </div>
         <details id="sg-extra" class="sg-extra">
           <summary>Añadir enlace, ingredientes o contacto (opcional)</summary>

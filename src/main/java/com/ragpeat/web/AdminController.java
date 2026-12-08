@@ -16,6 +16,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -194,6 +195,57 @@ public class AdminController {
                 "SELECT country, votes FROM country_votes ORDER BY votes DESC, country ASC LIMIT 50").query().listOfRows());
         result.put("pendingSuggestions",
                 jdbc.sql("SELECT count(*) FROM suggestions WHERE status = 'pending'").query(Long.class).single());
+        result.put("sectionFunnel", jdbc.sql("""
+                WITH base AS (
+                    SELECT v.day, v.visitor_hash, v.country, v.entry_section,
+                           v.saw_chat, v.saw_shop, v.saw_topics, v.used_shop,
+                           EXISTS (
+                               SELECT 1 FROM conversations c
+                               WHERE c.visitor_hash = v.visitor_hash
+                                 AND c.created_at::date = v.day
+                                 AND NOT c.internal
+                           ) AS asked
+                    FROM page_views v
+                    WHERE v.entry_section IS NOT NULL
+                ),
+                scoped AS (
+                    SELECT 0 AS ord, 'Todos' AS scope, b.* FROM base b
+                    UNION ALL
+                    SELECT 1 AS ord, 'España' AS scope, b.* FROM base b WHERE b.country = 'España'
+                    UNION ALL
+                    SELECT 2 AS ord, 'Fuera de España' AS scope, b.* FROM base b WHERE b.country IS DISTINCT FROM 'España'
+                )
+                SELECT scope,
+                       count(*) AS visitors,
+                       count(*) FILTER (WHERE saw_chat) AS saw_chat,
+                       count(*) FILTER (WHERE saw_shop) AS saw_shop,
+                       count(*) FILTER (WHERE saw_topics) AS saw_topics,
+                       count(*) FILTER (WHERE entry_section = 'chat') AS entry_chat,
+                       count(*) FILTER (WHERE entry_section = 'productos') AS entry_shop,
+                       count(*) FILTER (WHERE entry_section = 'chat' AND saw_shop) AS chat_to_shop,
+                       count(*) FILTER (WHERE entry_section = 'productos' AND saw_chat) AS shop_to_chat,
+                       count(*) FILTER (WHERE saw_chat AND asked) AS chat_asked,
+                       count(*) FILTER (WHERE saw_shop AND used_shop) AS shop_used,
+                       min(day)::text AS since
+                FROM scoped
+                GROUP BY ord, scope
+                ORDER BY ord
+                """).query().listOfRows());
+        result.put("barcodeScansTotal", jdbc.sql("SELECT count(*) FROM barcode_scans").query(Long.class).single());
+        result.put("barcodeScansByVerdict", jdbc.sql(
+                "SELECT verdict, count(*) AS scans FROM barcode_scans GROUP BY verdict ORDER BY scans DESC").query().listOfRows());
+        result.put("barcodeScans", jdbc.sql("""
+                SELECT code,
+                       max(product_name) AS name,
+                       max(brand) AS brand,
+                       (array_agg(verdict ORDER BY scanned_at DESC))[1] AS verdict,
+                       count(*) AS scans,
+                       max(scanned_at) AS last_at
+                FROM barcode_scans
+                GROUP BY code
+                ORDER BY scans DESC, last_at DESC
+                LIMIT 50
+                """).query().listOfRows());
         return ResponseEntity.ok(result);
     }
 
@@ -204,12 +256,47 @@ public class AdminController {
         if (no != null) {
             return no;
         }
-        return ResponseEntity.ok(jdbc.sql("""
+        List<Map<String, Object>> rows = new ArrayList<>(jdbc.sql("""
                 SELECT id, kind, page, message, product, store, url, contact, status, country, created_at AS at
                 FROM suggestions
                 ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'reviewed' THEN 1 ELSE 2 END, created_at DESC
                 LIMIT 200
                 """).query().listOfRows());
+        if (!rows.isEmpty()) {
+            List<Long> ids = rows.stream().map(r -> ((Number) r.get("id")).longValue()).toList();
+            Map<Long, List<Long>> photos = new LinkedHashMap<>();
+            jdbc.sql("SELECT id, suggestion_id FROM suggestion_photos WHERE suggestion_id IN (:ids) ORDER BY id")
+                    .param("ids", ids).query().listOfRows()
+                    .forEach(r -> photos.computeIfAbsent(((Number) r.get("suggestion_id")).longValue(), k -> new ArrayList<>())
+                            .add(((Number) r.get("id")).longValue()));
+            rows = rows.stream().map(r -> {
+                Map<String, Object> row = new LinkedHashMap<>(r);
+                row.put("photoIds", photos.getOrDefault(((Number) r.get("id")).longValue(), List.of()));
+                return row;
+            }).toList();
+        }
+        return ResponseEntity.ok(rows);
+    }
+
+    /** Una foto adjunta a una propuesta (solo para quien tiene la sesión del panel). */
+    @GetMapping("/api/admin/suggestions/{id}/photos/{photoId}")
+    public ResponseEntity<?> suggestionPhoto(HttpServletRequest http, @PathVariable long id, @PathVariable long photoId) {
+        ResponseEntity<?> no = denied(http);
+        if (no != null) {
+            return no;
+        }
+        List<Map<String, Object>> rows = jdbc.sql(
+                "SELECT content_type, data FROM suggestion_photos WHERE id = :photoId AND suggestion_id = :id")
+                .param("photoId", photoId).param("id", id).query().listOfRows();
+        if (rows.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        String type = (String) rows.get(0).get("content_type");
+        String ext = type.equals("image/png") ? "png" : type.equals("image/webp") ? "webp" : "jpg";
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(type))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"sugerencia-" + id + "-" + photoId + "." + ext + "\"")
+                .body((byte[]) rows.get(0).get("data"));
     }
 
     record StatusUpdate(String status) {}
@@ -228,6 +315,9 @@ public class AdminController {
         }
         int changed = jdbc.sql("UPDATE suggestions SET status = :status WHERE id = :id")
                 .param("status", status).param("id", id).update();
+        if (changed > 0 && !"pending".equals(status)) {
+            jdbc.sql("DELETE FROM suggestion_photos WHERE suggestion_id = :id").param("id", id).update();
+        }
         return changed == 0 ? ResponseEntity.notFound().build() : ResponseEntity.noContent().build();
     }
 

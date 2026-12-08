@@ -41,8 +41,13 @@ public class VisitController {
      * ref: la marca de un enlace nuestro (peatying.com/en?ref=reddit). Si viene, manda sobre el referrer:
      * las apps (Reddit, WhatsApp...) no dicen de dónde viene la visita, pero el enlace sí.
      * utm: la marca que añaden otros al enlazarnos (ChatGPT pone utm_source=chatgpt.com). Por lo mismo, va antes del referrer.
+     * page: la ruta de la página abierta (solo la ruta), para saber si se usa el chat, la guía de compra o los temas.
      */
-    record VisitRequest(String referrer, String ref, String utm) {}
+    record VisitRequest(String referrer, String ref, String utm, String page) {
+        VisitRequest(String referrer, String ref, String utm) {
+            this(referrer, ref, utm, null);
+        }
+    }
 
     @PostMapping("/api/visit")
     public ResponseEntity<Void> visit(@RequestBody(required = false) VisitRequest request, HttpServletRequest http) {
@@ -51,17 +56,70 @@ public class VisitController {
         }
         // El país; la IP se usa aquí y no se guarda.
         String country = geo.country(clientInfo.ip(http));
-        // ON CONFLICT DO NOTHING: si este visitante ya contó hoy, no hacemos nada (ni error ni duplicado).
+        // Una fila por visitante y día: el origen y el país son los del primer golpe; las banderas de secciones vistas se acumulan.
+        String section = sectionOf(request == null ? null : request.page());
         jdbc.sql("""
-                INSERT INTO page_views (day, visitor_hash, referrer, country)
-                VALUES (CURRENT_DATE, :visitor, :referrer, :country)
-                ON CONFLICT DO NOTHING
+                INSERT INTO page_views (day, visitor_hash, referrer, country, entry_section, saw_chat, saw_shop, saw_topics)
+                VALUES (CURRENT_DATE, :visitor, :referrer, :country, :section, :chat, :shop, :topics)
+                ON CONFLICT (day, visitor_hash) DO UPDATE SET
+                    entry_section = COALESCE(page_views.entry_section, EXCLUDED.entry_section),
+                    saw_chat      = page_views.saw_chat   OR EXCLUDED.saw_chat,
+                    saw_shop      = page_views.saw_shop   OR EXCLUDED.saw_shop,
+                    saw_topics    = page_views.saw_topics OR EXCLUDED.saw_topics
                 """)
                 .param("visitor", clientInfo.visitorHash(http))
                 .param("referrer", origin(request))
                 .param("country", country)
+                .param("section", section)
+                .param("chat", section.equals("chat"))
+                .param("shop", section.equals("productos"))
+                .param("topics", section.equals("temas"))
                 .update();
         return ResponseEntity.noContent().build();
+    }
+
+    /** La persona ha usado de verdad la guía de compra (abrir una ficha, filtrar, buscar...): una vez por visita. */
+    @PostMapping("/api/visit/shop-action")
+    public ResponseEntity<Void> shopAction(HttpServletRequest http) {
+        if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
+            return ResponseEntity.status(403).build();
+        }
+        if (!limiter.tryAcquire(clientInfo.ip(http))) {
+            return ResponseEntity.noContent().build();
+        }
+        jdbc.sql("""
+                INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_shop, used_shop)
+                VALUES (CURRENT_DATE, :visitor, :country, 'productos', true, true)
+                ON CONFLICT (day, visitor_hash) DO UPDATE SET saw_shop = true, used_shop = true
+                """)
+                .param("visitor", clientInfo.visitorHash(http))
+                .param("country", geo.country(clientInfo.ip(http)))
+                .update();
+        return ResponseEntity.noContent().build();
+    }
+
+    /** A qué parte de la web pertenece una ruta: chat, guía de compra, temas u otra (about, privacidad...). */
+    static String sectionOf(String page) {
+        if (page == null || page.isBlank()) {
+            return "other";
+        }
+        String path = page.strip().toLowerCase(Locale.ROOT);
+        int cut = path.indexOf('?');
+        if (cut >= 0) {
+            path = path.substring(0, cut);
+        }
+        cut = path.indexOf('#');
+        if (cut >= 0) {
+            path = path.substring(0, cut);
+        }
+        if (path.length() > 1 && path.endsWith("/")) {
+            path = path.substring(0, path.length() - 1);
+        }
+        return switch (path) {
+            case "/", "/index.html", "/en", "/en/index.html" -> "chat";
+            case "/productos", "/productos.html", "/en/products", "/en/products.html" -> "productos";
+            default -> path.startsWith("/temas") || path.startsWith("/en/topics") ? "temas" : "other";
+        };
     }
 
     /** De dónde llega: la marca del enlace ("reddit", "chatgpt.com") si la hay; si no, el dominio de la página de origen. */

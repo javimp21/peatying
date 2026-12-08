@@ -1,8 +1,11 @@
 package com.ragpeat.web;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -116,5 +119,81 @@ class AdminSummaryTest {
                 .andExpect(jsonPath("$.votes.up", is(1)))
                 .andExpect(jsonPath("$.votes.down", is(0)))
                 .andExpect(jsonPath("$.votes.answers", is(1)));
+    }
+
+    @Test
+    void barcodeScansAndSuggestionPhotosFlowThroughThePanel() throws Exception {
+        for (String[] scan : new String[][] {{"8410000000001", "catalog", "in_catalog"}, {"8410000000001", "catalog", "in_catalog"}, {"8410000000002", "lookup", "avoid"}}) {
+            jdbc.sql("INSERT INTO barcode_scans (code, source, verdict, product_name, brand) VALUES (:c, :s, :v, 'Galletas', 'Marca')")
+                    .param("c", scan[0]).param("s", scan[1]).param("v", scan[2]).update();
+        }
+        mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.barcodeScansTotal", is(3)))
+                .andExpect(jsonPath("$.barcodeScans[0].code", is("8410000000001")))
+                .andExpect(jsonPath("$.barcodeScans[0].scans", is(2)))
+                .andExpect(jsonPath("$.barcodeScansByVerdict[?(@.verdict == 'avoid')].scans", hasItem(1)));
+
+        long id = jdbc.sql("INSERT INTO suggestions (kind, page, message, product) VALUES ('product', '/productos', '', '[Foto]') RETURNING id")
+                .query(Long.class).single();
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2, 3};
+        long photoId = jdbc.sql("INSERT INTO suggestion_photos (suggestion_id, content_type, data) VALUES (:id, 'image/jpeg', :data) RETURNING id")
+                .param("id", id).param("data", jpeg).query(Long.class).single();
+
+        mvc.perform(get("/api/admin/suggestions").header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].photoIds", hasItem(hasItem((int) photoId))));
+        String url = "/api/admin/suggestions/" + id + "/photos/" + photoId;
+        mvc.perform(get(url)).andExpect(status().is4xxClientError());
+        mvc.perform(get(url).header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Content-Type", "image/jpeg"))
+                .andExpect(content().bytes(jpeg));
+        mvc.perform(patch("/api/admin/suggestions/" + id).header("Authorization", "Bearer " + TOKEN)
+                        .contentType("application/json").content("{\"status\":\"reviewed\"}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(url).header("Authorization", "Bearer " + TOKEN)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/admin/suggestions").header("Authorization", "Bearer " + TOKEN))
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].photoIds", hasItem(hasSize(0))));
+    }
+
+    @Test
+    void sectionFunnelSplitsVisitorsBySectionAndCountry() throws Exception {
+        String[][] rows = {
+            {"chat-shop", "España", "chat", "true", "true", "true"},
+            {"shop-chat", "España", "productos", "true", "true", "false"},
+            {"solo-chat", "Francia", "chat", "true", "false", "false"},
+        };
+        for (String[] r : rows) {
+            jdbc.sql("""
+                    INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_chat, saw_shop, used_shop)
+                    VALUES (CURRENT_DATE, :hash, :country, :entry, :chat, :shop, :used)
+                    """)
+                    .param("hash", r[0]).param("country", r[1]).param("entry", r[2])
+                    .param("chat", true).param("shop", !r[0].equals("solo-chat"))
+                    .param("used", Boolean.parseBoolean(r[5])).update();
+        }
+        jdbc.sql("INSERT INTO conversations (id, created_at, visitor_hash, internal) VALUES (:id, now(), 'chat-shop', false)")
+                .param("id", UUID.randomUUID()).update();
+        jdbc.sql("INSERT INTO barcode_scans (code, source, verdict) VALUES ('8410000000001', 'catalog', 'in_catalog')").update();
+
+        mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sectionFunnel", hasSize(3)))
+                .andExpect(jsonPath("$.sectionFunnel[0].scope", is("Todos")))
+                .andExpect(jsonPath("$.sectionFunnel[0].visitors", is(3)))
+                .andExpect(jsonPath("$.sectionFunnel[0].saw_chat", is(3)))
+                .andExpect(jsonPath("$.sectionFunnel[0].saw_shop", is(2)))
+                .andExpect(jsonPath("$.sectionFunnel[0].entry_chat", is(2)))
+                .andExpect(jsonPath("$.sectionFunnel[0].entry_shop", is(1)))
+                .andExpect(jsonPath("$.sectionFunnel[0].chat_to_shop", is(1)))
+                .andExpect(jsonPath("$.sectionFunnel[0].shop_to_chat", is(1)))
+                .andExpect(jsonPath("$.sectionFunnel[0].chat_asked", is(1)))
+                .andExpect(jsonPath("$.sectionFunnel[0].shop_used", is(1)))
+                .andExpect(jsonPath("$.sectionFunnel[1].scope", is("España")))
+                .andExpect(jsonPath("$.sectionFunnel[1].visitors", is(2)))
+                .andExpect(jsonPath("$.sectionFunnel[2].scope", is("Fuera de España")))
+                .andExpect(jsonPath("$.sectionFunnel[2].visitors", is(1)))
+                .andExpect(jsonPath("$.barcodeScans[0].last_at").exists());
     }
 }

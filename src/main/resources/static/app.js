@@ -91,6 +91,8 @@ const TEXT = {
     helpful: "Me ha servido",
     notHelpful: "No me ha servido",
     thanks: "¡Gracias!",
+    supportNudge: "¿Te sirve Peatying?",
+    supportLink: "Invítame a un zumo de naranja ↗",
     wasHelpful: "¿Te ha servido?",
     share: "Compartir",
     reasonPlaceholder: "¿Qué ha fallado? (opcional: algo incorrecto, que no responda a lo que preguntabas…)",
@@ -163,6 +165,8 @@ const TEXT = {
     helpful: "Helpful",
     notHelpful: "Not helpful",
     thanks: "Thanks!",
+    supportNudge: "Finding Peatying useful?",
+    supportLink: "Buy me an orange juice ↗",
     wasHelpful: "Was this helpful?",
     share: "Share",
     reasonPlaceholder: "What went wrong? (optional: something incorrect, it didn't answer your question…)",
@@ -758,6 +762,7 @@ async function ask(question, quote = null, fromSuggestion = false) {
           botDiv = addMessage(message);
         }
         saveCurrentConversation();
+        if (messages.filter((m) => m.role === "bot").length >= 2) maybeShowSupportNudge(botDiv);
         // Solo bajo la primera respuesta de la conversación y si cita fuentes: sin esperar y sin guardarlo en el historial.
         if (firstOfConversation && data.sources.length > 0) offerFollowUps(botDiv, data.conversationId, data.messageId);
         finished = true;
@@ -1190,6 +1195,27 @@ const THUMB_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>`;
 
+function maybeShowSupportNudge(container) {
+  if (!container || conversation.querySelector(".chat-support-nudge")) return;
+  const p = document.createElement("p");
+  p.className = "chat-support-nudge";
+  const img = document.createElement("img");
+  img.src = "/img/mascota/juice.webp";
+  img.alt = "";
+  img.width = 20;
+  img.height = 20;
+  img.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.textContent = TEXT.supportNudge;
+  const link = document.createElement("a");
+  link.href = "https://ko-fi.com/javimp21";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = TEXT.supportLink;
+  p.append(img, text, link);
+  container.appendChild(p);
+}
+
 function feedbackRow(message) {
   const row = document.createElement("div");
   row.className = "feedback";
@@ -1207,6 +1233,7 @@ function feedbackRow(message) {
     // Pulsar el voto que ya tenías lo quita (vuelve a null). Con un 👎, se ofrece contar qué ha fallado.
     button.addEventListener("click", async () => {
       const saved = await vote(message, message.vote === value ? null : value, paint);
+      if (saved && message.vote === 1) maybeShowSupportNudge(row.parentElement);
       if (saved && message.vote === -1) showReasonBox(row, message);
       else row.nextElementSibling?.classList.contains("feedback-reason") && row.nextElementSibling.remove();
     });
