@@ -69,6 +69,7 @@ const EN_RULES = [
   [/^Buscando código (\d+)…$/, (m) => `Checking barcode ${m[1]}…`],
   [/^Código (\d+)$/, (m) => `Barcode ${m[1]}`],
   [/^No encontramos los ingredientes de este código \((\d+)\) en Open Food Facts\.$/, (m) => `Not found: no ingredients for this barcode (${m[1]}) in Open Food Facts.`],
+  [/^Hemos identificado «(.+?)»(?: \((.+?)\))?, pero no tenemos sus ingredientes\. Hazle una foto a la etiqueta para proponerlo\.$/, (m) => `We identified “${m[1]}”${m[2] ? ` (${m[2]})` : ""}, but we don't have its ingredients yet. Take a photo of the label to suggest it.`],
   [/^Mi lista \((\d+) (?:guardado|guardados)\)$/, (m) => `My list (${m[1]} saved)`],
   [/^Lista compartida \((\d+) (?:producto|productos)\)$/, (m) => `Shared list (${m[1]} ${m[1] === "1" ? "product" : "products"})`],
   [/^(\d+) productos?$/, (m) => `${m[1]} ${m[1] === "1" ? "product" : "products"}`],
@@ -1426,8 +1427,11 @@ function renderScanMessage(code, message, data) {
 
 function renderScanResult(code, data) {
   if (!data.found || data.verdict === "unknown") {
+    const identified = data.found && data.name
+      ? `Hemos identificado «${data.name}»${data.store ? ` (${data.store})` : ""}, pero no tenemos sus ingredientes. Hazle una foto a la etiqueta para proponerlo.`
+      : "Código encontrado, pero sin ingredientes registrados.";
     const text = data.found
-      ? "Código encontrado, pero sin ingredientes registrados."
+      ? identified
       : `No encontramos los ingredientes de este código (${code}) en Open Food Facts.`;
     return renderScanMessage(code, text, data.found ? data : null);
   }

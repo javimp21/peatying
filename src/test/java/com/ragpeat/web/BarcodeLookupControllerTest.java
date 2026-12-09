@@ -12,11 +12,16 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.ragpeat.web.BarcodeLookupController.BarcodeResponse;
 import com.ragpeat.web.BarcodeLookupController.Fetcher;
 import com.ragpeat.web.BarcodeLookupController.RawProduct;
+import com.ragpeat.web.BarcodeLookupController.WebCache;
+import com.ragpeat.web.BarcodeLookupController.WebSearch;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
@@ -229,5 +234,116 @@ class BarcodeLookupControllerTest {
         assertThat(response.name()).isEqualTo("Leche entera Hacendado");
         assertThat(response.verdict()).isEqualTo("unknown");
         assertThat(response.ingredients()).isNull();
+    }
+
+    private static final class MemoryWebCache implements WebCache {
+        final Map<String, Optional<RawProduct>> rows = new HashMap<>();
+        int used;
+
+        @Override public Optional<Optional<RawProduct>> get(String code) { return Optional.ofNullable(rows.get(code)); }
+        @Override public int usedThisMonth() { return used + rows.size(); }
+        @Override public void put(String code, Optional<RawProduct> result) { rows.put(code, result); }
+    }
+
+    private final AtomicInteger webCalls = new AtomicInteger();
+
+    private BarcodeLookupController webController(WebSearch search, WebCache cache) {
+        ClientInfo clientInfo = mock(ClientInfo.class);
+        when(clientInfo.ip(any())).thenReturn("203.0.113.9");
+        return new BarcodeLookupController(code -> Optional.empty(), clientInfo, new RateLimiter(30, Duration.ofHours(1), 100, 500, clock), clock,
+                (code, source, verdict, name, brand, store, country) -> scans.add(new String[] {code, source, verdict, name, brand, store, country}),
+                null, new RateLimiter(60, Duration.ofHours(1), 200, 2000, clock), search, cache);
+    }
+
+    private static RawProduct webProduct() {
+        return new RawProduct("Cecina de vacuno", null, "Carrefour", null, null, List.of(), null, "https://www.carrefour.es/supermercado/cecina/R-1");
+    }
+
+    @Test
+    void serpApiResponseIsParsedCleaningTitleAndDetectingStore() throws Exception {
+        String json = """
+                {"organic_results": [
+                  {"title": "EAN 8431876128086", "link": "https://example.com/ean"},
+                  {"title": "Cecina loncheada 150 g | Carrefour", "link": "https://www.carrefour.es/supermercado/cecina/R-1"},
+                  {"title": "Otro - Consum", "link": "https://tienda.consum.es/x"}]}
+                """;
+        RawProduct product = BarcodeLookupController.parseSerpApiResponse("8431876128086", new ObjectMapper().readTree(json)).orElseThrow();
+        assertThat(product.name()).isEqualTo("Cecina loncheada 150 g");
+        assertThat(product.store()).isEqualTo("Carrefour");
+        assertThat(product.storeUrl()).contains("carrefour.es");
+        assertThat(BarcodeLookupController.cleanWebTitle("Leche entera - Consum", "8410000000001")).isEqualTo("Leche entera");
+        assertThat(BarcodeLookupController.cleanWebTitle("8410000000001 Aceite de oliva | El Corte Inglés", "8410000000001")).isEqualTo("Aceite de oliva");
+        assertThat(BarcodeLookupController.cleanWebTitle("Código de barras 8410000000001", "8410000000001")).isNull();
+        assertThat(BarcodeLookupController.cleanWebTitle("8410000000001", "8410000000001")).isNull();
+        assertThat(BarcodeLookupController.parseSerpApiResponse("8410000000001", new ObjectMapper().readTree("{\"organic_results\": []}"))).isEmpty();
+    }
+
+    @Test
+    void shoppingResultsAreUsedWhenOrganicHasNothingUseful() throws Exception {
+        String json = "{\"organic_results\": [{\"title\": \"EAN\", \"link\": \"https://x.com\"}], \"shopping_results\": [{\"title\": \"Yogur natural\", \"link\": \"https://www.dia.es/p/1\"}]}";
+        RawProduct product = BarcodeLookupController.parseSerpApiResponse("8410000000001", new ObjectMapper().readTree(json)).orElseThrow();
+        assertThat(product.name()).isEqualTo("Yogur natural");
+        assertThat(product.store()).isEqualTo("Dia");
+    }
+
+    @Test
+    void webSearchIdentifiesUnknownCodeAndSecondLookupReadsTheCache() {
+        MemoryWebCache cache = new MemoryWebCache();
+        WebSearch search = code -> { webCalls.incrementAndGet(); return Optional.of(webProduct()); };
+        BarcodeResponse first = get(webController(search, cache), "8431876128086").getBody();
+        assertThat(first.found()).isTrue();
+        assertThat(first.verdict()).isEqualTo("unknown");
+        assertThat(first.name()).isEqualTo("Cecina de vacuno");
+        assertThat(first.store()).isEqualTo("Carrefour");
+        assertThat(first.storeUrl()).contains("carrefour.es");
+        assertThat(scans.get(0)).containsExactly("8431876128086", "lookup", "unknown", "Cecina de vacuno", null, "Carrefour", null);
+        BarcodeResponse second = get(webController(search, cache), "8431876128086").getBody();
+        assertThat(second.name()).isEqualTo("Cecina de vacuno");
+        assertThat(webCalls.get()).isEqualTo(1);
+    }
+
+    @Test
+    void webSearchMissIsCachedAndNeverRepeated() {
+        MemoryWebCache cache = new MemoryWebCache();
+        WebSearch search = code -> { webCalls.incrementAndGet(); return Optional.empty(); };
+        assertThat(get(webController(search, cache), "8431876128086").getBody().found()).isFalse();
+        assertThat(get(webController(search, cache), "8431876128086").getBody().found()).isFalse();
+        assertThat(webCalls.get()).isEqualTo(1);
+        assertThat(cache.rows.get("8431876128086")).isEmpty();
+    }
+
+    @Test
+    void webSearchIsSkippedOnceTheMonthlyQuotaIsUsed() {
+        MemoryWebCache cache = new MemoryWebCache();
+        cache.used = BarcodeLookupController.MONTHLY_WEB_LIMIT;
+        WebSearch search = code -> { webCalls.incrementAndGet(); return Optional.of(webProduct()); };
+        assertThat(get(webController(search, cache), "8431876128086").getBody().found()).isFalse();
+        assertThat(webCalls.get()).isZero();
+        assertThat(cache.rows).isEmpty();
+    }
+
+    @Test
+    void webSearchFailureIsNotCachedSoItCanBeRetried() {
+        MemoryWebCache cache = new MemoryWebCache();
+        WebSearch search = code -> { webCalls.incrementAndGet(); throw new IOException("HTTP 429 en SerpApi"); };
+        ResponseEntity<BarcodeResponse> response = get(webController(search, cache), "8431876128086");
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody().found()).isFalse();
+        assertThat(cache.rows).isEmpty();
+    }
+
+    @Test
+    void withoutWebSearchBehaviourIsUnchanged() {
+        BarcodeResponse response = get(webController(null, new MemoryWebCache()), "8431876128086").getBody();
+        assertThat(response.found()).isFalse();
+    }
+
+    @Test
+    void malformedOffStoresAreCleaned() {
+        assertThat(BarcodeLookupController.cleanStore("[{&quot;value&quot;:&quot;Mercadona&quot;}]")).isEqualTo("Mercadona");
+        assertThat(BarcodeLookupController.cleanStore("[{\"value\":\"Mercadona\"}]")).isEqualTo("Mercadona");
+        assertThat(BarcodeLookupController.cleanStore("[basura")).isNull();
+        assertThat(BarcodeLookupController.cleanStore("Carrefour, Dia")).isEqualTo("Carrefour, Dia");
+        assertThat(BarcodeLookupController.cleanStore("  ")).isNull();
     }
 }

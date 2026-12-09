@@ -2,9 +2,11 @@ package com.ragpeat.web;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -13,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,6 +23,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -85,6 +89,190 @@ public class BarcodeLookupController {
         }
     }
 
+    /** De dónde salen los EAN que no conoce Open Food Facts: Google vía SerpApi, o una función en los tests. */
+    interface WebSearch {
+        Optional<RawProduct> search(String code) throws IOException, InterruptedException;
+    }
+
+    /** Memoria permanente de la búsqueda web. get: vacío = no consultado; Optional.of(vacío) = consultado y sin resultado. */
+    interface WebCache {
+        Optional<Optional<RawProduct>> get(String code);
+
+        int usedThisMonth();
+
+        void put(String code, Optional<RawProduct> result);
+    }
+
+    static final class JdbcWebCache implements WebCache {
+        private static final Logger log = LoggerFactory.getLogger(JdbcWebCache.class);
+        private final JdbcClient jdbc;
+
+        JdbcWebCache(JdbcClient jdbc) {
+            this.jdbc = jdbc;
+        }
+
+        @Override
+        public Optional<Optional<RawProduct>> get(String code) {
+            try {
+                return jdbc.sql("SELECT found, product_name, store, url FROM barcode_web_cache WHERE code = :code")
+                        .param("code", code)
+                        .query((rs, i) -> rs.getBoolean("found")
+                                ? Optional.of(new RawProduct(rs.getString("product_name"), null, rs.getString("store"), null, null,
+                                        List.<String>of(), null, rs.getString("url")))
+                                : Optional.<RawProduct>empty())
+                        .optional();
+            } catch (RuntimeException e) {
+                log.warn("No se pudo leer la caché web: {}", e.toString());
+                return Optional.empty();
+            }
+        }
+
+        @Override
+        public int usedThisMonth() {
+            try {
+                return jdbc.sql("SELECT count(*) FROM barcode_web_cache WHERE looked_up_at >= date_trunc('month', now())")
+                        .query(Integer.class).single();
+            } catch (RuntimeException e) {
+                log.warn("No se pudo contar la caché web: {}", e.toString());
+                return MONTHLY_WEB_LIMIT;
+            }
+        }
+
+        @Override
+        public void put(String code, Optional<RawProduct> result) {
+            try {
+                jdbc.sql("""
+                        INSERT INTO barcode_web_cache (code, found, product_name, store, url)
+                        VALUES (:code, :found, :name, :store, :url) ON CONFLICT (code) DO NOTHING
+                        """)
+                        .param("code", code).param("found", result.isPresent())
+                        .param("name", result.map(RawProduct::name).orElse(null))
+                        .param("store", result.map(RawProduct::store).orElse(null))
+                        .param("url", result.map(RawProduct::storeUrl).orElse(null))
+                        .update();
+            } catch (RuntimeException e) {
+                log.warn("No se pudo guardar la caché web: {}", e.toString());
+            }
+        }
+    }
+
+    static final int MONTHLY_WEB_LIMIT = 240;
+    private static final Logger log = LoggerFactory.getLogger(BarcodeLookupController.class);
+
+    private static final Map<String, String> STORE_HOSTS = Map.ofEntries(
+            Map.entry("mercadona.es", "Mercadona"), Map.entry("carrefour.es", "Carrefour"), Map.entry("consum.es", "Consum"),
+            Map.entry("alcampo.es", "Alcampo"), Map.entry("dia.es", "Dia"), Map.entry("eroski.es", "Eroski"),
+            Map.entry("elcorteingles.es", "El Corte Inglés"), Map.entry("hipercor.es", "El Corte Inglés"),
+            Map.entry("lidl.es", "Lidl"), Map.entry("aldi.es", "Aldi"), Map.entry("bmsupermercados.es", "BM"),
+            Map.entry("ahorramas.com", "Ahorramás"), Map.entry("lupaonline.com", "Lupa"));
+    private static final String STORE_NAMES = "Carrefour|Consum|Alcampo|El Corte Inglés|Hipercor|Dia|Eroski|Mercadona|Lidl|Aldi|SoySuper"
+            + "|BM Supermercados|Ahorramás|Lupa|Amazon\\.es|Open Food Facts|Supermercado[^|\\-–—]*|[^|\\-–—]*online[^|\\-–—]*";
+    private static final Pattern TITLE_SUFFIX = Pattern.compile("\\s*[|\\-–—·]\\s*(?:" + STORE_NAMES + ")\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TITLE_NOISE = Pattern.compile("\\b(comprar online|compra online|supermercado)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern GENERIC_TITLE = Pattern.compile("^(c[oó]digo de barras|ean|barcode|gtin|upc)\\b.*$", Pattern.CASE_INSENSITIVE);
+
+    static String cleanWebTitle(String title, String code) {
+        if (title == null) {
+            return null;
+        }
+        String cleaned = title.replace(code, " ").strip();
+        String previous;
+        do {
+            previous = cleaned;
+            cleaned = TITLE_SUFFIX.matcher(cleaned).replaceFirst("").strip();
+        } while (!cleaned.equals(previous));
+        cleaned = TITLE_NOISE.matcher(cleaned).replaceAll(" ").replaceAll("\\s{2,}", " ")
+                .replaceAll("^[\\s|\\-–—:·,]+|[\\s|\\-–—:·,]+$", "");
+        if (cleaned.length() < 3 || !cleaned.matches(".*\\p{L}{3,}.*") || GENERIC_TITLE.matcher(cleaned).matches()) {
+            return null;
+        }
+        return cleaned;
+    }
+
+    static String storeOf(String link) {
+        try {
+            String host = URI.create(link).getHost();
+            if (host == null) {
+                return null;
+            }
+            String lower = host.toLowerCase();
+            return STORE_HOSTS.entrySet().stream()
+                    .filter(e -> lower.equals(e.getKey()) || lower.endsWith("." + e.getKey()))
+                    .map(Map.Entry::getValue).findFirst().orElse(null);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    static Optional<RawProduct> parseSerpApiResponse(String code, JsonNode root) {
+        for (String section : List.of("organic_results", "shopping_results", "immersive_products")) {
+            for (JsonNode item : root.path(section)) {
+                String name = cleanWebTitle(item.path("title").asText(""), code);
+                if (name == null) {
+                    continue;
+                }
+                String link = item.path("link").asText(item.path("product_link").asText(""));
+                String store = storeOf(link);
+                if (store == null) {
+                    store = cutValue(item.path("source").asText(""));
+                }
+                return Optional.of(new RawProduct(name, null, store, null, null, List.of(), null, link.isBlank() ? null : link));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static String cutValue(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+
+    /** Las tiendas de Open Food Facts a veces llegan como JSON o con entidades HTML: se queda con el texto o lo descarta. */
+    static String cleanStore(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String text = raw.replace("&quot;", "\"").replace("&amp;", "&").strip();
+        if (text.startsWith("[") || text.startsWith("{")) {
+            try {
+                JsonNode node = new ObjectMapper().readTree(text);
+                JsonNode first = node.isArray() ? node.path(0) : node;
+                String value = first.isObject() ? first.path("value").asText("") : first.asText("");
+                return cutValue(value);
+            } catch (IOException e) {
+                return null;
+            }
+        }
+        return text.isEmpty() ? null : text;
+    }
+
+    /** Google España vía SerpApi. La clave nunca se escribe en mensajes ni en logs. */
+    static final class SerpApiWebSearch implements WebSearch {
+        private final String apiKey;
+        private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
+        private final ObjectMapper mapper = new ObjectMapper();
+
+        SerpApiWebSearch(String apiKey) {
+            this.apiKey = apiKey;
+        }
+
+        @Override
+        public Optional<RawProduct> search(String code) throws IOException, InterruptedException {
+            String url = "https://serpapi.com/search.json?engine=google&google_domain=google.es&gl=es&hl=es&num=5&q="
+                    + URLEncoder.encode(code, StandardCharsets.UTF_8) + "&api_key=" + URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
+            HttpResponse<String> response;
+            try {
+                response = client.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
+                        .header("Accept", "application/json").GET().build(), HttpResponse.BodyHandlers.ofString());
+            } catch (IOException e) {
+                throw new IOException("Error de red en SerpApi");
+            }
+            if (response.statusCode() != 200) {
+                throw new IOException("HTTP " + response.statusCode() + " en SerpApi");
+            }
+            return parseSerpApiResponse(code, mapper.readTree(response.body()));
+        }
+    }
+
     static final int MAX_CACHE = 500;
     static final Duration CACHE_TTL = Duration.ofHours(24);
 
@@ -104,10 +292,16 @@ public class BarcodeLookupController {
         }
     };
 
+    private final WebSearch webSearch;
+    private final WebCache webCache;
+
     @Autowired
-    public BarcodeLookupController(JdbcClient jdbc, ClientInfo clientInfo, GeoLocator geo) {
+    public BarcodeLookupController(JdbcClient jdbc, ClientInfo clientInfo, GeoLocator geo,
+                                   @Value("${serpapi.api-key:}") String serpApiKey) {
         this(new HttpFetcher(), clientInfo, new RateLimiter(30, Duration.ofHours(1), 100, 500, Clock.systemUTC()),
-                Clock.systemUTC(), new JdbcScanLog(jdbc), geo, new RateLimiter(60, Duration.ofHours(1), 200, 2000, Clock.systemUTC()));
+                Clock.systemUTC(), new JdbcScanLog(jdbc), geo, new RateLimiter(60, Duration.ofHours(1), 200, 2000, Clock.systemUTC()),
+                serpApiKey == null || serpApiKey.isBlank() ? null : new SerpApiWebSearch(serpApiKey.strip()),
+                new JdbcWebCache(jdbc));
     }
 
     BarcodeLookupController(Fetcher fetcher, ClientInfo clientInfo, RateLimiter limiter, Clock clock) {
@@ -117,6 +311,13 @@ public class BarcodeLookupController {
 
     BarcodeLookupController(Fetcher fetcher, ClientInfo clientInfo, RateLimiter limiter, Clock clock, ScanLog scanLog,
                             GeoLocator geo, RateLimiter logLimiter) {
+        this(fetcher, clientInfo, limiter, clock, scanLog, geo, logLimiter, null, null);
+    }
+
+    BarcodeLookupController(Fetcher fetcher, ClientInfo clientInfo, RateLimiter limiter, Clock clock, ScanLog scanLog,
+                            GeoLocator geo, RateLimiter logLimiter, WebSearch webSearch, WebCache webCache) {
+        this.webSearch = webSearch;
+        this.webCache = webCache;
         this.fetcher = fetcher;
         this.clientInfo = clientInfo;
         this.limiter = limiter;
@@ -151,10 +352,35 @@ public class BarcodeLookupController {
             Thread.currentThread().interrupt();
             return ResponseEntity.status(503).build();
         }
+        if (raw.isEmpty() && webSearch != null && webCache != null) {
+            raw = webLookup(code);
+        }
         BarcodeResponse response = raw.map(p -> build(code, p)).orElseGet(() -> notFound(code));
         store(code, response);
         logLookup(response, http);
         return ResponseEntity.ok(response);
+    }
+
+    /** Busca en Google (SerpApi) un EAN desconocido; aciertos y fallos se guardan para no repetir nunca la consulta. */
+    private Optional<RawProduct> webLookup(String code) {
+        Optional<Optional<RawProduct>> known = webCache.get(code);
+        if (known.isPresent()) {
+            return known.get();
+        }
+        if (webCache.usedThisMonth() >= MONTHLY_WEB_LIMIT) {
+            return Optional.empty();
+        }
+        try {
+            Optional<RawProduct> found = webSearch.search(code);
+            webCache.put(code, found);
+            return found;
+        } catch (IOException e) {
+            log.warn("Búsqueda web no disponible: {}", e.getMessage());
+            return Optional.empty();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        }
     }
 
     /** La guía ya conoce este producto: la página avisa para contarlo (sin consultar a internet). */
@@ -271,7 +497,7 @@ public class BarcodeLookupController {
             String brands = p.path("brands").asText("");
             String brand = brands.isBlank() ? null : brands.split(",")[0].trim();
             String stores = p.path("stores").asText("");
-            return Optional.of(new RawProduct(name, brand, stores.isBlank() ? null : stores.trim(),
+            return Optional.of(new RawProduct(name, brand, cleanStore(stores),
                     blankToNull(p.path("quantity").asText("")), ingredients, tags,
                     "https://es.openfoodfacts.org/producto/" + code, null));
         }
