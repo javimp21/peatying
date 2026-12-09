@@ -60,4 +60,16 @@ class VisitControllerTest {
         assertThat(VisitController.sectionOf(null)).isEqualTo("other");
         assertThat(VisitController.sectionOf("  ")).isEqualTo("other");
     }
+
+    @Test
+    void deviceOf_usaLaCabeceraClientHintOElUserAgent() {
+        assertThat(VisitController.deviceOf("?1", "Mozilla/5.0 (Windows NT 10.0)")).isEqualTo("mobile");
+        assertThat(VisitController.deviceOf("?0", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile")).isEqualTo("desktop");
+        assertThat(VisitController.deviceOf(null, "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1")).isEqualTo("mobile");
+        assertThat(VisitController.deviceOf(null, "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36")).isEqualTo("mobile");
+        assertThat(VisitController.deviceOf(null, "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15")).isEqualTo("mobile");
+        assertThat(VisitController.deviceOf(null, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36")).isEqualTo("desktop");
+        assertThat(VisitController.deviceOf(null, "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15")).isEqualTo("desktop");
+        assertThat(VisitController.deviceOf(null, null)).isEqualTo("desktop");
+    }
 }

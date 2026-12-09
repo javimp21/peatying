@@ -144,7 +144,7 @@ const VERDICT_LABEL = {
 };
 
 function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pendingSuggestions, countryVotes,
-  barcodeScansTotal, barcodeScansByVerdict, barcodeScans, sectionFunnel }) {
+  barcodeScansTotal, barcodeScansByVerdict, barcodeScans, sectionFunnel, devices }) {
   const sum = (rows, key) => rows.reduce((total, r) => total + Number(r[key] || 0), 0);
   const visitors = sum(visits, "visitors");
   const kpis = [
@@ -155,6 +155,7 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pen
     ["Votos 👍 / 👎", `${num(votes.up)} / ${num(votes.down)}`],
     ["Sugerencias pendientes", num(pendingSuggestions)],
     ["Escaneos", num(barcodeScansTotal)],
+    ["Móvil", mobilePct(devices)],
     // De la suma de los días, no la media de porcentajes: un día de 5 visitantes no pesa como uno de 200.
     ["Visitantes que preguntan", visitors ? `${Math.round(100 * sum(visits, "askers") / visitors)} %` : "–"],
   ];
@@ -178,6 +179,7 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pen
   $("country-votes-top").textContent = top3(requested) || "Ninguno todavía";
   renderBarcodeScans(barcodeScans || []);
   renderSectionFunnel(sectionFunnel || []);
+  renderDevices(devices || []);
   $("barcode-scans-top").textContent = `${num(barcodeScansTotal)} escaneos`;
   $("barcode-verdicts").textContent = (barcodeScansByVerdict || [])
     .map((r) => `${VERDICT_LABEL[r.verdict] || r.verdict} ${num(r.scans)}`).join(" · ");
@@ -186,6 +188,25 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pen
 
 const pct = (n, total) => (total ? `${num(n)} (${Math.round((100 * n) / total)} %)` : "–");
 const ratio = (n, total) => (total ? `${num(n)} / ${num(total)} (${Math.round((100 * n) / total)} %)` : "–");
+
+function deviceCount(devices, name) {
+  const row = devices.find((d) => d.device === name);
+  return row ? Number(row.visitors) : 0;
+}
+
+function mobilePct(devices) {
+  const mobile = deviceCount(devices || [], "mobile");
+  const total = mobile + deviceCount(devices || [], "desktop");
+  return total ? `${Math.round((100 * mobile) / total)} %` : "–";
+}
+
+function renderDevices(devices) {
+  const mobile = deviceCount(devices, "mobile");
+  const desktop = deviceCount(devices, "desktop");
+  const total = mobile + desktop;
+  fillTable($("devices"), total ? [["Móvil", pct(mobile, total)], ["Ordenador", pct(desktop, total)]] : []);
+  $("devices-top").textContent = total ? `Móvil ${mobilePct(devices)}` : "";
+}
 
 function renderSectionFunnel(scopes) {
   const table = $("section-funnel");
@@ -208,6 +229,7 @@ function renderSectionFunnel(scopes) {
     ["Entran por la guía → luego van al chat", (s) => ratio(n(s, "shop_to_chat"), n(s, "entry_shop"))],
     ["Preguntan (de los que visitan el chat)", (s) => ratio(n(s, "chat_asked"), n(s, "saw_chat"))],
     ["Usan la guía (de los que visitan la guía)", (s) => ratio(n(s, "shop_used"), n(s, "saw_shop"))],
+    ["Desde móvil", (s) => ratio(n(s, "mobile"), n(s, "with_device"))],
   ];
   const head = document.createElement("tr");
   for (const label of ["Métrica", ...scopes.map((s) => s.scope)]) {

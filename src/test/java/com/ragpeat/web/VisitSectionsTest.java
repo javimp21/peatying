@@ -45,7 +45,7 @@ class VisitSectionsTest {
     }
 
     private Map<String, Object> onlyRow() {
-        List<Map<String, Object>> rows = jdbc.sql("SELECT entry_section, saw_chat, saw_shop, saw_topics, used_shop FROM page_views").query().listOfRows();
+        List<Map<String, Object>> rows = jdbc.sql("SELECT entry_section, saw_chat, saw_shop, saw_topics, used_shop, device FROM page_views").query().listOfRows();
         assertThat(rows).hasSize(1);
         return rows.get(0);
     }
@@ -81,5 +81,19 @@ class VisitSectionsTest {
         Map<String, Object> row = onlyRow();
         assertThat(row.get("entry_section")).isEqualTo("productos");
         assertThat(row.get("used_shop")).isEqualTo(true);
+    }
+
+    @Test
+    void deviceIsStoredFromTheClientHintOrTheUserAgentAndKeepsTheFirstOne() throws Exception {
+        mvc.perform(post("/api/visit").contentType("application/json").header("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148")
+                .content("{\"page\":\"/\"}")).andExpect(status().isNoContent());
+        assertThat(onlyRow().get("device")).isEqualTo("mobile");
+        jdbc.sql("DELETE FROM page_views").update();
+        mvc.perform(post("/api/visit").contentType("application/json").header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0")
+                .content("{\"page\":\"/\"}")).andExpect(status().isNoContent());
+        assertThat(onlyRow().get("device")).isEqualTo("desktop");
+        mvc.perform(post("/api/visit/shop-action").header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0").header("Sec-CH-UA-Mobile", "?1"))
+                .andExpect(status().isNoContent());
+        assertThat(onlyRow().get("device")).isEqualTo("desktop");
     }
 }

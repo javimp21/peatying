@@ -71,7 +71,7 @@ class MarkdownPagesTest {
         String json = new String(new org.springframework.core.io.ClassPathResource("static/productos/catalogo-es.json")
                 .getContentAsByteArray(), java.nio.charset.StandardCharsets.UTF_8);
         String md = MarkdownPages.shopCatalogMarkdown(json);
-        assertThat(md).contains("## Carnes, colágeno y cordero", "## Pescados y mariscos", "## Yogur, kéfir, batidos y sin lactosa",
+        assertThat(md).contains("## Carnes bio y sin sulfitos", "## Yogur, kéfir, batidos y sin lactosa",
                 "Batido de chocolate 100 % Natural", "https://peatying.com/productos?cat=carnes",
                 "https://peatying.com/productos?cat=leche-yogur");
     }

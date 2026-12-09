@@ -195,9 +195,16 @@ public class AdminController {
                 "SELECT country, votes FROM country_votes ORDER BY votes DESC, country ASC LIMIT 50").query().listOfRows());
         result.put("pendingSuggestions",
                 jdbc.sql("SELECT count(*) FROM suggestions WHERE status = 'pending'").query(Long.class).single());
+        result.put("devices", jdbc.sql("""
+                SELECT device, count(*) AS visitors
+                FROM page_views
+                WHERE device IS NOT NULL
+                GROUP BY device
+                ORDER BY visitors DESC
+                """).query().listOfRows());
         result.put("sectionFunnel", jdbc.sql("""
                 WITH base AS (
-                    SELECT v.day, v.visitor_hash, v.country, v.entry_section,
+                    SELECT v.day, v.visitor_hash, v.country, v.entry_section, v.device,
                            v.saw_chat, v.saw_shop, v.saw_topics, v.used_shop,
                            EXISTS (
                                SELECT 1 FROM conversations c
@@ -226,6 +233,8 @@ public class AdminController {
                        count(*) FILTER (WHERE entry_section = 'productos' AND saw_chat) AS shop_to_chat,
                        count(*) FILTER (WHERE saw_chat AND asked) AS chat_asked,
                        count(*) FILTER (WHERE saw_shop AND used_shop) AS shop_used,
+                       count(*) FILTER (WHERE device = 'mobile') AS mobile,
+                       count(*) FILTER (WHERE device IS NOT NULL) AS with_device,
                        min(day)::text AS since
                 FROM scoped
                 GROUP BY ord, scope

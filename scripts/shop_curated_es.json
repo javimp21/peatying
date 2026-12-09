@@ -35,15 +35,9 @@
     },
     {
       "id": "carnes",
-      "name": "Carnes, colágeno y cordero",
+      "name": "Carnes bio y sin sulfitos",
       "after_category": "jamon-embutidos",
-      "discard_summary": "Cualquier corte fresco sin ingredientes añadidos es válido. Aquí recogemos carnes ecológicas y hamburguesas/picadas sin sulfitos (E-221), cortes ricos en colágeno y gelatina (morcillo, carrillada, rabo, ossobuco, huesos de caldo), casquería y cordero (bajo en PUFA), descartando la «burger meat», las carnes marinadas y los asados preparados con aceite de girasol, fosfatos o nitritos."
-    },
-    {
-      "id": "pescados-mariscos",
-      "name": "Pescados y mariscos",
-      "after_category": "carnes",
-      "discard_summary": "Priorizamos pescado blanco magro y marisco (bajos en PUFA y ricos en selenio, zinc y yodo). Descartamos pescados y mariscos con fosfatos (E-450/451/452), sulfitos/metabisulfito (E-223), rebozados con aceites de semillas y pescados azules grasos."
+      "discard_summary": "Bajas en PUFA (priorizar): rumiantes (ternera/vacuno, cordero y cabra), mejor de pasto, cortes con colágeno (morcillo, carrillada, rabo, ossobuco, huesos de caldo) e hígado semanal. Altas en PUFA (limitar o elegir magro): cerdo, pollo, pavo y pato. En etiqueta: cualquier corte fresco sin ingredientes sirve; aquí listamos carnes ecológicas y picadas/hamburguesas sin sulfitos (E-221), evitando «burger meat», marinados y asados con aceite de girasol, fosfatos o nitritos."
     }
   ],
   "products": [
@@ -3337,512 +3331,6 @@
       "unique_scans_n": 9865
     },
     {
-      "category_id": "carnes",
-      "code": "2105100137415",
-      "display_name": "Jarrete / Morcillo de vacuno (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "550 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Corte de vacuno con mucho tejido conectivo: al guisarlo despacio aporta colágeno y gelatina (glicina), sin aditivos ni marinados.",
-      "ingredients_text": "Morcillo / jarrete de vacuno.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/2339d16700c50c1041754aa567c2526d.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/13741/zancarron-vacuno-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9800
-    },
-    {
-      "category_id": "carnes",
-      "code": "2105100028072",
-      "display_name": "Tacos de vacuno añojo para guisar (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "520 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Vacuno añojo en tacos (aguja, espalda y aleta), cortes con colágeno ideales para guisar, sin aditivos.",
-      "ingredients_text": "Vacuno añojo (aguja, espalda y aleta).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/bb6c3295dc5d004452de360f942afc6c.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/2807/tacos-vacuno-anojo-guisar-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9799
-    },
-    {
-      "category_id": "carnes",
-      "code": "8436574550825",
-      "display_name": "Chuletas de pierna de cordero (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "310 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Cordero 100 %: carne de rumiante con poca grasa poliinsaturada (PUFA) y sin aditivos ni marinados.",
-      "ingredients_text": "Chuletas de pierna de cordero cortada a sierra.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/930e260665a79573cf954e0495cb4bd5.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/21836/chuletas-cordero-pierna-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9798
-    },
-    {
-      "category_id": "carnes",
-      "code": "8436574550801",
-      "display_name": "Chuletas de cordero palo y riñonada (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "290 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Cordero 100 % sin aditivos ni marinados: carne de rumiante, baja en PUFA.",
-      "ingredients_text": "Chuletas de cordero (sin pecho) y de riñonada.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/a76cbce8e23c8c01f03d6e2ea2d592e7.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/21837/chuletas-cordero-palo-rinonada-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9797
-    },
-    {
-      "category_id": "carnes",
-      "code": "2105100040227",
-      "display_name": "Paletilla de cordero entera congelada (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "1.2 kg aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Cordero entero sin aditivos; la paletilla tiene tejido conectivo que aporta gelatina al cocinarla despacio.",
-      "ingredients_text": "Paletilla entera de cordero.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/b0746f0926e01f8a47ef07a50a09d561.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/4022/paletilla-cordero-entera-congelada-pieza",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9796
-    },
-    {
-      "category_id": "carnes",
-      "code": "2105100040722",
-      "display_name": "Paletilla de lechal entera congelada (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "650 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Cordero lechal 100 % sin aditivos: carne tierna de rumiante, baja en PUFA.",
-      "ingredients_text": "Carne de cordero lechal.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/caa216f2191a00c8f2a70ad2883d0908.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/4072/paletilla-lechal-entera-congelada-pieza",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9795
-    },
-    {
-      "category_id": "carnes",
-      "code": "2105100040739",
-      "display_name": "Pierna de lechal entera congelada (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "720 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Cordero lechal 100 % sin aditivos: carne tierna de rumiante, baja en PUFA.",
-      "ingredients_text": "Pierna de cordero lechal.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/35717a955c21c85a542e620751272e5b.jpeg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/4073/pierna-lechal-entera-congelada-pieza",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9794
-    },
-    {
-      "category_id": "carnes",
-      "code": "2105100044256",
-      "display_name": "Carrillada de cerdo congelada (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "460 g aprox.",
-      "tier": "con_matiz",
-      "matiz": "Cerdo: más grasa poliinsaturada (PUFA) que vacuno o cordero",
-      "motivo": "100 % carrillada sin aditivos y muy rica en colágeno; el único matiz es que el cerdo lleva más PUFA que el vacuno o el cordero.",
-      "ingredients_text": "Carrillada de cerdo.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/00bf9ecaba2c069b2182a91edba66196.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/4425/carrillada-cerdo-congelada-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9793
-    },
-    {
-      "category_id": "carnes",
-      "code": "8402001059766",
-      "display_name": "Hueso de vacuno para caldo (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "550 g aprox.",
-      "tier": "con_matiz",
-      "matiz": "Lleva antioxidante (E-301) y extracto de acerola",
-      "motivo": "Huesos de vacuno para un caldo casero rico en colágeno y gelatina; el único añadido es un antioxidante suave (ácido ascórbico) con acerola.",
-      "ingredients_text": "Hueso de vacuno (98 %), agua, antioxidante (E-301) y extracto vegetal de acerola.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/6684b6aea00dcb564133ff7ea4b87e64.jpeg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/86330/hueso-vacuno-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9792
-    },
-    {
-      "category_id": "carnes",
-      "code": "2105100028515",
-      "display_name": "Manos de cerdo (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "500 g aprox.",
-      "tier": "con_matiz",
-      "matiz": "Cerdo: más PUFA que vacuno o cordero, pero colágeno puro sin aditivos",
-      "motivo": "Manos de cerdo sin aditivos: colágeno y gelatina casi puros para caldos y guisos.",
-      "ingredients_text": "Manos de cerdo.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/f4fadadb46a1e5864af2836e7fd30667.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/2851/manos-cerdo-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9791
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "2105100243406",
-      "display_name": "Cola de rape del Cabo sin piel ultracongelada (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "Pieza",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Pescado blanco magro, ultracongelado y sin aditivos: poca grasa poliinsaturada y rico en selenio y yodo.",
-      "ingredients_text": "Rape del Cabo (pescado).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/c6a90e97cfdc0b074089fa6fcc67c6cd.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/24340/cola-rape-cabo-hacendado-ultracongelada-pieza",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9790
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8402001030055",
-      "display_name": "Filetes de dorada (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "200 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Pescado blanco 100 % dorada, sin aditivos ni fosfatos.",
-      "ingredients_text": "Dorada (pescado) (Sparus aurata).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/3280796f6d931b64ee082213adb0b7a9.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/87302/filetes-dorada-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9789
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8402001030062",
-      "display_name": "Filete de lubina (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "200 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Pescado blanco 100 % lubina, sin aditivos ni fosfatos.",
-      "ingredients_text": "Lubina (pescado) (Dicentrarchus labrax).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/368f56db42723921152f308e2c2bdf30.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/87313/filete-lubina-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9788
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8436542057035",
-      "display_name": "Lomo de bacalao ultracongelado (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "384 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Bacalao con solo agua y sal, sin fosfatos ni sulfitos: pescado blanco magro y rico en yodo.",
-      "ingredients_text": "Bacalao (Gadus morhua) 90 %, agua 8 % y sal 2 %.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/aa68741e624d6f99903465294f3de2aa.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/62050/lomo-bacalao-maredeus-ultracongelado-punto-sal-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9787
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8436542052023",
-      "display_name": "Filetes de bacalao ultracongelados (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "Paquete",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Bacalao con solo agua y sal, sin fosfatos ni sulfitos: pescado blanco magro y rico en yodo.",
-      "ingredients_text": "Bacalao (Gadus morhua) 90 %, agua 8 % y sal 2 %.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/e4cb63a1c09c7e46464ced2ad9c49d26.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/24016/filetes-bacalao-maredeus-ultracongelado-punto-sal-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9786
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8435035300566",
-      "display_name": "Lomos y centros de merluza del Cabo ultracongelados (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "400 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Merluza del Cabo sin aditivos añadidos (ni fosfatos ni sulfitos): pescado blanco magro.",
-      "ingredients_text": "Merluza del Cabo (pescado).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/9f123401c254bda557489bd5ae173584.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/62113/lomos-centros-merluza-cabo-hacendado-ultracongelados-caja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9785
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8402001044137",
-      "display_name": "Filetes de merluza del Cabo sin piel ultracongelados (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "Paquete",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Merluza 100 % sin aditivos añadidos (ni fosfatos ni sulfitos): pescado blanco magro.",
-      "ingredients_text": "Merluza (pescado).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/8169558ae5888d1de5b676bef2853d9d.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/62228/filetes-merluza-cabo-sin-piel-hacendado-ultracongelados-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9784
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8480000877758",
-      "display_name": "Patas de pulpo cocido (Mercadona)",
-      "brands": [
-        "Mercadona"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "250 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Solo pulpo y sal: marisco magro y rico en zinc y hierro, sin aditivos.",
-      "ingredients_text": "Pulpo (Octopus vulgaris) (molusco) y sal.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/9b9ea675ef9147436e9336f7c61b3219.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/87775/patas-pulpo-cocido-bandeja",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9783
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "2105300242087",
-      "display_name": "Pulpo crudo congelado (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "1.34 kg aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Solo pulpo y sal: marisco magro y rico en zinc y hierro, sin aditivos.",
-      "ingredients_text": "Pulpo (Octopus vulgaris) (molusco) y sal.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/32e00005d2c2301ad5f4183d1ed7c3f6.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/24208/pulpo-crudo-hacendado-congelado-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9782
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8480000634320",
-      "display_name": "Calamar patagónico pequeño ultracongelado (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "Paquete",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "100 % calamar, sin correctores de acidez ni fosfatos.",
-      "ingredients_text": "Calamar patagónico (molusco).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/6644c2c1c3e1d966a84745b6a9c88e03.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/63432/calamar-patagonico-pequeno-hacendado-ultracongelado-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9781
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8480000244178",
-      "display_name": "Calamar grande congelado (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "200 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Calamar con solo agua y sal, sin correctores de acidez ni fosfatos.",
-      "ingredients_text": "Calamar de la India (Loligo duvauceli) (molusco), agua y sal.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/f932659cddf67f574bb41f1d4c775830.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/24417/calamar-grande-hacendado-congelado-pieza",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9780
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8402001045981",
-      "display_name": "Carne de mejillón cocido ultracongelada (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "Paquete",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "100 % mejillón cocido, sin aditivos: molusco rico en hierro, zinc y yodo.",
-      "ingredients_text": "Mejillón cocido (molusco).",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/0166a818db1acd99b8a10c4338f2f09e.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/62396/carne-mejillon-chile-cocido-hacendado-ultracongelado-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9779
-    },
-    {
-      "category_id": "pescados-mariscos",
-      "code": "8402001002786",
-      "display_name": "Almeja del Pacífico congelada (Hacendado)",
-      "brands": [
-        "Hacendado"
-      ],
-      "stores": [
-        "Mercadona"
-      ],
-      "quantity": "450 g aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "100 % almeja entera, sin aditivos: molusco rico en hierro, zinc y yodo.",
-      "ingredients_text": "Almeja del Pacífico entera.",
-      "ingredients_source": "mercadona_live",
-      "image_url": "https://prod-mercadona.imgix.net/images/5077ee2d933dcad572b8a81e0ade8a2f.jpg?fit=crop&h=600&w=600",
-      "off_url": null,
-      "store_url": "https://tienda.mercadona.es/product/60874/almeja-hacendado-congelada-paquete",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9778
-    },
-    {
       "category_id": "gazpachos-caldos",
       "code": "8402001013911",
       "display_name": "Caldo de pescado (Hacendado)",
@@ -3934,135 +3422,136 @@
       "unique_scans_n": 9774
     },
     {
-      "category_id": "carnes",
-      "code": "alcampo-71013",
-      "display_name": "Rabo de ternera troceado (Alcampo)",
+      "category_id": "jamon-embutidos",
+      "code": "8431876128086",
+      "display_name": "Cecina loncheada (Carrefour)",
       "brands": [
-        "Alcampo"
-      ],
-      "stores": [
-        "Alcampo"
-      ],
-      "quantity": "1 kg aprox.",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Rabo de ternera troceado de carnicería, sin aditivos ni marinados: corte muy rico en colágeno y gelatina para guisos y caldos.",
-      "ingredients_text": "Rabo de ternera troceado de 3ª (edad de sacrificio de 8 a 12 meses).",
-      "ingredients_source": "curated",
-      "image_url": "/productos/img/alcampo-71013.webp",
-      "off_url": null,
-      "store_url": "https://www.compraonline.alcampo.es/products/rabo-de-ternera-de-3%c2%aa-troceado-especial-guisos-o-cocci%c3%b3n/71013",
-      "last_modified": "2026-12-08",
-      "unique_scans_n": 9773
-    },
-    {
-      "code": "4056489418832",
-      "display_name": "Filete de merluza",
-      "brands": [
-        "Lidl"
-      ],
-      "stores": [
-        "Lidl"
-      ],
-      "quantity": "",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Solo filete de merluza sin piel; las trazas de moluscos y crustáceos no son ingredientes añadidos.",
-      "ingredients_text": "filete de merluza argentina sin piel, trazas de moluscos y crustáceos",
-      "ingredients_source": "off",
-      "image_url": "/productos/img/4056489418832.webp",
-      "off_url": "https://es.openfoodfacts.org/producto/4056489418832",
-      "last_modified": "2026-03-28",
-      "unique_scans_n": 4,
-      "category_id": "pescados-mariscos"
-    },
-    {
-      "code": "8410063001142",
-      "display_name": "Filetes de merluza sin piel",
-      "brands": [
-        "Pescanova"
-      ],
-      "stores": [
-        "Eroski"
-      ],
-      "quantity": "",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Solo merluza; la advertencia de alérgenos es de contaminación cruzada, no de ingredientes añadidos.",
-      "ingredients_text": "Merluza. Puede contener crustáceos, moluscos.",
-      "ingredients_source": "off",
-      "image_url": "/productos/img/8410063001142.webp",
-      "off_url": "https://es.openfoodfacts.org/producto/8410063001142",
-      "last_modified": "2026-03-27",
-      "unique_scans_n": 3,
-      "store_url": "https://supermercado.eroski.es/es/productdetail/208330-filetes-de-merluza-sin-piel-pescanova-bolsa-400-g/",
-      "category_id": "pescados-mariscos"
-    },
-    {
-      "code": "5601718142393",
-      "display_name": "Lomos de merluza",
-      "brands": [
-        "auchan"
-      ],
-      "stores": [
-        "Alcampo"
-      ],
-      "quantity": "400 g",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Solo merluza congelada, pescado blanco sin fosfatos ni aditivos declarados.",
-      "ingredients_text": "Merluza del cabo (Pescado) (Merluccius capensis / paradoxus).Capturado en el Atlántico Sudeste (FAO 47). Árte de Pesca: Redes de arrastre.",
-      "ingredients_source": "off",
-      "image_url": "/productos/img/5601718142393.webp",
-      "off_url": "https://es.openfoodfacts.org/producto/5601718142393",
-      "last_modified": "2026-03-27",
-      "unique_scans_n": 2,
-      "store_url": "https://www.compraonline.alcampo.es/products/auchan-lomos-de-merluza-limpios-y-ultracongelados-400-g-producto-alcampo/68779",
-      "category_id": "pescados-mariscos"
-    },
-    {
-      "code": "8480010254198",
-      "display_name": "Merluza argentina en medallones",
-      "brands": [
-        "Eroski"
-      ],
-      "stores": [
-        "Eroski"
-      ],
-      "quantity": "450 g ℮",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Solo merluza argentina; ingrediente único natural (los medallones se entienden como pescado sin rebozar según la lista).",
-      "ingredients_text": "_Merluza_ argentina (Merluccius hubbsi). (_PESCADO_). Puede contener trazas de _MOLUSCOS_ y _CRUSTÁCEOS_.",
-      "ingredients_source": "off",
-      "image_url": "/productos/img/8480010254198.webp",
-      "off_url": "https://es.openfoodfacts.org/producto/8480010254198",
-      "last_modified": "2026-03-28",
-      "unique_scans_n": 1,
-      "store_url": "https://supermercado.eroski.es/es/productdetail/26606608-medallones-de-merluza-argentina-eroski-bolsa-450-g/",
-      "category_id": "pescados-mariscos"
-    },
-    {
-      "code": "3560070825448",
-      "display_name": "Lomo de bacalao",
-      "brands": [
-        "CARREFOUR FRANCE"
+        "Carrefour"
       ],
       "stores": [
         "Carrefour"
       ],
-      "quantity": "300 g",
-      "tier": "con_matiz",
-      "matiz": "Lleva agua y sal añadidas",
-      "motivo": "Bacalao MSC con agua (12 %) y sal (2 %) añadidas; sin fosfatos ni sulfitos declarados, pero el glaseado con agua y sal debe tenerse en cuenta.",
-      "ingredients_text": "Lomo de Bacalao MSC 86% (Gadus morhua), agua 12%, sal 2%.",
-      "ingredients_source": "off",
-      "image_url": "/productos/img/3560070825448.webp",
-      "off_url": "https://es.openfoodfacts.org/producto/3560070825448",
-      "last_modified": "2026-10-07",
-      "unique_scans_n": 11,
-      "store_url": "https://www.carrefour.es/supermercado/lomo-de-bacalao-procedente-de-pesca-sostenible-congelado-carrefour-300-g/R-799398282/p",
-      "category_id": "pescados-mariscos"
+      "quantity": "150 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo carne de vacuno y sal: sin nitritos (E-250/E-252), sin azúcar ni humo artificial, y muy baja en PUFA al ser rumiante.",
+      "ingredients_text": "Carne de vacuno y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://images.openfoodfacts.org/images/products/843/187/612/8086/front_es.13.400.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8431876128086",
+      "store_url": null,
+      "last_modified": "2026-12-09",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8410721055265",
+      "display_name": "Berberechos al natural S (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "111 g (63 g esc.)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo berberechos, agua y sal: marisco bajo en PUFA y rico en minerales traza, sin aceites de semillas ni EDTA.",
+      "ingredients_text": "Berberechos (moluscos), agua y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://prod-mercadona.imgix.net/images/5965f86ba556b007f94a7091bc958335.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/18553/berberechos-natural-s-hacendado-65-100-piezas-lata",
+      "last_modified": "2026-12-09",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8402001037818",
+      "display_name": "Almejas blancas del norte al natural (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "185 g (90 g esc.)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo almejas blancas, agua y sal: molusco magro y rico en minerales, sin gomas, glutamato ni EDTA.",
+      "ingredients_text": "Almejas blancas (Spisula subtruncata) (moluscos), agua y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://prod-mercadona.imgix.net/images/f2f15fa0fe4f4753dcd52bb9516c874b.jpeg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/18579/almejas-blancas-norte-natural-hacendado-lata",
+      "last_modified": "2026-12-09",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8402001020605",
+      "display_name": "Almejones al natural (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "111 g (63 g esc.)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo almejones, agua y sal: marisco bajo en PUFA sin aceites vegetales ni aditivos.",
+      "ingredients_text": "Almejones (moluscos), agua y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://prod-mercadona.imgix.net/images/575aaedf1adc5a371b9df161927362c6.jpg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/18552/almejones-natural-cono-sur-lata",
+      "last_modified": "2026-12-09",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8402001009662",
+      "display_name": "Mejillones al natural pequeños (Hacendado)",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "111 g (69 g esc.)",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo mejillones, agua y sal: molusco bajo en PUFA y rico en selenio y zinc, sin aceite de girasol (a diferencia de los de escabeche pequeños).",
+      "ingredients_text": "Mejillones chilenos (Mytilus chilensis) (moluscos), agua y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://prod-mercadona.imgix.net/images/c8879720b1c9bae132effcfb1f11d3d3.jpeg?fit=crop&h=600&w=600",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/18620/mejillones-natural-hacendado-pequenos-15-20-piezas-lata",
+      "last_modified": "2026-12-09",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "jamon-embutidos",
+      "code": "8436030135481",
+      "display_name": "Jamón de bellota 100 % ibérico (Montaraz)",
+      "brands": [
+        "Montaraz"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "90 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo jamón de bellota 100 % ibérico y sal marina: cero nitritos (E-250/E-252), cero azúcar y mejor perfil graso que el cerdo de cebo.",
+      "ingredients_text": "Jamón, sal marina.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7487952_001.jpg?t=20261111041503",
+      "off_url": null,
+      "store_url": "https://tienda.consum.es/es/p/jamon-de-bellota-100-iberico/7487952",
+      "last_modified": "2026-12-09",
+      "unique_scans_n": 0
     }
   ]
 }

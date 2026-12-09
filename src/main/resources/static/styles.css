@@ -965,7 +965,7 @@ li .source-panel { margin: 8px 0 4px; }
 
 /* Pantallas medianas: durante la conversación no caben los tres botones; el enlace sigue en el pie. */
 @media (max-width: 900px) {
-  .chatting .pill-link, .chatting .topics-link, .chatting .shop-link, .chatting .feedback-link { display: none; }
+  .chatting .pill-link, .chatting .topics-link, .chatting .shop-link { display: none; }
   /* En la conversación hay tres botones: con textos cortos caben junto al nombre entero. */
   .chatting .wide-only { display: none; }
   .chatting .narrow-only { display: inline; }
@@ -1265,7 +1265,6 @@ li .source-panel { margin: 8px 0 4px; }
 /* Barra de la portada con Productos y Sugerencias: en pantallas estrechas "Temas" se queda en el pie para que todo quepa. */
 @media (max-width: 480px) {
   .narrow-hide { display: none; }
-  .topbar .actions:has(.feedback-link) .ghost { padding: 6px 8px; font-size: 0.78rem; }
 }
 
 .suggest-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
@@ -1651,17 +1650,12 @@ li .source-panel { margin: 8px 0 4px; }
 @media (max-width: 380px) {
   .topbar-left { gap: 4px; }
   .topbar .actions { gap: 4px; }
-  .topbar .actions:has(.feedback-link) .ghost { padding: 6px 6px; }
 }
 #sg-scan-wrap > .shop-btn { align-self: flex-start; }
 
-.pill-link.shop-link, .ghost.external-articles { white-space: nowrap; }
+.pill-link.shop-link { white-space: nowrap; }
 @media (max-width: 640px) {
   .pill-link.shop-link { display: inline-block; padding: 6px 10px; font-size: 0.78rem; }
-  .ghost.external-articles { display: none; }
-}
-@media (max-width: 480px) {
-  .about-link { display: none; }
 }
 
 .home-shop-link { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.4; color: var(--text-soft); }
@@ -1680,3 +1674,13 @@ li .source-panel { margin: 8px 0 4px; }
 
 .pill-link.shop-link { background: var(--accent); border-color: var(--accent); color: #fff; }
 .pill-link.shop-link:hover { background: var(--accent-text); border-color: var(--accent-text); }
+
+@media (max-width: 480px) {
+  .about-link { display: none; }
+}
+.shop-discard-line, .shop-guide-title { margin: 0; }
+.shop-guide-title { margin-bottom: 6px; }
+.shop-guide-list { margin: 0; padding-left: 18px; }
+.shop-guide-list li { margin: 0 0 5px; padding-left: 2px; }
+.shop-guide-list li:last-child { margin-bottom: 0; }
+.shop-guide-list li::marker { color: var(--accent); }

@@ -54,73 +54,109 @@
       "id": "mercadona",
       "name": "Mercadona",
       "off_query": "(stores:\"mercadona\" OR stores:\"Mercadona\" OR stores:\"MERCADONA\" OR brands:\"xx:hacendado\" OR brands:\"xx:Hacendado\" OR brands:\"xx:mercadona\" OR brands:\"xx:MERCADONA\")",
-      "match_tokens": ["mercadona", "hacendado"]
+      "match_tokens": [
+        "mercadona",
+        "hacendado"
+      ]
     },
     {
       "id": "carrefour",
       "name": "Carrefour",
       "off_query": "(stores:\"carrefour\" OR stores:\"Carrefour\" OR stores:\"CARREFOUR\" OR brands:\"xx:carrefour\" OR brands:\"xx:Carrefour\")",
-      "match_tokens": ["carrefour"]
+      "match_tokens": [
+        "carrefour"
+      ]
     },
     {
       "id": "dia",
       "name": "Dia",
       "off_query": "(stores:\"dia\" OR stores:\"Dia\" OR stores:\"DIA\" OR brands:\"xx:dia\" OR brands:\"xx:Dia\")",
-      "match_tokens": ["dia"]
+      "match_tokens": [
+        "dia"
+      ]
     },
     {
       "id": "lidl",
       "name": "Lidl",
       "off_query": "(stores:\"lidl\" OR stores:\"Lidl\" OR stores:\"LIDL\" OR brands:\"xx:lidl\" OR brands:\"xx:Lidl\" OR brands:\"xx:milbona\" OR brands:\"xx:Milbona\")",
-      "match_tokens": ["lidl", "milbona"]
+      "match_tokens": [
+        "lidl",
+        "milbona"
+      ]
     },
     {
       "id": "alcampo",
       "name": "Alcampo",
       "off_query": "(stores:\"alcampo\" OR stores:\"Alcampo\" OR stores:\"auchan\" OR stores:\"Auchan\" OR brands:\"xx:auchan\" OR brands:\"xx:alcampo\")",
-      "match_tokens": ["alcampo", "auchan"]
+      "match_tokens": [
+        "alcampo",
+        "auchan"
+      ]
     },
     {
       "id": "eroski",
       "name": "Eroski",
       "off_query": "(stores:\"eroski\" OR stores:\"Eroski\" OR brands:\"xx:eroski\" OR brands:\"xx:Eroski\")",
-      "match_tokens": ["eroski"]
+      "match_tokens": [
+        "eroski"
+      ]
     },
     {
       "id": "consum",
       "name": "Consum",
       "off_query": "(stores:\"consum\" OR stores:\"Consum\" OR brands:\"xx:consum\")",
-      "match_tokens": ["consum"]
+      "match_tokens": [
+        "consum"
+      ]
     },
     {
       "id": "aldi",
       "name": "Aldi",
       "off_query": "(stores:\"aldi\" OR stores:\"Aldi\" OR stores:\"ALDI\" OR brands:\"xx:aldi\")",
-      "match_tokens": ["aldi"]
+      "match_tokens": [
+        "aldi"
+      ]
     },
     {
       "id": "el-corte-ingles",
       "name": "El Corte Inglés",
       "off_query": "(stores:\"El Corte Inglés\" OR stores:\"El Corte Ingles\" OR stores:\"el corte ingles\" OR stores:\"hipercor\" OR stores:\"Hipercor\" OR brands:\"xx:el-corte-ingles\")",
-      "match_tokens": ["el corte ingles", "el corte inglés", "hipercor", "el-corte-ingles"]
+      "match_tokens": [
+        "el corte ingles",
+        "el corte inglés",
+        "hipercor",
+        "el-corte-ingles"
+      ]
     },
     {
       "id": "bm",
       "name": "BM",
       "off_query": "(stores:\"BM\" OR stores:\"bm\" OR stores:\"BM Supermercados\" OR stores:\"bm supermercados\" OR stores:\"supermercados bm\")",
-      "match_tokens": ["bm", "bm supermercados", "supermercados bm"]
+      "match_tokens": [
+        "bm",
+        "bm supermercados",
+        "supermercados bm"
+      ]
     },
     {
       "id": "ahorramas",
       "name": "Ahorramás",
       "off_query": "(stores:\"ahorramas\" OR stores:\"Ahorramas\" OR stores:\"Ahorramás\" OR brands:\"xx:alipende\" OR brands:\"xx:Alipende\")",
-      "match_tokens": ["ahorramas", "ahorramás", "alipende"]
+      "match_tokens": [
+        "ahorramas",
+        "ahorramás",
+        "alipende"
+      ]
     },
     {
       "id": "lupa",
       "name": "Lupa",
       "off_query": "(stores:\"lupa\" OR stores:\"Lupa\" OR brands:\"xx:alteza\" OR brands:\"xx:Alteza\" OR brands:\"xx:deleitum\" OR brands:\"xx:Deleitum\")",
-      "match_tokens": ["lupa", "alteza", "deleitum"]
+      "match_tokens": [
+        "lupa",
+        "alteza",
+        "deleitum"
+      ]
     }
   ],
   "global_hard_reject": {
@@ -131,11 +167,32 @@
       "sin\\s+(?:az[uú]car(?:es)?\\s+a[ñn]adid[oa]s?|conservantes?|conservadores?|colorantes?|estabilizantes?|espesantes?|emulgentes?|aditivos?|aceite\\s+de\\s+palma|palma|soja|lecitina|nitritos?|nitratos?|fosfatos?|gluten|lactosa)"
     ],
     "additives": [
-      "en:e407", "en:e407a", "en:e410", "en:e412", "en:e414", "en:e415",
-      "en:e417", "en:e418", "en:e460", "en:e466", "en:e471", "en:e472",
-      "en:e472a", "en:e472b", "en:e472c", "en:e472e", "en:e476",
-      "en:e433", "en:e435", "en:e621", "en:e950", "en:e951", "en:e952",
-      "en:e954", "en:e955", "en:e965"
+      "en:e407",
+      "en:e407a",
+      "en:e410",
+      "en:e412",
+      "en:e414",
+      "en:e415",
+      "en:e417",
+      "en:e418",
+      "en:e460",
+      "en:e466",
+      "en:e471",
+      "en:e472",
+      "en:e472a",
+      "en:e472b",
+      "en:e472c",
+      "en:e472e",
+      "en:e476",
+      "en:e433",
+      "en:e435",
+      "en:e621",
+      "en:e950",
+      "en:e951",
+      "en:e952",
+      "en:e954",
+      "en:e955",
+      "en:e965"
     ],
     "ingredient_regexes": [
       "\\b(aceite\\s+de\\s+giraso[li]|(?<!lecitina de )giraso[li]|sunflower\\s+oil|tournesol|sonnenblumen|colza|nabina|rapeseed|canola|aceite\\s+de\\s+soja|soybean\\s+oil|aceite\\s+de\\s+ma[ií]z|corn\\s+oil|aceite[s]?\\s+vegetal(?:es)?|vegetable\\s+oil|huiles?\\s+v[eé]g[eé]tale|aceite\\s+de\\s+algod[oó]n|c[áa]rtamo|semillas)\\b",
@@ -156,7 +213,14 @@
         "categories:\"en:butters\" -categories:\"en:margarines\""
       ],
       "max_candidates_to_llm": 70,
-      "hard_reject_additives": ["en:e200", "en:e202", "en:e339", "en:e450", "en:e451", "en:e452"],
+      "hard_reject_additives": [
+        "en:e200",
+        "en:e202",
+        "en:e339",
+        "en:e450",
+        "en:e451",
+        "en:e452"
+      ],
       "hard_reject_regexes": [
         "\\b(margarina|palma|palmiste|palm|almid[oó]n\\s+modific|almid[oó]n\\s+transform|estabilizante|espesante|emulgente|emulsionante|sorbato|e-?202|fosfato|e-?450|e-?451|e-?452)\\b"
       ]
@@ -170,7 +234,13 @@
         "categories:\"en:plain-yogurts\" -categories:\"en:plant-based-foods-and-beverages\""
       ],
       "max_candidates_to_llm": 80,
-      "hard_reject_additives": ["en:e202", "en:e339", "en:e450", "en:e451", "en:e452"],
+      "hard_reject_additives": [
+        "en:e202",
+        "en:e339",
+        "en:e450",
+        "en:e451",
+        "en:e452"
+      ],
       "hard_reject_regexes": [
         "\\b(bebida\\s+de\\s+(soja|avena|almendra|arroz|coco)|soja|avena|almendra|almid[oó]n|espesante|estabilizante|emulgente|edulcorante|palma|hierro|fumarato\\s+ferroso|sulfato\\s+ferroso|fosfato|aroma\\s+artificial)\\b"
       ]
@@ -184,8 +254,18 @@
       ],
       "max_candidates_to_llm": 90,
       "hard_reject_additives": [
-        "en:e200", "en:e202", "en:e235", "en:e251", "en:e252", "en:e1105",
-        "en:e450", "en:e451", "en:e452", "en:e331", "en:e339", "en:e160b"
+        "en:e200",
+        "en:e202",
+        "en:e235",
+        "en:e251",
+        "en:e252",
+        "en:e1105",
+        "en:e450",
+        "en:e451",
+        "en:e452",
+        "en:e331",
+        "en:e339",
+        "en:e160b"
       ],
       "hard_reject_regexes": [
         "\\b(e-?200|e-?202|sorbato|[áa]cido\\s+s[oó]rbico|e-?235|natamicina|pimaricina|e-?251|e-?252|nitrato|e-?1105|lisozima|almid[oó]n|f[eé]cula|antiaglomerante|sales\\s+fundentes|fosfato|polifosfato|e-?450|e-?451|e-?452|e-?331|e-?339|conservador|conservante|palma|annatto|e-?160b)\\b"
@@ -200,7 +280,12 @@
         "categories:\"en:sorbets\""
       ],
       "max_candidates_to_llm": 70,
-      "hard_reject_additives": ["en:e322", "en:e322i", "en:e202", "en:e339"],
+      "hard_reject_additives": [
+        "en:e322",
+        "en:e322i",
+        "en:e202",
+        "en:e339"
+      ],
       "hard_reject_regexes": [
         "\\b(palma|palmiste|palm|grasa\\s+vegetal|grasas\\s+vegetales|estabilizante|emulgente|emulsionante|espesante|lecitina|e-?322|e-?202|jarabe\\s+de\\s+glucosa)\\b"
       ]
@@ -208,13 +293,18 @@
     {
       "id": "conservas-mar",
       "name": "Conservas de pescado y marisco",
-      "discard_summary": "Descartamos conservas en aceite de girasol, soja o vegetal sin especificar, salsas con gomas, glutamato (E-621) o EDTA, y pescados azules grasos (sardinas, caballa, salmón, anchoas) por su alto contenido en PUFA; nos centramos en pescado más magro y marisco.",
+      "discard_summary": "Bajos en PUFA (también en fresco o congelado): pescado blanco magro (merluza, bacalao, rape, lubina, dorada, lenguado) y marisco/moluscos (ostras, mejillones, almejas, berberechos, gambas, pulpo, calamar). Altos en PUFA (limitar mucho): pescado azul graso (salmón, sardinas, caballa, boquerón/anchoa, arenque). En lata: elige al natural o en aceite de oliva (escurrido), descartando aceite de girasol, soja o vegetal sin especificar, salsas con gomas, glutamato (E-621) o EDTA.",
       "off_queries": [
         "categories:\"en:canned-seafood\"",
         "categories:\"en:canned-fishes\""
       ],
       "max_candidates_to_llm": 80,
-      "hard_reject_additives": ["en:e385", "en:e202", "en:e211", "en:e250"],
+      "hard_reject_additives": [
+        "en:e385",
+        "en:e202",
+        "en:e211",
+        "en:e250"
+      ],
       "hard_reject_regexes": [
         "\\b(palma|e-?385|edta|estabilizante|espesante|emulgente|almid[oó]n\\s+modific|conservador|e-?202|e-?211)\\b"
       ]
@@ -222,7 +312,7 @@
     {
       "id": "jamon-embutidos",
       "name": "Jamón y embutidos",
-      "discard_summary": "Descartamos embutidos con nitritos/nitratos (E-250, E-251, E-252), carragenanos (E-407), fosfatos, dextrosa, soja, almidones o aromas de humo.",
+      "discard_summary": "Menos PUFA: la cecina de vacuno es la opción más baja; en cerdo, prioriza jamón de bellota o mangalica y retira el exceso de tocino en cerdo blanco intensivo. En etiqueta: solo carne y sal (y especias naturales); descartamos nitritos/nitratos (E-250, E-251, E-252), fosfatos, carragenanos (E-407), dextrosa/azúcar, soja, almidones y aromas de humo.",
       "off_queries": [
         "categories:\"en:cured-hams\"",
         "categories:\"en:serrano-hams\"",
@@ -231,7 +321,13 @@
       ],
       "max_candidates_to_llm": 70,
       "hard_reject_additives": [
-        "en:e250", "en:e251", "en:e252", "en:e450", "en:e451", "en:e452", "en:e202"
+        "en:e250",
+        "en:e251",
+        "en:e252",
+        "en:e450",
+        "en:e451",
+        "en:e452",
+        "en:e202"
       ],
       "hard_reject_regexes": [
         "\\b(e-?250|e-?251|e-?252|nitrito|nitrato|fosfato|trifosfato|polifosfato|e-?450|e-?451|e-?452|dextrosa|jarabe\\s+de\\s+glucosa|f[eé]cula|almid[oó]n|prote[ií]na\\s+de\\s+soja|soja|aroma\\s+de\\s+humo|conservador|conservante|estabilizante)\\b"
@@ -247,7 +343,12 @@
         "categories:\"en:fruit-juices\""
       ],
       "max_candidates_to_llm": 70,
-      "hard_reject_additives": ["en:e202", "en:e211", "en:e220", "en:e224"],
+      "hard_reject_additives": [
+        "en:e202",
+        "en:e211",
+        "en:e220",
+        "en:e224"
+      ],
       "hard_reject_regexes": [
         "\\b(az[uú]car|jarabe|edulcorante|conservador|e-?202|e-?211|sulfito|e-?220|e-?224|estabilizante|espesante|aroma|colorante|hierro|beta-?caroteno)\\b"
       ]
@@ -262,7 +363,11 @@
         "categories:\"en:jams\""
       ],
       "max_candidates_to_llm": 90,
-      "hard_reject_additives": ["en:e476", "en:e202", "en:e211"],
+      "hard_reject_additives": [
+        "en:e476",
+        "en:e202",
+        "en:e211"
+      ],
       "hard_reject_regexes": [
         "\\b(palma|palmiste|grasa\\s+vegetal|manteca\\s+de\\s+karit[eé]|e-?476|e-?202|sorbato|e-?211|benzoato|edulcorante|jarabe\\s+de\\s+glucosa|fructosa\\s+l[ií]quida|lecitina\\s+de\\s+soja)\\b"
       ]
@@ -270,7 +375,7 @@
     {
       "id": "congelados",
       "name": "Congelados",
-      "discard_summary": "Descartamos congelados prefritos o rebozados (casi todas las patatas fritas y croquetas llevan aceite de girasol o colza), salsas con gomas o almidón modificado, fosfatos en marisco y conservantes.",
+      "discard_summary": "Prioriza pescado blanco magro, fruta y verdura sin ingredientes añadidos. Descartamos congelados prefritos o rebozados (casi todas las patatas fritas y croquetas llevan aceite de girasol o colza), salsas con gomas o almidón modificado, fosfatos (E-450/451/452) o sulfitos (E-223) en pescado y marisco, y conservantes.",
       "off_queries": [
         "categories:\"en:frozen-fruits\"",
         "categories:\"en:frozen-vegetables\"",
@@ -280,8 +385,20 @@
       ],
       "max_candidates_to_llm": 80,
       "hard_reject_additives": [
-        "en:e200", "en:e202", "en:e211", "en:e220", "en:e223", "en:e224",
-        "en:e250", "en:e251", "en:e252", "en:e339", "en:e385", "en:e450", "en:e451", "en:e452"
+        "en:e200",
+        "en:e202",
+        "en:e211",
+        "en:e220",
+        "en:e223",
+        "en:e224",
+        "en:e250",
+        "en:e251",
+        "en:e252",
+        "en:e339",
+        "en:e385",
+        "en:e450",
+        "en:e451",
+        "en:e452"
       ],
       "hard_reject_regexes": [
         "\\b(palma|palmiste|grasa\\s+vegetal|grasas\\s+vegetales|rebozad|empanad|harina\\s+de\\s+trigo|pan\\s+rallado|almid[oó]n\\s+modific|almid[oó]n\\s+transform|dextrosa|jarabe\\s+de\\s+glucosa|fosfato|polifosfato|trifosfato|difosfato|e-?450|e-?451|e-?452|e-?339|sulfito|metabisulfito|e-?220|e-?223|e-?224|sorbato|e-?202|benzoato|e-?211|estabilizante|espesante|emulgente|glutamato|e-?621|soja|tofu|edamame)\\b"
@@ -302,9 +419,24 @@
       ],
       "max_candidates_to_llm": 90,
       "hard_reject_additives": [
-        "en:e200", "en:e202", "en:e211", "en:e220", "en:e223", "en:e224",
-        "en:e250", "en:e251", "en:e252", "en:e339", "en:e385",
-        "en:e450", "en:e451", "en:e452", "en:e621", "en:e627", "en:e631", "en:e635"
+        "en:e200",
+        "en:e202",
+        "en:e211",
+        "en:e220",
+        "en:e223",
+        "en:e224",
+        "en:e250",
+        "en:e251",
+        "en:e252",
+        "en:e339",
+        "en:e385",
+        "en:e450",
+        "en:e451",
+        "en:e452",
+        "en:e621",
+        "en:e627",
+        "en:e631",
+        "en:e635"
       ],
       "hard_reject_regexes": [
         "\\b(palma|palmiste|grasa\\s+vegetal|grasas\\s+vegetales|almid[oó]n\\s+modific|almid[oó]n\\s+transform|f[eé]cula\\s+modific|dextrosa|jarabe\\s+de\\s+glucosa|maltodextrina|extracto\\s+de\\s+levadura|glutamato|potenciador\\s+del\\s+sabor|e-?621|e-?627|e-?631|e-?635|nitrito|nitrato|e-?250|e-?251|e-?252|sorbato|e-?202|benzoato|e-?211|sulfito|e-?220|e-?223|e-?224|fosfato|polifosfato|e-?450|e-?451|e-?452|estabilizante|espesante|emulgente|soja|tofu|seit[aá]n|prote[ií]na\\s+vegetal|aroma\\s+de\\s+humo)\\b"
@@ -322,9 +454,24 @@
       ],
       "max_candidates_to_llm": 80,
       "hard_reject_additives": [
-        "en:e200", "en:e202", "en:e211", "en:e220", "en:e223", "en:e224",
-        "en:e250", "en:e251", "en:e252", "en:e339", "en:e385",
-        "en:e450", "en:e451", "en:e452", "en:e621", "en:e627", "en:e631", "en:e635"
+        "en:e200",
+        "en:e202",
+        "en:e211",
+        "en:e220",
+        "en:e223",
+        "en:e224",
+        "en:e250",
+        "en:e251",
+        "en:e252",
+        "en:e339",
+        "en:e385",
+        "en:e450",
+        "en:e451",
+        "en:e452",
+        "en:e621",
+        "en:e627",
+        "en:e631",
+        "en:e635"
       ],
       "hard_reject_regexes": [
         "\\b(palma|palmiste|grasa\\s+vegetal|grasas\\s+vegetales|almid[oó]n\\s+modific|almid[oó]n\\s+transform|f[eé]cula\\s+modific|dextrosa|jarabe\\s+de\\s+glucosa|maltodextrina|extracto\\s+de\\s+levadura|glutamato|potenciador\\s+del\\s+sabor|e-?621|e-?627|e-?631|e-?635|e-?385|edta|sorbato|e-?202|benzoato|e-?211|sulfito|metabisulfito|e-?220|e-?223|e-?224|fosfato|polifosfato|e-?450|e-?451|e-?452|estabilizante|espesante|emulgente|soja|aroma\\s+de\\s+humo)\\b"
@@ -333,30 +480,63 @@
   ],
   "post_rules": {
     "brand_overrides": {
-      "3155250351178": ["Président"],
-      "5711953158452": ["Arla"],
-      "8436591110286": ["Granja Rinya"],
-      "8410864125160": ["Albe"],
-      "24082334": ["Aldi Bio"],
-      "24082495": ["All Seasons"],
-      "24082259": ["Aldi Bio"],
-      "24082310": ["All Seasons"]
+      "3155250351178": [
+        "Président"
+      ],
+      "5711953158452": [
+        "Arla"
+      ],
+      "8436591110286": [
+        "Granja Rinya"
+      ],
+      "8410864125160": [
+        "Albe"
+      ],
+      "24082334": [
+        "Aldi Bio"
+      ],
+      "24082495": [
+        "All Seasons"
+      ],
+      "24082259": [
+        "Aldi Bio"
+      ],
+      "24082310": [
+        "All Seasons"
+      ]
     },
     "split_categories": [
       {
         "from": "platos-preparados",
         "to": "gazpachos-caldos",
-        "keep_codes": ["8424523060020"]
+        "keep_codes": [
+          "8424523060020"
+        ]
       }
     ],
     "add_stores": {
-      "5449000000996": ["Ahorramás"],
-      "8410500021870": ["Ahorramás"],
-      "8410770022058": ["Ahorramás", "Lupa"],
-      "8410748201003": ["Lupa"],
-      "8424523030252": ["Lupa"],
-      "8410069019998": ["Lupa"],
-      "8410261611013": ["Dia"]
+      "5449000000996": [
+        "Ahorramás"
+      ],
+      "8410500021870": [
+        "Ahorramás"
+      ],
+      "8410770022058": [
+        "Ahorramás",
+        "Lupa"
+      ],
+      "8410748201003": [
+        "Lupa"
+      ],
+      "8424523030252": [
+        "Lupa"
+      ],
+      "8410069019998": [
+        "Lupa"
+      ],
+      "8410261611013": [
+        "Dia"
+      ]
     },
     "name_overrides": {
       "3560070100453": "Queso gouda en lonchas light (Carrefour)",
@@ -549,8 +729,14 @@
         "primary_code": "8480000207166",
         "name": "Mantequilla (Mercadona)",
         "variants": [
-          {"code": "8480000207166", "label": "Sin sal"},
-          {"code": "8480000207227", "label": "Con sal"}
+          {
+            "code": "8480000207166",
+            "label": "Sin sal"
+          },
+          {
+            "code": "8480000207227",
+            "label": "Con sal"
+          }
         ]
       },
       {
@@ -558,8 +744,14 @@
         "primary_code": "4335619109001",
         "name": "Mantequilla (Milbona)",
         "variants": [
-          {"code": "4335619109001", "label": "Sin sal"},
-          {"code": "4335619209213", "label": "Con sal"}
+          {
+            "code": "4335619109001",
+            "label": "Sin sal"
+          },
+          {
+            "code": "4335619209213",
+            "label": "Con sal"
+          }
         ]
       },
       {
@@ -567,8 +759,14 @@
         "primary_code": "8431876275742",
         "name": "Mantequilla (Carrefour)",
         "variants": [
-          {"code": "8431876275742", "label": "Sin sal"},
-          {"code": "8431876275759", "label": "Con sal"}
+          {
+            "code": "8431876275742",
+            "label": "Sin sal"
+          },
+          {
+            "code": "8431876275759",
+            "label": "Con sal"
+          }
         ]
       },
       {
@@ -576,8 +774,14 @@
         "primary_code": "8480010161021",
         "name": "Mantequilla (Eroski)",
         "variants": [
-          {"code": "8480010161021", "label": "Sin sal"},
-          {"code": "8480010161038", "label": "Con sal"}
+          {
+            "code": "8480010161021",
+            "label": "Sin sal"
+          },
+          {
+            "code": "8480010161038",
+            "label": "Con sal"
+          }
         ]
       },
       {
@@ -585,8 +789,14 @@
         "primary_code": "8410297132209",
         "name": "Mantequilla tradicional (Central Lechera Asturiana)",
         "variants": [
-          {"code": "8410297132209", "label": "Sin sal"},
-          {"code": "8410297132216", "label": "Con sal"}
+          {
+            "code": "8410297132209",
+            "label": "Sin sal"
+          },
+          {
+            "code": "8410297132216",
+            "label": "Con sal"
+          }
         ]
       }
     ],
@@ -1010,7 +1220,9 @@
         ]
       },
       "salsas": {
-        "discard_codes": ["8424523060020"],
+        "discard_codes": [
+          "8424523060020"
+        ],
         "discard_if_ingredients_match": [
           "\\b(giraso[li]|colza|nabina|palma|soja|e-?385|edta|sulfito|metabisulfito|e-?220|e-?223|e-?224|sorbato|e-?202|benzoato|e-?211|almid[oó]n\\s+modific|dextrosa|extracto\\s+de\\s+levadura|glutamato|e-?621)\\b"
         ],

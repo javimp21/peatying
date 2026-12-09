@@ -166,12 +166,12 @@ class AdminSummaryTest {
         };
         for (String[] r : rows) {
             jdbc.sql("""
-                    INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_chat, saw_shop, used_shop)
-                    VALUES (CURRENT_DATE, :hash, :country, :entry, :chat, :shop, :used)
+                    INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_chat, saw_shop, used_shop, device)
+                    VALUES (CURRENT_DATE, :hash, :country, :entry, :chat, :shop, :used, :device)
                     """)
                     .param("hash", r[0]).param("country", r[1]).param("entry", r[2])
                     .param("chat", true).param("shop", !r[0].equals("solo-chat"))
-                    .param("used", Boolean.parseBoolean(r[5])).update();
+                    .param("used", Boolean.parseBoolean(r[5])).param("device", r[0].equals("solo-chat") ? "desktop" : "mobile").update();
         }
         jdbc.sql("INSERT INTO conversations (id, created_at, visitor_hash, internal) VALUES (:id, now(), 'chat-shop', false)")
                 .param("id", UUID.randomUUID()).update();
@@ -194,6 +194,11 @@ class AdminSummaryTest {
                 .andExpect(jsonPath("$.sectionFunnel[1].visitors", is(2)))
                 .andExpect(jsonPath("$.sectionFunnel[2].scope", is("Fuera de España")))
                 .andExpect(jsonPath("$.sectionFunnel[2].visitors", is(1)))
-                .andExpect(jsonPath("$.barcodeScans[0].last_at").exists());
+                .andExpect(jsonPath("$.barcodeScans[0].last_at").exists())
+                .andExpect(jsonPath("$.sectionFunnel[0].mobile", is(2)))
+                .andExpect(jsonPath("$.sectionFunnel[0].with_device", is(3)))
+                .andExpect(jsonPath("$.sectionFunnel[2].mobile", is(0)))
+                .andExpect(jsonPath("$.devices[?(@.device == 'mobile')].visitors", hasItem(2)))
+                .andExpect(jsonPath("$.devices[?(@.device == 'desktop')].visitors", hasItem(1)));
     }
 }

@@ -1,6 +1,6 @@
 # Imagen Docker de la app, en dos etapas ("multi-stage build"):
 #   1. "build": una imagen con el JDK completo y Maven, que compila el .jar.
-#   2. La imagen final: solo el JRE (lo justo para EJECUTAR Java) y el .jar.
+#   2. La imagen final: solo el JRE (lo justo para EJECUTAR Java) y el .jar, partido en capas.
 # Así la imagen final no lleva el compilador ni el código fuente: es más pequeña y más segura.
 
 # --- Etapa 1: compilar ---------------------------------------------------------
@@ -19,6 +19,10 @@ RUN chmod +x mvnw && ./mvnw -q -B dependency:go-offline
 COPY src/ src/
 RUN ./mvnw -q -B package -DskipTests
 
+# Partimos el .jar en capas (de la que menos cambia a la que más): las librerías pesan casi todo y rara vez cambian,
+# así que Docker las reutiliza de la caché y solo se vuelve a subir al servidor la capa de nuestro código (unos 14 MB).
+RUN java -Djarmode=tools -jar target/rag-peat-0.0.1-SNAPSHOT.jar extract --layers --destination extracted
+
 # --- Etapa 2: la imagen que se ejecuta ------------------------------------------
 FROM eclipse-temurin:21-jre
 WORKDIR /app
@@ -27,9 +31,13 @@ WORKDIR /app
 RUN groupadd --system app && useradd --system --gid app app
 USER app
 
-COPY --from=build /app/target/rag-peat-0.0.1-SNAPSHOT.jar app.jar
+# Una capa por COPY, en orden de más estable a más cambiante.
+COPY --from=build /app/extracted/dependencies/ ./
+COPY --from=build /app/extracted/spring-boot-loader/ ./
+COPY --from=build /app/extracted/snapshot-dependencies/ ./
+COPY --from=build /app/extracted/application/ ./
 
 EXPOSE 8080
 # MaxRAMPercentage: Java usa como máximo el 75 % de la memoria del contenedor, y deja el resto
 # al sistema. Sin esto, en un servidor pequeño la JVM podría pedir más memoria de la que hay.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "rag-peat-0.0.1-SNAPSHOT.jar"]

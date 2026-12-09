@@ -59,10 +59,11 @@ public class VisitController {
         // Una fila por visitante y día: el origen y el país son los del primer golpe; las banderas de secciones vistas se acumulan.
         String section = sectionOf(request == null ? null : request.page());
         jdbc.sql("""
-                INSERT INTO page_views (day, visitor_hash, referrer, country, entry_section, saw_chat, saw_shop, saw_topics)
-                VALUES (CURRENT_DATE, :visitor, :referrer, :country, :section, :chat, :shop, :topics)
+                INSERT INTO page_views (day, visitor_hash, referrer, country, entry_section, saw_chat, saw_shop, saw_topics, device)
+                VALUES (CURRENT_DATE, :visitor, :referrer, :country, :section, :chat, :shop, :topics, :device)
                 ON CONFLICT (day, visitor_hash) DO UPDATE SET
                     entry_section = COALESCE(page_views.entry_section, EXCLUDED.entry_section),
+                    device        = COALESCE(page_views.device, EXCLUDED.device),
                     saw_chat      = page_views.saw_chat   OR EXCLUDED.saw_chat,
                     saw_shop      = page_views.saw_shop   OR EXCLUDED.saw_shop,
                     saw_topics    = page_views.saw_topics OR EXCLUDED.saw_topics
@@ -74,6 +75,7 @@ public class VisitController {
                 .param("chat", section.equals("chat"))
                 .param("shop", section.equals("productos"))
                 .param("topics", section.equals("temas"))
+                .param("device", device(http))
                 .update();
         return ResponseEntity.noContent().build();
     }
@@ -88,14 +90,32 @@ public class VisitController {
             return ResponseEntity.noContent().build();
         }
         jdbc.sql("""
-                INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_shop, used_shop)
-                VALUES (CURRENT_DATE, :visitor, :country, 'productos', true, true)
-                ON CONFLICT (day, visitor_hash) DO UPDATE SET saw_shop = true, used_shop = true
+                INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_shop, used_shop, device)
+                VALUES (CURRENT_DATE, :visitor, :country, 'productos', true, true, :device)
+                ON CONFLICT (day, visitor_hash) DO UPDATE SET saw_shop = true, used_shop = true,
+                    device = COALESCE(page_views.device, EXCLUDED.device)
                 """)
                 .param("visitor", clientInfo.visitorHash(http))
                 .param("country", geo.country(clientInfo.ip(http)))
+                .param("device", device(http))
                 .update();
         return ResponseEntity.noContent().build();
+    }
+
+    private static String device(HttpServletRequest http) {
+        return deviceOf(http.getHeader("Sec-CH-UA-Mobile"), http.getHeader("User-Agent"));
+    }
+
+    /** Móvil u ordenador: lo dice el navegador (Sec-CH-UA-Mobile) o, si no lo envía (Safari, Firefox), se deduce del User-Agent. */
+    static String deviceOf(String secChUaMobile, String userAgent) {
+        if ("?1".equals(secChUaMobile)) {
+            return "mobile";
+        }
+        if ("?0".equals(secChUaMobile)) {
+            return "desktop";
+        }
+        return userAgent != null && userAgent.matches("(?is).*\\b(mobile|iphone|ipad|ipod|android|windows phone|iemobile|opera mini)\\b.*")
+                ? "mobile" : "desktop";
     }
 
     /** A qué parte de la web pertenece una ruta: chat, guía de compra, temas u otra (about, privacidad...). */
