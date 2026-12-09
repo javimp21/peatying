@@ -6,6 +6,7 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.text.Normalizer;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -13,6 +14,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -204,18 +206,71 @@ public class BarcodeLookupController {
         }
     }
 
+    private static final List<String> GENERIC_HOST_LABELS = List.of("www", "tienda", "shop", "online", "es", "com", "net", "org", "eu");
+
+    private static String normalize(String text) {
+        return text == null ? "" : Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").strip();
+    }
+
+    /** El título es solo el nombre de la tienda o del dominio (p. ej. «Makro» en tienda.makro.es), no de un producto. */
+    static boolean isStoreOnlyTitle(String cleaned, String store, String source, String link) {
+        String name = normalize(cleaned);
+        if (name.isEmpty()) {
+            return true;
+        }
+        String normalizedSource = normalize(source);
+        if (name.equals(normalize(store)) || name.equals(normalizedSource) || normalizedSource.startsWith(name + " ")) {
+            return true;
+        }
+        try {
+            String host = URI.create(link == null ? "" : link).getHost();
+            if (host != null) {
+                for (String label : host.toLowerCase(Locale.ROOT).split("\\.")) {
+                    if (!GENERIC_HOST_LABELS.contains(label) && name.equals(normalize(label))) {
+                        return true;
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            return false;
+        }
+        return false;
+    }
+
+    private static boolean mentionsCode(JsonNode item, String code) {
+        for (String field : List.of("title", "snippet", "link", "displayed_link")) {
+            if (item.path(field).asText("").contains(code)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static Optional<RawProduct> parseSerpApiResponse(String code, JsonNode root) {
+        JsonNode info = root.path("search_information");
+        String state = info.path("organic_results_state").asText("").toLowerCase(Locale.ROOT);
+        if (state.contains("empty") || state.contains("no results") || state.contains("without quotes")
+                || !info.path("spelling_fix").asText("").isBlank() || !info.path("showing_results_for").asText("").isBlank()) {
+            return Optional.empty();
+        }
+        boolean exact = state.contains("results for exact spelling");
         for (String section : List.of("organic_results", "shopping_results", "immersive_products")) {
             for (JsonNode item : root.path(section)) {
+                if (section.equals("organic_results") && !exact && !mentionsCode(item, code)) {
+                    continue;
+                }
                 String name = cleanWebTitle(item.path("title").asText(""), code);
                 if (name == null) {
                     continue;
                 }
                 String link = item.path("link").asText(item.path("product_link").asText(""));
-                String store = storeOf(link);
-                if (store == null) {
-                    store = cutValue(item.path("source").asText(""));
+                String source = item.path("source").asText("");
+                String hostStore = storeOf(link);
+                if (isStoreOnlyTitle(name, hostStore, source, link) || (name.split("\\s+").length < 2 && name.length() < 5)) {
+                    continue;
                 }
+                String store = hostStore != null ? hostStore : cutValue(source);
                 return Optional.of(new RawProduct(name, null, store, null, null, List.of(), null, link.isBlank() ? null : link));
             }
         }
@@ -258,7 +313,7 @@ public class BarcodeLookupController {
         @Override
         public Optional<RawProduct> search(String code) throws IOException, InterruptedException {
             String url = "https://serpapi.com/search.json?engine=google&google_domain=google.es&gl=es&hl=es&num=5&q="
-                    + URLEncoder.encode(code, StandardCharsets.UTF_8) + "&api_key=" + URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
+                    + URLEncoder.encode("\"" + code + "\"", StandardCharsets.UTF_8) + "&nfpr=1&api_key=" + URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
             HttpResponse<String> response;
             try {
                 response = client.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))

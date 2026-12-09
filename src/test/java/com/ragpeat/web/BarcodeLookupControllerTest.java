@@ -262,7 +262,7 @@ class BarcodeLookupControllerTest {
     @Test
     void serpApiResponseIsParsedCleaningTitleAndDetectingStore() throws Exception {
         String json = """
-                {"organic_results": [
+                {"search_information": {"organic_results_state": "Results for exact spelling"}, "organic_results": [
                   {"title": "EAN 8431876128086", "link": "https://example.com/ean"},
                   {"title": "Cecina loncheada 150 g | Carrefour", "link": "https://www.carrefour.es/supermercado/cecina/R-1"},
                   {"title": "Otro - Consum", "link": "https://tienda.consum.es/x"}]}
@@ -280,7 +280,7 @@ class BarcodeLookupControllerTest {
 
     @Test
     void shoppingResultsAreUsedWhenOrganicHasNothingUseful() throws Exception {
-        String json = "{\"organic_results\": [{\"title\": \"EAN\", \"link\": \"https://x.com\"}], \"shopping_results\": [{\"title\": \"Yogur natural\", \"link\": \"https://www.dia.es/p/1\"}]}";
+        String json = "{\"search_information\": {\"organic_results_state\": \"Results for exact spelling\"}, \"organic_results\": [{\"title\": \"EAN\", \"link\": \"https://x.com\"}], \"shopping_results\": [{\"title\": \"Yogur natural\", \"link\": \"https://www.dia.es/p/1\"}]}";
         RawProduct product = BarcodeLookupController.parseSerpApiResponse("8410000000001", new ObjectMapper().readTree(json)).orElseThrow();
         assertThat(product.name()).isEqualTo("Yogur natural");
         assertThat(product.store()).isEqualTo("Dia");
@@ -345,5 +345,57 @@ class BarcodeLookupControllerTest {
         assertThat(BarcodeLookupController.cleanStore("[basura")).isNull();
         assertThat(BarcodeLookupController.cleanStore("Carrefour, Dia")).isEqualTo("Carrefour, Dia");
         assertThat(BarcodeLookupController.cleanStore("  ")).isNull();
+    }
+
+    private static Optional<RawProduct> parse(String code, String json) throws Exception {
+        return BarcodeLookupController.parseSerpApiResponse(code, new ObjectMapper().readTree(json));
+    }
+
+    @Test
+    void storeNameOnlyResultFromFuzzyGoogleMatchIsRejected() throws Exception {
+        String json = """
+                {"search_information": {"organic_results_state": "Results for exact spelling"},
+                 "organic_results": [{"title": "Makro", "source": "Makro España",
+                   "link": "https://tienda.makro.es/shop/pv/BTY-X999/Aro-cuchara-cafe-verona"}]}
+                """;
+        assertThat(parse("8422414021686", json)).isEmpty();
+        String withoutState = json.replace("\"search_information\": {\"organic_results_state\": \"Results for exact spelling\"},", "");
+        assertThat(parse("8422414021686", withoutState)).isEmpty();
+    }
+
+    @Test
+    void googleWithoutQuotesOrSpellingFixIsRejected() throws Exception {
+        String item = "\"organic_results\": [{\"title\": \"Leche entera bio 1L | Carrefour\", \"snippet\": \"EAN 8414807557612\", \"link\": \"https://www.carrefour.es/p/1\"}]";
+        assertThat(parse("8414807557612", "{\"search_information\": {\"organic_results_state\": \"Results for query without quotes\"}, " + item + "}")).isEmpty();
+        assertThat(parse("8414807557612", "{\"search_information\": {\"organic_results_state\": \"Fully empty\"}, " + item + "}")).isEmpty();
+        assertThat(parse("8414807557612", "{\"search_information\": {\"spelling_fix\": \"8414807557613\"}, " + item + "}")).isEmpty();
+        assertThat(parse("8414807557612", "{\"search_information\": {\"showing_results_for\": \"otra cosa\"}, " + item + "}")).isEmpty();
+    }
+
+    @Test
+    void domainOnlyTitleIsSkippedInFavourOfARealProduct() throws Exception {
+        String json = """
+                {"organic_results": [
+                  {"title": "Carrefour", "snippet": "EAN 8414807557612", "link": "https://www.carrefour.es/"},
+                  {"title": "Batido de cacao 1L | Alcampo", "snippet": "8414807557612", "link": "https://www.alcampo.es/compra-online/batido"}]}
+                """;
+        RawProduct product = parse("8414807557612", json).orElseThrow();
+        assertThat(product.name()).isEqualTo("Batido de cacao 1L");
+        assertThat(product.store()).isEqualTo("Alcampo");
+    }
+
+    @Test
+    void exactResultOrCodeInTheItemIdentifiesTheProduct() throws Exception {
+        String exact = """
+                {"search_information": {"organic_results_state": "Results for exact spelling"},
+                 "organic_results": [{"title": "Leche entera bio 1L | Carrefour", "link": "https://www.carrefour.es/p/leche"}]}
+                """;
+        RawProduct product = parse("8414807557612", exact).orElseThrow();
+        assertThat(product.name()).isEqualTo("Leche entera bio 1L");
+        assertThat(product.store()).isEqualTo("Carrefour");
+        String byCode = "{\"organic_results\": [{\"title\": \"Leche entera bio 1L - Consum\", \"link\": \"https://tienda.consum.es/p/8414807557612\"}]}";
+        assertThat(parse("8414807557612", byCode).orElseThrow().store()).isEqualTo("Consum");
+        String noEvidence = "{\"organic_results\": [{\"title\": \"Leche entera bio 1L - Consum\", \"link\": \"https://tienda.consum.es/p/leche\"}]}";
+        assertThat(parse("8414807557612", noEvidence)).isEmpty();
     }
 }
