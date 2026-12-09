@@ -773,10 +773,12 @@ function countryStatus(message) {
 }
 
 function markCountryRequested(name) {
-  const banner = document.getElementById("shop-intl-text");
-  if (banner) {
-    banner.textContent = `Vote counted for ${name} — thanks!`;
-    document.getElementById("shop-intl-vote").textContent = "Change country";
+  const text = document.getElementById("shop-intl-text");
+  if (text) {
+    document.getElementById("shop-intl-banner").classList.add("shop-intl-banner--voted");
+    document.getElementById("shop-intl-title").textContent = `✓ Vote counted for ${name} — thanks!`;
+    text.textContent = "The barcode scanner already works worldwide.";
+    document.getElementById("shop-intl-actions").hidden = true;
   }
   country.open.textContent = `País pedido: ${name} ✓`;
   country.open.disabled = true;
@@ -804,6 +806,31 @@ if (introVote) {
     country.open.click();
   });
 }
+async function quickVote(chosen, buttons) {
+  for (const b of buttons) b.disabled = true;
+  const text = document.getElementById("shop-intl-text");
+  try {
+    const response = await fetch("/api/country-votes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ country: chosen, website: "" }),
+    });
+    if (response.status === 201 || response.status === 204) {
+      rememberCountry(chosen);
+      markCountryRequested(chosen);
+      return;
+    }
+    if (response.status === 429) {
+      text.textContent = "✓ We already counted a vote from your connection today — thanks!";
+      document.getElementById("shop-intl-actions").hidden = true;
+      return;
+    }
+  } catch (e) { /* se muestra el error abajo */ }
+  for (const b of buttons) b.disabled = false;
+  text.textContent = "Couldn't send your vote. Please try again.";
+}
+const quickButtons = [...document.querySelectorAll("#shop-intl-banner [data-quick-country]")];
+for (const button of quickButtons) button.addEventListener("click", () => quickVote(button.dataset.quickCountry, quickButtons));
 function selectedPick() {
   return country.picks.find((pick) => pick.getAttribute("aria-pressed") === "true") || null;
 }
@@ -1843,8 +1870,12 @@ async function init() {
   readInitialFilters();
   const query = new URLSearchParams(location.search);
   const autoScan = query.get("escanear") === "1" || query.get("scan") === "1";
+  const autoVote = query.get("vote") === "1" || query.get("votar") === "1";
   applyFilters();
   if (autoScan) openScanner();
+  else if (autoVote && !rememberedCountry()) {
+    country.open.click();
+  }
   const fab = document.getElementById("shop-scan-fab");
   fab.addEventListener("click", openScanner);
   new IntersectionObserver(([entry]) => { fab.hidden = entry.isIntersecting; }).observe(document.getElementById("shop-scan-open"));

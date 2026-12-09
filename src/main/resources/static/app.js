@@ -2040,3 +2040,47 @@ if (isInternal) {
   document.querySelector(".footer").appendChild(note);
 }
 focusInputIfDesktop();
+
+// Banner de la portada en inglés: votar el país de la guía de supermercados con un solo clic.
+(() => {
+  const banner = document.getElementById("intl-guide-banner");
+  if (!banner) return;
+  const COUNTRY_KEY = "rp-country-vote";
+  const title = document.getElementById("intl-guide-title");
+  const sub = document.getElementById("intl-guide-sub");
+  const actions = document.getElementById("intl-guide-actions");
+  const confirmed = (message) => {
+    banner.classList.add("intl-guide-banner--voted");
+    title.textContent = message;
+    sub.hidden = true;
+    actions.hidden = true;
+  };
+  let saved = null;
+  try { saved = localStorage.getItem(COUNTRY_KEY); } catch (e) { /* sin almacenamiento */ }
+  if (saved) confirmed(`✓ Vote counted for ${saved} — thanks!`);
+  const buttons = [...banner.querySelectorAll("[data-quick-country]")];
+  for (const button of buttons) {
+    button.addEventListener("click", async () => {
+      const chosen = button.dataset.quickCountry;
+      for (const b of buttons) b.disabled = true;
+      try {
+        const response = await fetch("/api/country-votes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ country: chosen, website: "" }),
+        });
+        if (response.status === 201 || response.status === 204) {
+          try { localStorage.setItem(COUNTRY_KEY, chosen); } catch (e) { /* el voto cuenta igual */ }
+          confirmed(`✓ Vote counted for ${chosen} — thanks!`);
+          return;
+        }
+        if (response.status === 429) {
+          confirmed("✓ We already counted a vote from your connection today — thanks!");
+          return;
+        }
+      } catch (e) { /* se muestra el error abajo */ }
+      for (const b of buttons) b.disabled = false;
+      sub.textContent = "Couldn't send your vote. Please try again.";
+    });
+  }
+})();
