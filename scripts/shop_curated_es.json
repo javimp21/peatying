@@ -3552,6 +3552,28 @@
       "store_url": "https://tienda.consum.es/es/p/jamon-de-bellota-100-iberico/7487952",
       "last_modified": "2026-12-09",
       "unique_scans_n": 0
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8437008187716",
+      "display_name": "Pastel de centollo (Xumuxua)",
+      "brands": [
+        "Xumuxua"
+      ],
+      "stores": [
+        "BM"
+      ],
+      "quantity": "360 g",
+      "tier": "aceptable",
+      "matiz": "Lleva goma xantana al final y almidón de maíz",
+      "motivo": "Base real de huevo, tomate, verduras, nata, centollo, coral de buey y merluza sin aceites de semillas, surimi, carragenano ni glutamato; en Aceptable por llevar goma xantana al final y almidón de maíz.",
+      "ingredients_text": "Huevo, salsa de tomate (tomate triturado (tomate, sal y acidulante E-330), cebolla, pimiento verde, zanahoria, almidón de maíz, apio, sal), nata (nata ligera, almidón de maíz, proteínas de la leche), carne blanca de centollo (11,8%), coral de buey, merluza, tomate concentrado extra (tomate 100%), sal y estabilizante (goma xantana).",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A82331_00.jpg?t=20261201030322",
+      "off_url": "https://es.openfoodfacts.org/producto/8437008187716",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/pastel-de-centollo-360-g/82331",
+      "last_modified": "2026-12-09",
+      "unique_scans_n": 0
     }
   ]
 }
