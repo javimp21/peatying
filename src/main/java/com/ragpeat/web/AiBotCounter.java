@@ -3,6 +3,7 @@ package com.ragpeat.web;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -49,7 +50,7 @@ public class AiBotCounter extends OncePerRequestFilter {
             throws ServletException, IOException {
         chain.doFilter(request, response);
         String bot = "GET".equals(request.getMethod()) ? bot(request.getHeader("User-Agent")) : null;
-        String page = bot == null ? null : page(request.getRequestURI());
+        String page = bot == null ? null : page(request.getRequestURI(), request.getQueryString());
         // Solo páginas que existen: si no, una dirección inventada en cada petición llenaría la tabla.
         if (page != null && response.getStatus() < 400) {
             count(bot, page);
@@ -75,6 +76,18 @@ public class AiBotCounter extends OncePerRequestFilter {
         String agent = userAgent.toLowerCase(Locale.ROOT);
         return BOTS.stream().filter(name -> agent.contains(name.toLowerCase(Locale.ROOT))).findFirst().orElse(null);
     }
+
+    /**
+     * Como {@link #page(String)}, pero con "?q" detrás si la dirección traía una pregunta ya escrita (?q=..., los enlaces
+     * de llms.txt): así se distingue leer la portada de abrirla para hacer una pregunta. La pregunta no se guarda.
+     */
+    static String page(String uri, String query) {
+        String page = page(uri);
+        return page != null && query != null && Q_PARAM.matcher(query).find() ? page + "?q" : page;
+    }
+
+    /** Un parámetro q con algo dentro: "q=café" sí; "q=", "faq=1" no. */
+    private static final Pattern Q_PARAM = Pattern.compile("(^|&)q=[^&]");
 
     /** La página tal como se apunta, o null si no es una página: la API, el panel, imágenes, estilos... */
     static String page(String uri) {

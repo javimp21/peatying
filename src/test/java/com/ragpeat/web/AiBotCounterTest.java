@@ -32,4 +32,15 @@ class AiBotCounterTest {
         assertThat(AiBotCounter.page("/mcp/")).isNull();
         assertThat(AiBotCounter.page("/" + "x".repeat(300))).isNull();
     }
+
+    @Test
+    void marcaLasLecturasConPreguntaSinGuardarla() {
+        assertThat(AiBotCounter.page("/", "q=%C2%BFQu%C3%A9+pensaba")).isEqualTo("/?q");
+        assertThat(AiBotCounter.page("/en", "utm_source=chatgpt.com&q=coffee")).isEqualTo("/en?q");
+        assertThat(AiBotCounter.page("/", null)).isEqualTo("/");
+        assertThat(AiBotCounter.page("/", "q=")).isEqualTo("/");
+        assertThat(AiBotCounter.page("/", "faq=1")).isEqualTo("/");
+        assertThat(AiBotCounter.page("/", "utm_source=chatgpt.com")).isEqualTo("/");
+        assertThat(AiBotCounter.page("/styles.css", "q=x")).isNull();
+    }
 }
