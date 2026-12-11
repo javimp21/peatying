@@ -3574,6 +3574,82 @@
       "store_url": "https://www.online.bmsupermercados.es/es/p/pastel-de-centollo-360-g/82331",
       "last_modified": "2026-12-09",
       "unique_scans_n": 0
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8424790111005",
+      "display_name": "Kéfir natural (Pastoret)",
+      "brands": [
+        "Pastoret"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "500 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo leche entera pasteurizada de vacas de pasto (España) y fermentos lácticos, sin leche en polvo, proteínas lácteas añadidas ni gomas.",
+      "ingredients_text": "Leche pasteurizada de vaca y fermentos lácticos. Origen de la leche: España.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A15329_00.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8424790111005",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/kefir-500-g/15329",
+      "last_modified": "2026-12-11",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8410109115543",
+      "display_name": "100 % Cacao puro natural (Valor)",
+      "brands": [
+        "Chocolates Valor"
+      ],
+      "stores": [
+        "Alcampo",
+        "BM",
+        "Carrefour",
+        "Consum",
+        "El Corte Inglés",
+        "Eroski"
+      ],
+      "quantity": "250 g",
+      "tier": "con_matiz",
+      "matiz": "Cacao 100 % (>85 %: más hierro, oxalatos y metales)",
+      "motivo": "Ingrediente único: cacao desgrasado natural sin alcalinizar (sin E-501 ni aditivos); en Con matiz por ser 100 % cacao (usar en poca cantidad con leche y azúcar o miel).",
+      "ingredients_text": "Cacao desgrasado en polvo (100 % cacao natural, 11 % manteca de cacao, sin tratamientos químicos ni aditivos).",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A63104_00.jpg",
+      "off_url": "https://es.openfoodfacts.org/producto/8410109115543",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/cacao-soluble-100-250-g/63104",
+      "last_modified": "2026-12-11",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "3560071413750",
+      "display_name": "Chocolate negro 80 % Cacao Ecuador ecológico (Carrefour Bio)",
+      "brands": [
+        "Carrefour Bio"
+      ],
+      "stores": [
+        "Carrefour"
+      ],
+      "quantity": "100 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo dos ingredientes ecológicos (pasta de cacao origen Ecuador y azúcar semiblanco de caña), pura manteca de cacao, sin lecitina ni aroma de vainilla.",
+      "ingredients_text": "Pasta de cacao* (habas de cacao origen Ecuador), azúcar semiblanco de caña*. *Ingredientes ecológicos. Cacao: 80 % mínimo.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/3560071413750.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/3560071413750",
+      "store_url": "https://www.carrefour.es/supermercado/chocolate-negro-80-cacao-ecuador-ecologico-carrefour-bio-100-g/R-VC4AECOMM-035167/p",
+      "last_modified": "2026-12-11",
+      "unique_scans_n": 0
     }
   ]
 }
