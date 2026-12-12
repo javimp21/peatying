@@ -11,8 +11,8 @@ const CAT_GUIDE = {"carnes": {"es": {"title": "Guía para comprar carne", "items
 const EN_TEXT = new Map(Object.entries({
   "Limpio": "Clean", "Con matiz": "Minor caveat", "Aceptable": "Acceptable", "Matiz:": "Caveat:", "A tener en cuenta:": "Acceptable:",
   "Ver en tienda ↗": "View in store ↗", "Ver en la tienda ↗": "View in store ↗", "Selección propia": "Our selection",
-  "Guardar": "Save", "Guardado ✓": "Saved ✓", "Quitar de mi lista": "Remove from my list", "Guardar en mi lista": "Save to my list",
-  "¿Por qué? →": "Why? →", "¿Ya no está o cambió?": "Gone or changed?", "Sigue igual ✓": "Still the same ✓", "Confirmado ✓": "Confirmed ✓",
+  "Guardar": "Save", "Guardado": "Saved", "Quitar de mi lista": "Remove from my list", "Guardar en mi lista": "Save to my list",
+  "¿Por qué? →": "Why? →", "Avisar de un cambio": "Report a change", "Sigue igual": "Still the same", "Confirmado ✓": "Confirmed ✓",
   "Por qué está aquí": "Why it's here", "Ingredientes": "Ingredients", "Sobre el libro": "About the book",
   "Elige un país o escribe el tuyo.": "Pick a country or type yours.", "Enviando…": "Sending…",
   "Ya registramos un voto desde tu conexión hoy.": "We already counted a vote from your connection today.",
@@ -579,7 +579,7 @@ function syncSaveUI() {
     const on = savedCodes.has(button.dataset.saveCode);
     button.setAttribute("aria-pressed", String(on));
     if (button.classList.contains("shop-save")) button.setAttribute("aria-label", on ? "Quitar de mi lista" : "Guardar en mi lista");
-    else button.querySelector("span").textContent = on ? "Guardado ✓" : "Guardar";
+    else button.querySelector("span").textContent = on ? "Guardado" : "Guardar";
   }
   els.listCount.textContent = savedCodes.size ? String(savedCodes.size) : "";
 }
@@ -607,7 +607,7 @@ function toggleSaved(code) {
 }
 
 function saveButton(code) {
-  const button = el("button", "shop-btn shop-btn--small shop-dialog-save");
+  const button = el("button", "shop-btn shop-dialog-save");
   button.type = "button";
   button.dataset.saveCode = code;
   button.append(bookmarkIcon(), el("span", null, ""));
@@ -617,7 +617,7 @@ function saveButton(code) {
 
 function confirmButton(p) {
   const done = confirmedCodes.has(p.code);
-  const button = el("button", "shop-clear shop-dialog-confirm", done ? "Confirmado ✓" : "Sigue igual ✓");
+  const button = el("button", "shop-dialog-confirm", done ? "Confirmado ✓" : "Sigue igual");
   button.type = "button";
   button.disabled = done;
   button.addEventListener("click", async () => {
@@ -710,12 +710,13 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
   if (p.motivo && (book || p.matiz)) {
     body.push(el("h3", null, "Por qué está aquí"), el("p", null, p.motivo));
   }
+  const link = externalLink(p);
+  const box = el("div", "shop-dialog-ing");
   if (p.ingredients) {
-    const box = el("div", "shop-dialog-ing");
     const date = formatDate(p.updated);
     const source = el("small", null, `Fuente: ${SOURCES[p.source] || "Open Food Facts"}${date ? ` · Revisado ${formatAge(p.updated)} (${date})` : ""}`);
     const off = safeUrl(p.off_url);
-    if (off && !(externalLink(p) || {}).isOff) {
+    if (off && !link?.isOff) {
       const offLink = el("a", "shop-off-link", "Open Food Facts ↗");
       offLink.href = off;
       offLink.target = "_blank";
@@ -723,44 +724,38 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
       source.append(document.createTextNode(" · "), offLink);
     }
     box.append(el("p", null, p.ingredients), source);
-    body.push(el("h3", null, p.category.id === "libros" ? "Sobre el libro" : "Ingredientes"), box);
+    body.push(el("h3", null, book ? "Sobre el libro" : "Ingredientes"));
   }
-  const affiliate = externalLink(p);
-  if (affiliate && affiliate.isAffiliate) body.push(el("p", "shop-aff-note", "Enlace de afiliado de Amazon."));
-  els.dialogBody.replaceChildren(...body);
-  els.dialogBody.scrollTop = 0;
-
-  const actions = el("div", "shop-scan-actions");
-  const foot = fromScanner ? actions : els.dialogFoot;
-  els.dialogFoot.replaceChildren();
-  const link = externalLink(p);
-  const report = el("button", "shop-clear shop-dialog-report", "¿Ya no está o cambió?");
-  report.type = "button";
-  report.addEventListener("click", () => {
+  const review = el("div", "shop-dialog-review");
+  const report = actionButton("Avisar de un cambio", "shop-dialog-report", () => {
     els.dialog.addEventListener("close", () => openSuggest("remove", { product: p.name, store: (p.stores || []).join(", ") }), { once: true });
     els.dialog.close();
   });
-  foot.append(report);
-  if (p.category.id !== "libros") foot.append(confirmButton(p));
-  els.dialogFoot.append(saveButton(group.code));
+  review.append(report);
+  if (!book) review.append(confirmButton(p));
+  box.append(review);
+  body.push(box);
+  if (link?.isAffiliate) body.push(el("p", "shop-aff-note", "Enlace de afiliado de Amazon."));
+
+  // Keep just two persistent actions. A scan takes priority over the store link.
+  els.dialogFoot.replaceChildren(saveButton(group.code));
   if (link) {
-    const a = el("a", link.cls, link.text);
+    const a = el("a", fromScanner ? "shop-store-link" : link.cls, link.text);
     a.href = link.href;
     a.target = "_blank";
     a.rel = link.rel;
-    foot.append(a);
+    if (fromScanner) body.push(a);
+    else els.dialogFoot.append(a);
   }
   if (fromScanner) {
-    // Keep the next scan in reach even when the ingredient list is long.
-    els.dialogBody.append(actions);
     const next = actionButton("Escanear otro", "shop-btn shop-btn--accent shop-scan-next", () => {
       els.dialog.addEventListener("close", openScanner, { once: true });
       els.dialog.close();
     });
     els.dialogFoot.append(next);
-  } else {
-    els.dialogFoot.append(actionButton("Cerrar", "shop-btn", () => els.dialog.close()));
   }
+  els.dialogBody.replaceChildren(...body);
+  els.dialogBody.scrollTop = 0;
   syncSaveUI();
 }
 
@@ -1471,7 +1466,7 @@ function scanAgain() {
   resetCameraConsensus();
   clearScanResult();
   scan.code.value = "";
-  document.getElementById("shop-scan-close").focus({ preventScroll: true });
+  document.getElementById("shop-scan-title").focus({ preventScroll: true });
   startScannerCamera();
 }
 
