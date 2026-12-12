@@ -21,6 +21,15 @@ class BarcodeIngredientCheckerTest {
     }
 
     @Test
+    void namesLabelMatchesWithoutQuotingTracesOrTruncatingStems() {
+        var result = check("Sin conservantes. Café, almidón modificado, carragenanos y aceite de girasol. Puede contener soja.");
+        assertThat(result.matches()).containsExactlyInAnyOrder("almidón modificado", "carragenanos", "aceite de girasol");
+        assertThat(check("Milk. May contain sunflower oil.").matches()).isEmpty();
+        assertThat(BarcodeIngredientChecker.check("", List.of("en:e407")).matches()).containsExactly("E407");
+        assertThat(check("Sugar, sunflower oil, soy lecithin").matches()).containsExactly("sunflower oil", "soy lecithin");
+    }
+
+    @Test
     void emptyOrMissingIngredientsAreUnknown() {
         assertThat(check(null).verdict()).isEqualTo("unknown");
         assertThat(check("  ").verdict()).isEqualTo("unknown");

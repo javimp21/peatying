@@ -84,7 +84,7 @@ public class VisitController {
         return ResponseEntity.noContent().build();
     }
 
-    enum ShopEvent { used, opened, camera_failed, attempted, camera_useful, manual_useful, unresolved, error, repeated }
+    enum ShopEvent { used, opened, camera_failed, attempted, camera_useful, manual_useful, label_useful, unresolved, error, repeated }
 
     @PostMapping("/api/visit/shop-action")
     public ResponseEntity<Void> shopAction(@RequestParam(defaultValue = "used") ShopEvent event, HttpServletRequest http) {
@@ -102,15 +102,16 @@ public class VisitController {
         jdbc.sql("""
                 INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_shop, used_shop, device,
                     scanner_opened, scanner_camera_failed, scanner_attempted,
-                    scanner_unresolved, scanner_error, scanner_repeated, scanner_camera_useful, scanner_manual_useful)
+                    scanner_unresolved, scanner_error, scanner_repeated, scanner_camera_useful, scanner_manual_useful, scanner_label_useful)
                 VALUES (CURRENT_DATE, :visitor, :country, 'productos', true, true, :device,
-                    :opened, :failed, :attempted, :unresolved, :error, :repeated, :camera, :manual)
+                    :opened, :failed, :attempted, :unresolved, :error, :repeated, :camera, :manual, :label)
                 ON CONFLICT (day, visitor_hash) DO UPDATE SET saw_shop = true, used_shop = true,
                     scanner_opened = COALESCE(page_views.scanner_opened, false) OR EXCLUDED.scanner_opened,
                     scanner_camera_failed = page_views.scanner_camera_failed OR EXCLUDED.scanner_camera_failed,
                     scanner_attempted = page_views.scanner_attempted OR EXCLUDED.scanner_attempted,
                     scanner_camera_useful = page_views.scanner_camera_useful OR EXCLUDED.scanner_camera_useful,
                     scanner_manual_useful = page_views.scanner_manual_useful OR EXCLUDED.scanner_manual_useful,
+                    scanner_label_useful = page_views.scanner_label_useful OR EXCLUDED.scanner_label_useful,
                     scanner_unresolved = page_views.scanner_unresolved OR EXCLUDED.scanner_unresolved,
                     scanner_error = page_views.scanner_error OR EXCLUDED.scanner_error,
                     scanner_repeated = page_views.scanner_repeated OR EXCLUDED.scanner_repeated,
@@ -121,6 +122,7 @@ public class VisitController {
                 .param("attempted", attempted)
                 .param("camera", event == ShopEvent.camera_useful)
                 .param("manual", event == ShopEvent.manual_useful)
+                .param("label", event == ShopEvent.label_useful)
                 .param("unresolved", event == ShopEvent.unresolved)
                 .param("error", event == ShopEvent.error)
                 .param("repeated", event == ShopEvent.repeated)

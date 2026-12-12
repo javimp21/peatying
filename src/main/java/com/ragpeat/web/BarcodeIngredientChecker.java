@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 final class BarcodeIngredientChecker {
 
-    record Result(String verdict, List<String> flags) {}
+    record Result(String verdict, List<String> flags, List<String> matches) {}
 
     private record Family(String label, Pattern text, Set<String> tags) {}
 
@@ -95,24 +95,45 @@ final class BarcodeIngredientChecker {
         String text = cleanIngredients(rawIngredients);
         List<String> tags = additiveTags == null ? List.of() : additiveTags;
         if (text.isEmpty() && tags.isEmpty()) {
-            return new Result("unknown", List.of());
+            return new Result("unknown", List.of(), List.of());
         }
         String folded = fold(text);
         for (Pattern noise : NOISE) {
-            folded = noise.matcher(folded).replaceAll(" ");
+            // Preserve offsets so a match can be quoted directly from the original label.
+            folded = noise.matcher(folded).replaceAll(m -> " ".repeat(m.end() - m.start()));
         }
         Set<String> flags = new LinkedHashSet<>();
+        Set<String> matches = new LinkedHashSet<>();
         for (int i = 0; i < FAMILIES.size(); i++) {
             Family family = FAMILIES.get(i);
-            boolean byText = family.text().matcher(folded).find() || ENGLISH.get(i).matcher(folded).find();
-            boolean byTag = tags.stream().anyMatch(tag -> family.tags().contains(tag == null ? "" : tag.toLowerCase(Locale.ROOT)));
-            if (byText || byTag) {
-                flags.add(family.label());
+            boolean foundInText = false;
+            for (Pattern pattern : List.of(family.text(), ENGLISH.get(i))) {
+                var matcher = pattern.matcher(folded);
+                while (matcher.find()) {
+                    flags.add(family.label());
+                    if (folded.length() != text.length()) continue;
+                    // A few rules intentionally match stems ("carragen", "almidon modific").
+                    int start = matcher.start(), end = matcher.end();
+                    while (start > 0 && Character.isLetter(folded.charAt(start - 1))) start--;
+                    while (end < folded.length() && Character.isLetter(folded.charAt(end))) end++;
+                    String phrase = text.substring(start, end);
+                    if (matches.size() < 12 && matches.stream().noneMatch(other -> other.contains(phrase))) {
+                        matches.removeIf(phrase::contains);
+                        matches.add(phrase);
+                    }
+                    foundInText = true;
+                }
+            }
+            for (String tag : tags) {
+                if (tag != null && family.tags().contains(tag.toLowerCase(Locale.ROOT))) {
+                    flags.add(family.label());
+                    if (!foundInText) matches.add(tag.substring(3).toUpperCase(Locale.ROOT));
+                }
             }
         }
         if (!flags.isEmpty()) {
-            return new Result("avoid", new ArrayList<>(flags));
+            return new Result("avoid", new ArrayList<>(flags), List.copyOf(matches));
         }
-        return new Result(text.isEmpty() ? "unknown" : "clean_candidate", List.of());
+        return new Result(text.isEmpty() ? "unknown" : "clean_candidate", List.of(), List.of());
     }
 }

@@ -29,12 +29,14 @@ class SecurityHeadersFilterTest {
     }
 
     @Test
-    void shopServesProductPhotosFromItsOwnDomainOnly() throws Exception {
-        for (String uri : new String[] {"/productos", "/productos/", "/productos.html"}) {
-            assertThat(cspFor(uri)).isEqualTo(SecurityHeadersFilter.CSP_SHOP).contains("img-src 'self' data:")
-                    .doesNotContain("openfoodfacts", "mercadona", "aktiosdigitalservices", "eroski", "capraboacasa",
-                            "media-amazon", "scene7", "alcampo", "ahorramas");
+    void onlyShopCanFetchOffLabelsAndOnlyOcrWorkerCanCompileWasm() throws Exception {
+        for (String uri : new String[] {"/productos", "/productos/", "/productos.html", "/en/products", "/en/products.html"}) {
+            assertThat(cspFor(uri)).isEqualTo(SecurityHeadersFilter.CSP_SHOP)
+                    .contains("img-src 'self' data:;", "connect-src 'self' https://images.openfoodfacts.org;")
+                    .doesNotContain("wasm-unsafe-eval", "'unsafe-eval'", "blob:");
         }
+        assertThat(cspFor("/vendor/ocr/worker.min.js")).contains("'wasm-unsafe-eval'").doesNotContain("openfoodfacts");
+        assertThat(cspFor("/vendor/zxing.min.js")).doesNotContain("wasm-unsafe-eval");
     }
 
     @Test

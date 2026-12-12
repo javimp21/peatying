@@ -127,7 +127,6 @@ const els = {
   suggestBar: document.getElementById("shop-suggest-bar"),
   cats: document.getElementById("shop-cats"),
   store: document.getElementById("shop-store"),
-  tierAll: document.getElementById("shop-tier-all"),
   tierLimpio: document.getElementById("shop-tier-limpio"),
   q: document.getElementById("shop-q"),
   sort: document.getElementById("shop-sort"),
@@ -145,7 +144,6 @@ const els = {
   more: document.getElementById("shop-more"),
   dialog: document.getElementById("shop-dialog"),
   dialogCat: document.getElementById("shop-dialog-cat"),
-  dialogBadge: document.getElementById("shop-dialog-badge"),
   dialogBody: document.getElementById("shop-dialog-body"),
   dialogFoot: document.getElementById("shop-dialog-foot"),
   dialogClose: document.getElementById("shop-dialog-close"),
@@ -180,9 +178,9 @@ function formatDate(iso) {
 
 // --- search:start (la lógica del buscador se prueba aparte con Node: no toca el DOM)
 const TIERS = {
-  limpio: { label: "Limpio", cls: "shop-badge--limpio", order: 0, noteLabel: null, noteCls: null },
-  con_matiz: { label: "Con matiz", cls: "shop-badge--matiz", order: 1, noteLabel: "Matiz: ", noteCls: "shop-matiz--matiz" },
-  aceptable: { label: "Aceptable", cls: "shop-badge--aceptable", order: 2, noteLabel: "A tener en cuenta: ", noteCls: "shop-matiz--aceptable" },
+  limpio: { label: "Limpio", order: 0 },
+  con_matiz: { label: "Con matiz", order: 1, noteCls: "shop-matiz--matiz" },
+  aceptable: { label: "Aceptable", order: 2, noteCls: "shop-matiz--aceptable" },
 };
 const tierOf = (p) => TIERS[p.tier] || TIERS.con_matiz;
 const tierOrder = (p) => tierOf(p).order;
@@ -253,7 +251,14 @@ function searchScore(idx, query) {
   return score;
 }
 // --- search:end
-const badge = (p) => el("span", `shop-badge ${tierOf(p).cls}`, tierOf(p).label);
+function verdictPanel(kind, label, detail) {
+  const panel = el("div", `verdict verdict--${kind}`);
+  const icon = el("span", "verdict-icon", { limpio: "✓", con_matiz: "i", aceptable: "i", avoid: "×", unknown: "?", error: "!", reviewed: "i" }[kind]);
+  icon.setAttribute("aria-hidden", "true");
+  panel.append(icon, el("strong", null, label));
+  if (detail) panel.append(el("p", null, detail));
+  return panel;
+}
 const storePill = (name) => el("span", name === "Amazon" ? "shop-store shop-store--amazon" : "shop-store", name);
 
 const STORE_BY_HOST = {
@@ -357,14 +362,14 @@ function buildCard(p) {
   tier.append(el("span", "shop-dot", null), document.createTextNode(tierOf(p).label));
   tier.firstChild.setAttribute("aria-hidden", "true");
   if (p.category.id !== "libros") top.append(tier);
-  if (p.quantity) top.append(el("span", "shop-qty", p.quantity));
   body.append(top, el("span", "shop-name", p.name));
 
   const stores = p.stores || [];
   const shownStores = stores.slice(0, MAX_STORES_ON_CARD);
   const meta = el("span", "shop-card-meta");
   const brand = cardBrand(p);
-  if (brand) meta.append(document.createTextNode(`${brand} · `));
+  const description = [p.quantity, brand].filter(Boolean).join(" · ");
+  if (description) meta.append(document.createTextNode(description + (shownStores.length ? " · " : "")));
   shownStores.forEach((name, i) => {
     if (i) meta.append(document.createTextNode(" · "));
     meta.append(name === "Amazon" ? el("span", "shop-card-meta--amazon", name) : document.createTextNode(name));
@@ -372,8 +377,8 @@ function buildCard(p) {
   if (stores.length > MAX_STORES_ON_CARD) meta.append(document.createTextNode(` · +${stores.length - MAX_STORES_ON_CARD}`));
   if (meta.childNodes.length) body.append(meta);
   if ((p.variants || []).length > 1) body.append(el("span", "shop-variants-hint", p.variants.map((v) => v.label).join(" · ")));
-  if (tierOf(p).noteLabel && p.matiz) body.append(el("span", `shop-matiz ${tierOf(p).noteCls}`, p.matiz));
-  const reviewed = p.category.id !== "libros" ? productTimestamp(p, filters.orden === "antiguos" ? "antiguos" : "recientes") : "";
+  if (tierOf(p).noteCls && p.matiz) body.append(el("span", `shop-matiz ${tierOf(p).noteCls}`, p.matiz));
+  const reviewed = filters.orden && p.category.id !== "libros" ? productTimestamp(p, filters.orden) : "";
   if (reviewed) body.append(el("span", "shop-age", `Revisado ${formatAge(reviewed)}`));
 
   card.append(media, body);
@@ -648,10 +653,20 @@ function openDialog(group, initialVariantIndex = 0, fromScanner = false) {
 function renderDialogVariant(group, variantIndex, fromScanner) {
   const hasVariants = (group.variants || []).length > 1;
   const p = { category: group.category, ...(hasVariants ? group.variants[variantIndex] : group) };
-  if (p.category.id === "libros") els.dialogBadge.replaceChildren();
-  else els.dialogBadge.replaceChildren(badge(p));
-
   const body = [];
+  const book = p.category.id === "libros";
+  if (!book) {
+    const verdict = verdictPanel(p.tier, tr(tierOf(p).label), p.matiz || p.motivo);
+    const prompt = p.tier === "limpio" ? buildCleanWhyPrompt(p) : buildWhyPrompt(p);
+    if (prompt) {
+      const why = el("a", "shop-why-link", "¿Por qué? →");
+      why.href = `${EN ? "/en" : "/"}?q=${encodeURIComponent(prompt)}`;
+      why.rel = "nofollow";
+      verdict.append(why);
+    }
+    body.push(verdict);
+  }
+  const identity = el("div", "shop-identity");
   const imageUrl = safeImageUrl(p.image);
   if (imageUrl) {
     const photo = el("div", "shop-dialog-photo");
@@ -661,8 +676,21 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
     img.addEventListener("error", () => photo.remove());
     img.src = imageUrl;
     photo.append(img);
-    body.push(photo);
+    identity.append(photo);
   }
+  const title = el("h2", null, p.name);
+  title.id = "shop-dialog-title";
+  const info = el("div", "shop-identity-text");
+  info.append(title);
+  const byline = [(p.brands || []).join(", "), p.quantity].filter(Boolean).join(" · ");
+  if (byline) info.append(el("p", "shop-dialog-by", byline));
+  if ((p.stores || []).length) {
+    const row = el("div", "shop-stores");
+    for (const s of p.stores) row.append(storePill(s));
+    info.append(row);
+  }
+  identity.append(info);
+  body.push(identity);
   if (hasVariants) {
     const tabs = el("div", "shop-toggle shop-variant-tabs");
     tabs.setAttribute("role", "group");
@@ -671,43 +699,16 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
       const tab = el("button", null, v.label);
       tab.type = "button";
       tab.setAttribute("aria-pressed", String(index === variantIndex));
-      tab.addEventListener("click", () => renderDialogVariant(group, index, fromScanner));
+      tab.addEventListener("click", () => {
+        renderDialogVariant(group, index, fromScanner);
+        els.dialogBody.querySelector(".shop-variant-tabs [aria-pressed=true]").focus({ preventScroll: true });
+      });
       tabs.append(tab);
     });
     body.push(tabs);
   }
-  const title = el("h2", null, p.name);
-  title.id = "shop-dialog-title";
-  body.push(title);
-  const byline = [(p.brands || []).join(", "), p.quantity].filter(Boolean).join(" · ");
-  if (byline) body.push(el("p", "shop-dialog-by", byline));
-  if ((p.stores || []).length) {
-    const row = el("div", "shop-stores");
-    for (const s of p.stores) row.append(storePill(s));
-    body.push(row);
-  }
-  if (tierOf(p).noteLabel && p.matiz) {
-    const m = el("p", `shop-matiz ${tierOf(p).noteCls}`);
-    m.append(el("strong", null, tierOf(p).noteLabel), document.createTextNode(p.matiz));
-    const whyPrompt = buildWhyPrompt(p);
-    if (whyPrompt) {
-      const why = el("a", "shop-why-link", "¿Por qué? →");
-      why.href = `${EN ? "/en" : "/"}?q=${encodeURIComponent(whyPrompt)}`;
-      why.rel = "nofollow";
-      m.append(document.createTextNode(" "), why);
-    }
-    body.push(m);
-  }
-  if (p.motivo) {
-    const motivo = el("p", null, p.motivo);
-    const cleanWhy = p.tier === "limpio" && p.category.id !== "libros" ? buildCleanWhyPrompt(p) : null;
-    if (cleanWhy) {
-      const why = el("a", "shop-why-link", "¿Por qué? →");
-      why.href = `${EN ? "/en" : "/"}?q=${encodeURIComponent(cleanWhy)}`;
-      why.rel = "nofollow";
-      motivo.append(document.createTextNode(" "), why);
-    }
-    body.push(el("h3", null, "Por qué está aquí"), motivo);
+  if (p.motivo && (book || p.matiz)) {
+    body.push(el("h3", null, "Por qué está aquí"), el("p", null, p.motivo));
   }
   if (p.ingredients) {
     const box = el("div", "shop-dialog-ing");
@@ -1088,7 +1089,7 @@ function openSuggest(mode = "add", prefill = null) {
   sgEl(suggestMode === "remove" || (prefill && prefill.message) ? "sg-message" : "sg-product").focus();
 }
 
-for (const id of ["shop-suggest-open", "shop-suggest-note"]) document.getElementById(id).addEventListener("click", () => openSuggest());
+document.getElementById("shop-suggest-open").addEventListener("click", () => openSuggest());
 for (const id of ["shop-suggest-close", "shop-suggest-cancel"]) document.getElementById(id).addEventListener("click", () => suggest.dialog.close());
 suggest.dialog.addEventListener("click", (e) => { if (e.target === suggest.dialog) suggest.dialog.close(); });
 suggest.dialog.addEventListener("close", () => document.body.classList.remove("shop-locked"));
@@ -1155,6 +1156,7 @@ const scan = {
   video: document.getElementById("shop-scan-video"),
   status: document.getElementById("shop-scan-status"),
   form: document.getElementById("shop-scan-manual"),
+  label: document.getElementById("shop-label-open"),
   code: document.getElementById("shop-scan-code"),
   result: document.getElementById("shop-scan-result"),
   foot: document.getElementById("shop-scan-foot"),
@@ -1202,6 +1204,7 @@ let scanLoop = false;
 let scanBusy = false;
 let cameraGeneration = 0;
 let pendingLookup = null;
+let pendingLabel = null;
 let firstScannedCode = null;
 let scanFrame = 0;
 let scanTimer = 0;
@@ -1249,6 +1252,11 @@ function scanStatus(message) {
 }
 
 function clearScanResult() {
+  pendingLabel?.abort();
+  pendingLabel = null;
+  scan.form.hidden = false;
+  scan.label.hidden = false;
+  document.getElementById("shop-scan-title").textContent = EN ? "Scan barcode" : "Escanear código de barras";
   scan.result.replaceChildren();
   scan.result.hidden = true;
   scan.foot.hidden = true;
@@ -1477,6 +1485,9 @@ function proposeFromScan(code, data) {
 function showScanResult(nodes) {
   scanStatus("");
   scan.stage.hidden = true;
+  scan.form.hidden = true;
+  scan.label.hidden = true;
+  document.getElementById("shop-scan-title").textContent = EN ? "Peatying · Scan result" : "Peatying · Resultado";
   scan.result.replaceChildren(...nodes);
   scan.result.hidden = false;
   scan.foot.hidden = false;
@@ -1484,37 +1495,191 @@ function showScanResult(nodes) {
   scan.foot.querySelector("button").focus({ preventScroll: true });
 }
 
-function renderScanMessage(code, message, data) {
+function labelOptions(code, data) {
+  const actions = el("div", "label-options");
+  const off = data?.labelImage;
+  if (off) {
+    actions.append(actionButton(EN ? "Read Open Food Facts photo" : "Leer foto de Open Food Facts",
+      "shop-btn shop-btn--solid", () => reviewLabel(code, data, off)));
+  }
+  const input = el("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.setAttribute("capture", "environment");
+  input.hidden = true;
+  input.onchange = () => {
+    if (input.files[0]) reviewLabel(code, data, input.files[0]);
+  };
+  actions.append(input, actionButton(EN ? "Photograph ingredients" : "Fotografiar ingredientes",
+    `shop-btn label-camera${off ? "" : " shop-btn--solid"}`, () => input.click()),
+    actionButton(EN ? "Type or paste ingredients" : "Escribir o pegar ingredientes",
+      "shop-clear", () => reviewLabel(code, data)));
+  return actions;
+}
+
+function reviewLabel(code, data, source = null, initial = "") {
+  const form = el("form", "label-review");
+  const preview = el("canvas");
+  preview.hidden = true;
+  preview.setAttribute("aria-label", EN ? "Ingredient photo" : "Foto de los ingredientes");
+  const status = el("p", "label-status");
+  status.setAttribute("role", "status");
+  const text = el("textarea");
+  text.id = "label-text";
+  text.maxLength = 3000;
+  text.rows = 4;
+  text.value = initial;
+  text.placeholder = EN ? "Type or paste the ingredient list" : "Escribe o pega los ingredientes";
+  const heading = el("label", "label-heading", EN ? "Check the full list" : "Revisa la lista completa");
+  heading.htmlFor = text.id;
+  const confirm = el("input");
+  confirm.type = "checkbox";
+  const review = el("label", "label-confirm");
+  review.append(confirm, EN ? "The text matches the entire ingredient list." : "El texto coincide con todos los ingredientes de la etiqueta.");
+  const submit = el("button", "shop-btn shop-btn--solid", EN ? "Check ingredients" : "Comprobar ingredientes");
+  submit.type = "submit";
+  const update = () => {
+    submit.disabled = !confirm.checked || text.disabled || text.value.length > text.maxLength || (text.value.match(/\p{L}/gu) || []).length < 3;
+  };
+  confirm.onchange = update;
+  text.oninput = () => { confirm.checked = false; update(); };
+  const retry = actionButton(EN ? "Change photo or input" : "Cambiar foto o método", "shop-clear",
+    () => startLabel(code, data));
+  form.append(heading, preview, status, text, review, submit,
+    el("p", "label-privacy", EN
+      ? "Your photo stays here. Only the reviewed text is sent to Peatying, without saving it."
+      : "La foto se queda en tu dispositivo. Solo se envía el texto revisado a Peatying, sin guardarlo."), retry);
+  showScanResult([form]);
+  document.getElementById("shop-scan-title").textContent = EN ? "Peatying · Ingredients" : "Peatying · Ingredientes";
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  const task = new AbortController();
+  pendingLabel = task;
+  const { signal } = task;
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (submit.disabled || signal.aborted) return;
+    const ingredients = text.value.trim();
+    submit.disabled = text.disabled = confirm.disabled = true;
+    status.textContent = EN ? "Checking…" : "Comprobando…";
+    try {
+      const response = await fetch("/api/barcode/label", {
+        method: "POST", signal, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ingredients }),
+      });
+      if (!response.ok) throw new Error("Label check unavailable");
+      const result = await response.json();
+      if (signal.aborted) return;
+      if (!["clean_candidate", "avoid"].includes(result.verdict)) throw new Error("Unknown result");
+      renderScanResult(code, { ...result, found: true, ingredients, name: data?.name }, true);
+      markShopUsed("label_useful");
+    } catch (e) {
+      if (signal.aborted) return;
+      text.disabled = confirm.disabled = false;
+      update();
+      status.textContent = EN ? "Could not check. Please try again later." : "No se ha podido comprobar. Prueba de nuevo en un rato.";
+      markShopUsed("error");
+    }
+  };
+  update();
+  if (!source) {
+    text.focus({ preventScroll: true });
+    return;
+  }
+  text.disabled = confirm.disabled = true;
+  status.textContent = EN ? "Loading the reader on your device…" : "Cargando el lector en tu dispositivo…";
+  const timer = setTimeout(() => {
+    task.abort();
+    reviewLabel(code, data);
+    scan.result.querySelector(".label-status").textContent = EN ? "Reader timed out. Enter the text manually." : "La lectura ha tardado demasiado. Escribe los ingredientes.";
+  }, 45000);
+  signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+  import("/label-reader.js").then(({ readPhoto }) => {
+    if (signal.aborted) return;
+    const lang = typeof source === "string" ? source.match(/ingredients_(en|es)\./)?.[1] : null;
+    return readPhoto(source, preview, (lang || document.documentElement.lang) === "en" ? "eng" : "spa", signal,
+      (progress) => { status.textContent = `${EN ? "Reading" : "Leyendo"}… ${progress}%`; });
+  }).then((result) => {
+    if (signal.aborted) return;
+    if (!result?.text) throw new Error("Empty label");
+    text.value = result.text;
+    status.textContent = result.text.length > text.maxLength
+      ? (EN ? "Keep only the ingredients (3,000 characters max)." : "Deja solo los ingredientes (máximo 3000 caracteres).")
+      : result.confidence < 75
+        ? (EN ? "Unclear photo. Correct the text or retake it." : "Foto poco clara. Corrige el texto o repite la foto.")
+        : (EN ? "Correct any mistakes before checking." : "Corrige los errores antes de comprobar.");
+  }).catch(() => {
+    if (!signal.aborted) status.textContent = EN ? "Couldn't read the photo. Try another or enter the text."
+      : "No se ha podido leer la foto. Prueba con otra o escribe el texto.";
+  }).finally(() => {
+    clearTimeout(timer);
+    if (!signal.aborted) text.disabled = confirm.disabled = false;
+  });
+}
+
+function startLabel(code, data) {
+  pendingLabel?.abort();
+  stopScannerCamera();
+  markShopUsed("attempted");
   showScanResult([
-    el("p", "shop-scan-note", message),
+    el("strong", "label-heading", EN ? "Read ingredients" : "Leer ingredientes"),
+    el("p", null, EN ? "Frame the entire list in good light. The photo stays on your device."
+      : "Encuadra toda la lista con buena luz. La foto se queda en tu dispositivo."),
+    labelOptions(code, data),
+  ]);
+}
+
+function renderScanMessage(code, message, data, error = true) {
+  const title = error ? (EN ? "Could not check" : "No se pudo comprobar")
+    : (EN ? "Not enough information" : "Faltan datos");
+  showScanResult([
+    verdictPanel(error ? "error" : "unknown", title, tr(message)),
+    labelOptions(code, data),
+    actionButton(EN ? `Edit barcode ${code}` : `Editar código ${code}`, "shop-clear", () => {
+      clearScanResult();
+      scan.code.focus();
+      scan.code.select();
+    }),
     actionButton("Proponerlo a mano →", "shop-clear", () => proposeFromScan(code, data)),
   ]);
 }
 
-function renderScanResult(code, data) {
-  if (!data.found || data.verdict === "unknown") {
-    const identified = data.found && data.name
-      ? `Hemos identificado «${data.name}»${data.store ? ` (${data.store})` : ""}, pero no tenemos sus ingredientes. Hazle una foto a la etiqueta para proponerlo.`
-      : "Código encontrado, pero sin ingredientes registrados.";
-    const text = data.found
-      ? identified
-      : `No encontramos los ingredientes de este código (${code}) en Open Food Facts.`;
-    return renderScanMessage(code, text, data.found ? data : null);
+function renderScanResult(code, data, reviewed = false) {
+  if (!data.found || !["avoid", "clean_candidate"].includes(data.verdict)) {
+    const name = data.name || code;
+    const text = EN ? `No ingredients available for ${name}. Check the label instead.`
+      : `No tenemos los ingredientes de ${name}. Puedes comprobar la etiqueta.`;
+    return renderScanMessage(code, text, data.found ? data : null, false);
   }
   const avoid = data.verdict === "avoid";
-  const nodes = [el("span", `shop-scan-badge ${avoid ? "shop-scan-badge--avoid" : "shop-scan-badge--ok"}`,
-    avoid ? "No pasa el filtro" : "Pinta bien · no está aún en la guía")];
-  nodes.push(el("h3", "shop-scan-title", data.name || `Código ${code}`));
-  const byline = [data.brand, data.quantity, data.store].filter(Boolean).join(" · ");
-  if (byline) nodes.push(el("p", "shop-dialog-by", byline));
+  const panel = avoid
+    ? verdictPanel("avoid", EN ? "Doesn't pass the filter" : "No pasa el filtro", EN ? "Flagged by Peatying:" : "Peatying ha detectado:")
+    : reviewed ? verdictPanel("reviewed", EN ? "No matches" : "Sin coincidencias", EN
+      ? "No flagged ingredients in the text you checked. This is not a verified product."
+      : "No hay alertas en el texto que has revisado. No es una ficha verificada.")
+    : verdictPanel("limpio", EN ? "Looks good" : "Pinta bien", EN
+      ? "No flags in the available ingredients. Not yet reviewed for the guide."
+      : "Sin alertas en los ingredientes disponibles. Aún no lo hemos revisado para la guía.");
   if (avoid) {
     const list = el("ul", "shop-scan-flags");
-    for (const flag of data.flags || []) list.append(el("li", null, flag));
-    nodes.push(list);
+    const reasons = data.matches?.length ? data.matches : data.flags;
+    for (const reason of reasons || []) list.append(el("li", null, reason));
+    panel.append(list);
   }
+  const nodes = [panel];
+  nodes.push(el("h3", "shop-scan-title", data.name || (reviewed
+    ? (EN ? "Your label" : "Tu etiqueta") : `Código ${code}`)));
+  if (reviewed) {
+    nodes.push(el("p", "shop-dialog-ing", data.ingredients),
+      actionButton(EN ? "Edit ingredients" : "Editar ingredientes", "shop-clear",
+        () => reviewLabel(code, data, null, data.ingredients)));
+    return showScanResult(nodes);
+  }
+  const byline = [data.brand, data.quantity, data.store].filter(Boolean).join(" · ");
+  if (byline) nodes.push(el("p", "shop-dialog-by", byline));
   if (data.ingredients) {
-    const box = el("div", "shop-dialog-ing");
-    box.append(el("p", null, data.ingredients));
+    const box = el("details", "shop-dialog-ing");
+    box.append(el("summary", null, EN ? "Full ingredient list" : "Todos los ingredientes"), el("p", null, data.ingredients));
     nodes.push(box);
   }
   const link = safeUrl(data.storeUrl) || safeUrl(data.offUrl);
@@ -1546,6 +1711,7 @@ async function handleScannedCode(raw, method = "manual") {
   stopScannerCamera();
   scan.stage.hidden = true;
   clearScanResult();
+  scan.label.hidden = true;
   scanStatus(`Buscando código ${code}…`);
   const generation = cameraGeneration;
   await catalogReady;
@@ -1594,6 +1760,7 @@ async function handleScannedCode(raw, method = "manual") {
 }
 
 document.getElementById("shop-scan-open").addEventListener("click", openScanner);
+scan.label.addEventListener("click", () => startLabel(null, null));
 scan.foot.querySelector("button").addEventListener("click", scanAgain);
 document.getElementById("sg-scan-btn").addEventListener("click", () => {
   suggest.dialog.addEventListener("close", openScanner, { once: true });
@@ -1605,6 +1772,7 @@ scan.dialog.addEventListener("close", () => {
   pendingLookup?.abort();
   pendingLookup = null;
   stopScannerCamera();
+  clearScanResult();
   updateUrl();
   document.body.classList.remove("shop-locked");
 });
@@ -1844,11 +2012,10 @@ function applyFilters() {
   renderSuggestBar(filtered.length > 0 && !listActive && filters.cat !== "libros");
 
   const category = catalog.categories.find((c) => c.id === filters.cat);
-  els.sectionTitle.textContent = category ? category.name : "Todos los productos";
+  els.sectionTitle.textContent = category ? category.name : "";
   renderCategoryGuide(category);
 
   for (const button of els.cats.children) button.setAttribute("aria-pressed", String(button.dataset.cat === filters.cat));
-  els.tierAll.setAttribute("aria-pressed", String(!filters.nivel));
   els.tierLimpio.setAttribute("aria-pressed", String(Boolean(filters.nivel)));
   if (els.store.value !== filters.super) els.store.value = filters.super;
   if (els.q.value !== filters.q) els.q.value = filters.q;
@@ -1887,8 +2054,7 @@ function buildControls() {
     els.store.append(option);
   }
   els.store.addEventListener("change", () => { markShopUsed(); filters.super = els.store.value; applyFilters(); });
-  els.tierAll.addEventListener("click", () => { markShopUsed(); filters.nivel = ""; applyFilters(); });
-  els.tierLimpio.addEventListener("click", () => { markShopUsed(); filters.nivel = "limpio"; applyFilters(); });
+  els.tierLimpio.addEventListener("click", () => { markShopUsed(); filters.nivel = filters.nivel ? "" : "limpio"; applyFilters(); });
   els.q.addEventListener("input", () => {
     filters.q = els.q.value.trim();
     if (filters.q.length >= 2) markShopUsed();

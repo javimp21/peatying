@@ -163,10 +163,11 @@ class AdminSummaryTest {
     void countsScannerUsersOnceAcrossMethodsAndSeparatesGapsFromResolvedCodes() throws Exception {
         jdbc.sql("""
                 INSERT INTO page_views (day, visitor_hash, referrer, entry_section, saw_shop, scanner_opened,
-                                        scanner_attempted, scanner_camera_useful, scanner_manual_useful)
-                VALUES (current_date, 'a', 'perplexity.ai', 'temas', true, true, true, true, true),
-                       (current_date, 'b', 'perplexity.ai', 'temas', false, false, false, false, false),
-                       (current_date, 'c', 'perplexity.ai', 'temas', true, null, false, false, false)
+                                        scanner_attempted, scanner_camera_useful, scanner_manual_useful, scanner_label_useful)
+                VALUES (current_date, 'a', 'perplexity.ai', 'temas', true, true, true, true, true, true),
+                       (current_date, 'b', 'perplexity.ai', 'temas', false, false, false, false, false, false),
+                       (current_date, 'c', 'perplexity.ai', 'temas', true, null, false, false, false, false),
+                       (current_date, 'd', 'perplexity.ai', 'temas', true, true, true, false, false, true)
                 """).update();
         jdbc.sql("""
                 INSERT INTO barcode_scans (code, source, verdict) VALUES
@@ -175,9 +176,10 @@ class AdminSummaryTest {
                 """).update();
         mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer " + TOKEN))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].visitors", hasItem(2)))
-                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].guide_visitors", hasItem(1)))
-                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].useful", hasItem(1)))
+                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].visitors", hasItem(3)))
+                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].guide_visitors", hasItem(2)))
+                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].useful", hasItem(2)))
+                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].label_useful", hasItem(2)))
                 .andExpect(jsonPath("$.scannerGaps", hasSize(1)))
                 .andExpect(jsonPath("$.scannerGaps[0].code", is("8410000000002")));
     }

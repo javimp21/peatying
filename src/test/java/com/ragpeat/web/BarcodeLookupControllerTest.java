@@ -18,7 +18,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.ragpeat.web.BarcodeLookupController.BarcodeResponse;
 import com.ragpeat.web.BarcodeLookupController.Fetcher;
+import com.ragpeat.web.BarcodeLookupController.HttpFetcher;
 import com.ragpeat.web.BarcodeLookupController.RawProduct;
+import com.ragpeat.web.BarcodeLookupController.ReviewedLabel;
 import com.ragpeat.web.BarcodeLookupController.WebCache;
 import com.ragpeat.web.BarcodeLookupController.WebSearch;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -69,6 +71,7 @@ class BarcodeLookupControllerTest {
         ResponseEntity<BarcodeResponse> avoid = get(controller(counting(Optional.of(product("Harina, aceite de palma, E-471", List.of())))), "8410000000001");
         assertThat(avoid.getBody().verdict()).isEqualTo("avoid");
         assertThat(avoid.getBody().flags()).hasSize(2);
+        assertThat(avoid.getBody().matches()).containsExactly("aceite de palma", "E-471");
     }
 
     @Test
@@ -155,6 +158,65 @@ class BarcodeLookupControllerTest {
         assertThat(get(controller, "8410000000002").getStatusCode().value()).isEqualTo(200);
         assertThat(get(controller, "8410000000003").getStatusCode().value()).isEqualTo(429);
         assertThat(get(controller, "8410000000001").getStatusCode().value()).isEqualTo(200);
+    }
+
+    @Test
+    void offReadsEnglishLabelsButOnlyOffersPhotosForTheScannedProduct() throws Exception {
+        var json = new ObjectMapper().readTree("""
+                {"status":1,"product":{"code":"8414807518835","ingredients_text_es":" ",
+                  "ingredients_text_en":"Milk, sunflower oil","ingredients_text":"Latte",
+                  "image_ingredients_url":"https://images.openfoodfacts.org/images/products/841/480/751/8835/ingredients_es.15.400.jpg"}}
+                """);
+        String code = "8414807518835";
+        assertThat(HttpFetcher.parseOff("8414807518836", json)).isEmpty();
+        var fetcher = controller(c -> HttpFetcher.parseOff(c, json));
+        var result = get(fetcher, code).getBody();
+        assertThat(result.verdict()).isEqualTo("avoid");
+        assertThat(result.labelImage()).isNull();
+        var product = (com.fasterxml.jackson.databind.node.ObjectNode) json.path("product");
+        product.remove(List.of("ingredients_text_en", "ingredients_text"));
+        result = get(controller(c -> HttpFetcher.parseOff(c, json)), code).getBody();
+        assertThat(result.verdict()).isEqualTo("unknown");
+        assertThat(result.labelImage()).endsWith("ingredients_es.15.400.jpg");
+        product.put("image_ingredients_url", result.labelImage().replace("8835", "8836"));
+        assertThat(HttpFetcher.parseOff(code, json).orElseThrow().labelImage()).isNull();
+        product.put("image_ingredients_url", "https://example.org/images/products/8414807518835/ingredients_es.15.400.jpg");
+        assertThat(HttpFetcher.parseOff(code, json).orElseThrow().labelImage()).isNull();
+    }
+
+    @Test
+    void mercadonaNeedsAnExactEanAndDoesNotMixAdditivesFromAnotherSource() throws Exception {
+        var fetcher = new HttpFetcher();
+        String code = "8402001043611";
+        assertThat(fetcher.mercadonaId(code, null)).isEqualTo("23816");
+        assertThat(fetcher.mercadonaId("8480000101174", null)).isEqualTo("10117");
+        assertThat(fetcher.mercadonaId("8402001999999", null)).isNull();
+        assertThat(fetcher.mercadonaId("8410000000001", "https://tienda.mercadona.es/product/123/name")).isEqualTo("123");
+        var json = new ObjectMapper().readTree("""
+                {"ean":"8402001043611", "display_name":"Mayonesa en sobres",
+                 "nutrition_information":{"ingredients":"Aceite de gira<strong>sol</strong>, yema de HUEVO &amp; sal."}}
+                """);
+        var old = product(null, List.of("en:e407"));
+        assertThat(HttpFetcher.parseMercadona("8402001043612", old, json)).isEmpty();
+        var result = get(controller(c -> HttpFetcher.parseMercadona(c, old, json)), code).getBody();
+        assertThat(result.ingredients()).isEqualTo("Aceite de girasol, yema de HUEVO & sal.");
+        assertThat(result.matches()).containsExactly("Aceite de girasol");
+    }
+
+    @Test
+    void reviewedLabelsRunOnlyTheCheckerWithoutFetchingLoggingOrCaching() {
+        var app = loggingController(counting(Optional.empty()), new RateLimiter(10, Duration.ofHours(1), 20, clock));
+        var http = new MockHttpServletRequest();
+        var label = new ReviewedLabel("Leche, azúcar, goma guar.");
+        assertThat(app.checkLabel(label, http).getBody().matches()).containsExactly("goma guar");
+        assertThat(app.checkLabel(new ReviewedLabel("Milk, salt"), http).getBody().verdict()).isEqualTo("clean_candidate");
+        for (String invalid : List.of("  ", "!!! 123", "x".repeat(3001))) {
+            assertThat(app.checkLabel(new ReviewedLabel(invalid), http).getStatusCode().value()).isEqualTo(400);
+        }
+        http.addHeader("Sec-Fetch-Site", "cross-site");
+        assertThat(app.checkLabel(label, http).getStatusCode().value()).isEqualTo(403);
+        assertThat(scans).isEmpty();
+        assertThat(calls.get()).isZero();
     }
 
     @Test

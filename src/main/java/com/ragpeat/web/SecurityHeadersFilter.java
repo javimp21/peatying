@@ -37,10 +37,11 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
             "form-action 'self'",
             "frame-ancestors 'none'");
 
-    /** La guía de productos sirve todas sus fotos desde nuestro propio dominio (/productos/img): no necesita dominios de terceros. */
+    /** Only an explicit label request can fetch an OFF photo. Product cards stay first-party. */
     static final String CSP_SHOP = String.join("; ",
             "default-src 'self'",
             "img-src 'self' data:",
+            "connect-src 'self' https://images.openfoodfacts.org",
             "object-src 'none'",
             "base-uri 'none'",
             "form-action 'self'",
@@ -52,7 +53,11 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
         boolean shop = uri.equals("/productos") || uri.equals("/productos/") || uri.equals("/productos.html")
                 || uri.equals("/en/products") || uri.equals("/en/products/") || uri.equals("/en/products.html");
-        response.setHeader("Content-Security-Policy", shop ? CSP_SHOP : CSP);
+        String policy = shop ? CSP_SHOP : CSP;
+        if (uri.equals("/vendor/ocr/worker.min.js")) {
+            policy += "; script-src 'self' 'wasm-unsafe-eval'";
+        }
+        response.setHeader("Content-Security-Policy", policy);
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         response.setHeader("Permissions-Policy",
