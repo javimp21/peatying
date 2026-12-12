@@ -81,9 +81,10 @@ public class Judge {
         }
         List<Check> checks = ask(verifyPrompt, input.toString(), Checks.class).checks();
 
-        // Por si el juez devolviera una lista de distinto tamaño: emparejamos solo hasta el más corto.
-        int n = Math.min(claims.size(), checks.size());
-        return java.util.stream.IntStream.range(0, n)
+        if (claims.size() != checks.size()) {
+            throw new IllegalStateException("Incomplete evaluation: expected " + claims.size() + " checks, got " + checks.size());
+        }
+        return java.util.stream.IntStream.range(0, claims.size())
                 .mapToObj(i -> new CheckedClaim(claims.get(i), checks.get(i).verdict(), checks.get(i).evidence()))
                 .toList();
     }

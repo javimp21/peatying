@@ -65,6 +65,27 @@ class VisitSectionsTest {
     }
 
     @Test
+    void scannerFunnelKeepsUnknownAndUsefulSeparateEvenWhenEventsArriveOutOfOrder() throws Exception {
+        visit("/en/topics/coffee");
+        visit("/en/products");
+        for (String event : List.of("unresolved", "camera_failed", "opened", "attempted")) {
+            mvc.perform(post("/api/visit/shop-action").param("event", event).header("User-Agent", "visit-sections-test"))
+                    .andExpect(status().isNoContent());
+        }
+        assertThat(jdbc.sql("SELECT scanner_manual_useful OR scanner_camera_useful FROM page_views").query(Boolean.class).single()).isFalse();
+        for (String event : List.of("manual_useful", "manual_useful", "repeated", "used")) {
+            mvc.perform(post("/api/visit/shop-action").param("event", event).header("User-Agent", "visit-sections-test"))
+                    .andExpect(status().isNoContent());
+        }
+        assertThat(jdbc.sql("""
+                SELECT entry_section FROM page_views
+                WHERE scanner_opened AND scanner_attempted AND scanner_unresolved
+                  AND scanner_camera_failed AND scanner_repeated AND NOT scanner_error
+                  AND scanner_manual_useful AND NOT scanner_camera_useful
+                """).query(String.class).list()).containsExactly("temas");
+    }
+
+    @Test
     void shopActionMarksUsedShopAndRejectsCrossSite() throws Exception {
         visit("/en");
         mvc.perform(post("/api/visit/shop-action").header("User-Agent", "visit-sections-test")).andExpect(status().isNoContent());

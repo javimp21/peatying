@@ -12,10 +12,10 @@ import com.ragpeat.search.SearchResult;
  * para saber si un fallo viene de la búsqueda o de cómo escribe la respuesta.
  */
 public record ChatAnswer(String text, SortedMap<Integer, SearchResult> citedSources, int searches,
-                         long inputTokens, long outputTokens, List<SearchResult> seen, List<String> queries) {
+                         AnswerUsage usage, List<SearchResult> seen, List<String> queries) {
 
     public ChatAnswer(String text, SortedMap<Integer, SearchResult> citedSources, int searches,
                       long inputTokens, long outputTokens) {
-        this(text, citedSources, searches, inputTokens, outputTokens, List.of(), List.of());
+        this(text, citedSources, searches, new AnswerUsage("unknown", inputTokens, outputTokens, 0, 0), List.of(), List.of());
     }
 }

@@ -2,6 +2,7 @@
 
 Consulta qué decía Ray Peat (1936–2022), doctor en Biología, sobre metabolismo, tiroides, hormonas y alimentación. Cada respuesta sale de sus propios artículos, libros, newsletters y entrevistas (78 artículos, 5 libros, 53 newsletters y 221 entrevistas) y cita la fuente original con enlace. Si Peat no habló de algo, el chatbot lo dice.
 
+- [Escanear o escribir un código de barras](https://peatying.com/productos?escanear=1) para comprobar los ingredientes con el filtro de Peatying. [Guía de compra](https://peatying.com/productos).
 - Chat: https://peatying.com/ (para dejar una pregunta escrita: https://peatying.com/?q=%C2%BFPor+qu%C3%A9+el+CO2+es+protector%3F)
 - Quién fue Ray Peat: https://peatying.com/about
 - Temas, con sus fuentes: https://peatying.com/temas

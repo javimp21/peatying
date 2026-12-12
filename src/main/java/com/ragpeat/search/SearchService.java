@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 
 /**
  * Búsqueda híbrida: combina dos búsquedas y mezcla sus resultados.
@@ -86,26 +87,40 @@ public class SearchService {
      * Si el reranker falla, se usa el orden de la búsqueda híbrida: nunca deja al bot sin resultados.
      */
     public List<SearchResult> search(String query, String englishKeywords, int limit) {
-        if (!rerank) {
-            return hybrid(query, englishKeywords, limit);
-        }
-        List<SearchResult> pool = hybrid(query, englishKeywords, Math.max(limit, RERANK_POOL));
         try {
-            String rerankQuery = englishKeywords == null || englishKeywords.isBlank() ? query
-                    : query + " (" + englishKeywords + ")";
-            double[] scores = voyage.rerank(rerankQuery, pool.stream().map(SearchResult::content).toList());
-            List<SearchResult> reranked = new ArrayList<>();
-            for (int i = 0; i < pool.size(); i++) {
-                SearchResult r = pool.get(i);
-                reranked.add(new SearchResult(r.chunkId(), r.slug(), r.title(), r.url(), r.sourceType(), r.content(),
-                        scores[i], r.mixedAuthors()));
-            }
-            reranked.sort(Comparator.comparingDouble(SearchResult::score).reversed());
-            return withQuotas(reranked, limit);
+            return search(query, englishKeywords, limit, PgVector.toLiteral(voyage.embedQuery(query)));
+        } catch (RestClientException e) {
+            if (Thread.currentThread().isInterrupted() || englishKeywords == null || englishKeywords.isBlank()) throw e;
+            log.warn("retrieval=keyword_only reason={}", e.getClass().getSimpleName());
+            return hybrid(null, englishKeywords, limit);
+        }
+    }
+
+    private List<SearchResult> search(String query, String englishKeywords, int limit, String vector) {
+        if (!rerank) return hybrid(vector, englishKeywords, limit);
+        List<SearchResult> pool = hybrid(vector, englishKeywords, Math.max(limit, RERANK_POOL));
+        try {
+            return withQuotas(reranked(query, englishKeywords, pool), limit);
         } catch (RuntimeException e) {
-            log.warn("El reranker ha fallado; uso el orden de la búsqueda híbrida: {}", e.toString());
+            if (Thread.currentThread().isInterrupted()) throw e;
+            log.warn("retrieval=hybrid_only reason={}", e.getClass().getSimpleName());
             return withQuotas(pool, limit);
         }
+    }
+
+    List<SearchResult> reranked(String query, String englishKeywords, List<SearchResult> pool) {
+        if (pool.isEmpty()) return List.of();
+        String rerankQuery = englishKeywords == null || englishKeywords.isBlank() ? query
+                : query + " (" + englishKeywords + ")";
+        double[] scores = voyage.rerank(rerankQuery, pool.stream().map(SearchResult::content).toList());
+        List<SearchResult> reranked = new ArrayList<>();
+        for (int i = 0; i < pool.size(); i++) {
+            SearchResult r = pool.get(i);
+            reranked.add(new SearchResult(r.chunkId(), r.slug(), r.title(), r.url(), r.sourceType(), r.content(),
+                    scores[i], r.mixedAuthors()));
+        }
+        reranked.sort(Comparator.comparingDouble(SearchResult::score).reversed());
+        return reranked;
     }
 
     /** Cuántas entrevistas caben en {@code limit} resultados (el resto, texto escrito por Peat). */
@@ -138,8 +153,7 @@ public class SearchService {
         return result;
     }
 
-    private List<SearchResult> hybrid(String query, String englishKeywords, int limit) {
-        String queryVector = PgVector.toLiteral(voyage.embedQuery(query));
+    List<SearchResult> hybrid(String queryVector, String englishKeywords, int limit) {
 
         // websearch_to_tsquery exige TODAS las palabras por defecto, demasiado estricto.
         // Con "or" basta con que aparezca alguna; ts_rank puntúa más alto a los chunks que tienen más.
@@ -162,7 +176,7 @@ public class SearchService {
                            ROW_NUMBER() OVER (PARTITION BY d.source_type = 'interview'
                                               ORDER BY c.embedding <=> CAST(:vector AS vector)) AS rank
                     FROM chunks c JOIN documents d ON d.id = c.document_id
-                    WHERE c.embedding IS NOT NULL
+                    WHERE c.embedding IS NOT NULL AND CAST(:vector AS vector) IS NOT NULL
                 ),
                 keyword AS (
                     SELECT c.id, CASE WHEN d.source_type = 'interview' THEN 'interview' ELSE 'written' END AS source_type,

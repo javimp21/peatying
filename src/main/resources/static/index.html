@@ -15,7 +15,7 @@
     {"@context": "https://schema.org", "@type": "WebSite", "name": "Ray Peat Chatbot", "alternateName": "Ray Peat en español", "url": "https://peatying.com/", "inLanguage": "es"}
   </script>
   <script type="application/ld+json">
-    {"@context": "https://schema.org", "@type": "Organization", "name": "Ray Peat Chatbot", "url": "https://peatying.com/", "logo": "https://peatying.com/img/apple-touch-icon.png", "description": "Chatbot gratuito que responde sobre las ideas de Ray Peat citando sus artículos, libros, newsletters y entrevistas originales.", "knowsAbout": ["Ray Peat", "teoría bioenergética", "tiroides", "nutrición"]}
+    {"@context": "https://schema.org", "@type": "Organization", "@id": "https://peatying.com/#project", "name": "Ray Peat Chatbot", "alternateName": "Peatying", "url": "https://peatying.com/", "logo": "https://peatying.com/img/apple-touch-icon.png", "description": "Proyecto independiente con escáner de ingredientes por código de barras, guía de compra y chat con fuentes originales de Ray Peat.", "knowsAbout": ["Ray Peat", "teoría bioenergética", "tiroides", "nutrición"], "founder": {"@type":"Person","@id":"https://peatying.com/#creator","name":"Javi","sameAs":"https://www.linkedin.com/in/francisco-javier-martinez-perez/"}}
   </script>
   <script type="application/ld+json">
     {"@context": "https://schema.org", "@type": "WebPage", "url": "https://peatying.com/", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://peatying.com/img/og-cuadrada.jpg", "width": 1200, "height": 1200}}
@@ -58,7 +58,7 @@
         </button>
         <!-- Solo se ven cuando hay conversación (app.js los muestra) -->
         <button type="button" id="new-chat" class="ghost" hidden>Nueva<span class="wide-only"> conversación</span></button>
-        <a href="/productos" class="pill-link shop-link">Guía de compra</a>
+        <a href="/productos" class="ghost shop-link">Guía de compra</a>
       </nav>
     </header>
 
@@ -70,17 +70,12 @@
           <img src="/img/mascota/hello.webp" alt="" width="217" height="230">
         </button>
         <h1><span class="kick">Las ideas de</span> <span class="name">Ray Peat</span> <em class="kick">con sus fuentes</em></h1>
+        <div class="scan-callout">
+          <p><strong>¿Es peaty lo que compras?</strong>Comprueba si lleva aceites de semillas, gomas o nitritos.</p>
+          <a class="scan-link" href="/productos?escanear=1">Escanear un producto</a>
+        </div>
         <p class="lead">Consulta qué decía sobre metabolismo, tiroides, hormonas y alimentación.</p>
         <p class="hero-meta">Ray Peat (1936–2022), doctor en Biología · 78 artículos, 5 libros, 53 newsletters y 221 entrevistas</p>
-        <p class="home-shop-link">¿En el supermercado? <a href="/productos">Guía de compra de España y escáner de etiquetas →</a></p>
-      </section>
-
-      <!-- Gancho: afirmaciones de Peat que chocan con lo habitual, rotando. Al pulsar se le pregunta por qué (app.js). -->
-      <section id="hook" class="hook" aria-label="Algunas ideas de Ray Peat">
-        <div class="hook-box">
-          <p id="hook-claim" class="hook-claim"></p>
-          <p id="hook-by" class="hook-by">— Eso afirmaba Ray Peat. <button type="button" id="hook-why" class="hook-why">¿Por qué? →</button></p>
-        </div>
       </section>
 
       <!-- Aquí se van añadiendo las preguntas y respuestas. aria-live: los lectores de pantalla leen lo nuevo. -->
@@ -137,6 +132,13 @@
 
       <!-- Estado vacío: preguntas de ejemplo. Se rellenan desde app.js y desaparecen al preguntar. -->
       <section id="examples" class="examples" aria-label="Preguntas de ejemplo"></section>
+
+      <section id="hook" class="hook" aria-label="Algunas ideas de Ray Peat">
+        <div class="hook-box">
+          <p id="hook-claim" class="hook-claim"></p>
+          <p id="hook-by" class="hook-by">— Eso afirmaba Ray Peat. <button type="button" id="hook-why" class="hook-why">¿Por qué? →</button></p>
+        </div>
+      </section>
 
       <aside class="support-card">
         <img src="/img/mascota/juice.webp" alt="" width="82" height="81" loading="lazy">

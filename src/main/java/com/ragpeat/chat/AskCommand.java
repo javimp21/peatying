@@ -10,9 +10,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class AskCommand implements CommandLineRunner {
 
-    // Precios de Claude Haiku 5.5 en dólares por millón de tokens (octubre de 2026), solo para mostrar el coste.
-    private static final double INPUT_PRICE = 0.10, OUTPUT_PRICE = 0.50;
-
     private final ChatService chatService;
 
     public AskCommand(ChatService chatService) {
@@ -31,8 +28,8 @@ public class AskCommand implements CommandLineRunner {
         System.out.println("\n--- Fuentes citadas");
         answer.citedSources().forEach((number, source) ->
                 System.out.printf("[%d] %s  %s%n", number, source.title(), source.url()));
-        double cost = (answer.inputTokens() * INPUT_PRICE + answer.outputTokens() * OUTPUT_PRICE) / 1_000_000;
-        System.out.printf("%n--- %d búsquedas · %d tokens de entrada · %d de salida · ~$%.4f%n",
-                answer.searches(), answer.inputTokens(), answer.outputTokens(), cost);
+        var usage = answer.usage();
+        System.out.printf("%n--- %d búsquedas · entrada %d · caché leída %d · escrita %d · salida %d · Claude ~$%.4f%n",
+                answer.searches(), usage.input(), usage.cacheRead(), usage.cacheWrite(), usage.output(), usage.estimatedUsd());
     }
 }

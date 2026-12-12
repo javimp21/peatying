@@ -11,12 +11,17 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -36,7 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * GET /api/barcode/{code}: busca un código de barras en Open Food Facts (y, para los 8480000… de Hacendado, en la
- * web de Mercadona) y devuelve si sus ingredientes pasan el filtro de la guía. Anónimo: no se guarda nada.
+ * web de Mercadona) y devuelve si sus ingredientes pasan el filtro de la guía.
  *
  * Contra el abuso: 403 si la pide otra web (Sec-Fetch-Site: cross-site), 400 si el código no son 8–14 dígitos, caché
  * en memoria (500 códigos, 24 h, también los no encontrados) que no gasta cupo, y solo los fallos de caché cuentan
@@ -100,7 +105,7 @@ public class BarcodeLookupController {
     interface WebCache {
         Optional<Optional<RawProduct>> get(String code);
 
-        int usedThisMonth();
+        boolean reserveSearch();
 
         void put(String code, Optional<RawProduct> result);
     }
@@ -130,13 +135,13 @@ public class BarcodeLookupController {
         }
 
         @Override
-        public int usedThisMonth() {
+        public boolean reserveSearch() {
             try {
-                return jdbc.sql("SELECT count(*) FROM barcode_web_cache WHERE looked_up_at >= date_trunc('month', now())")
-                        .query(Integer.class).single();
+                return RequestBudget.reserve(jdbc, "barcode_web",
+                        LocalDate.now(ZoneOffset.UTC).withDayOfMonth(1), MONTHLY_WEB_LIMIT);
             } catch (RuntimeException e) {
-                log.warn("No se pudo contar la caché web: {}", e.toString());
-                return MONTHLY_WEB_LIMIT;
+                log.warn("Barcode search budget unavailable");
+                return false;
             }
         }
 
@@ -349,6 +354,7 @@ public class BarcodeLookupController {
 
     private final WebSearch webSearch;
     private final WebCache webCache;
+    private final Map<String, CompletableFuture<Optional<RawProduct>>> searching = new ConcurrentHashMap<>();
 
     @Autowired
     public BarcodeLookupController(JdbcClient jdbc, ClientInfo clientInfo, GeoLocator geo,
@@ -408,7 +414,18 @@ public class BarcodeLookupController {
             return ResponseEntity.status(503).build();
         }
         if (raw.isEmpty() && webSearch != null && webCache != null) {
-            raw = webLookup(code);
+            try {
+                raw = webLookup(code);
+            } catch (IOException e) {
+                // A temporary failure must not become a 24-hour negative cache entry.
+                log.warn("Barcode web lookup unavailable");
+                BarcodeResponse missing = notFound(code);
+                logLookup(missing, http);
+                return ResponseEntity.ok(missing);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return ResponseEntity.status(503).build();
+            }
         }
         BarcodeResponse response = raw.map(p -> build(code, p)).orElseGet(() -> notFound(code));
         store(code, response);
@@ -417,24 +434,34 @@ public class BarcodeLookupController {
     }
 
     /** Busca en Google (SerpApi) un EAN desconocido; aciertos y fallos se guardan para no repetir nunca la consulta. */
-    private Optional<RawProduct> webLookup(String code) {
+    private Optional<RawProduct> webLookup(String code) throws IOException, InterruptedException {
         Optional<Optional<RawProduct>> known = webCache.get(code);
         if (known.isPresent()) {
             return known.get();
         }
-        if (webCache.usedThisMonth() >= MONTHLY_WEB_LIMIT) {
-            return Optional.empty();
+        var pending = new CompletableFuture<Optional<RawProduct>>();
+        var existing = searching.putIfAbsent(code, pending);
+        if (existing != null) {
+            try {
+                return existing.get();
+            } catch (ExecutionException e) {
+                throw new IOException("Web lookup failed", e.getCause());
+            }
         }
         try {
-            Optional<RawProduct> found = webSearch.search(code);
-            webCache.put(code, found);
+            known = webCache.get(code);
+            Optional<RawProduct> found = known.orElse(Optional.empty());
+            if (known.isEmpty() && webCache.reserveSearch()) {
+                found = webSearch.search(code);
+                webCache.put(code, found);
+            }
+            pending.complete(found);
             return found;
-        } catch (IOException e) {
-            log.warn("Búsqueda web no disponible: {}", e.getMessage());
-            return Optional.empty();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return Optional.empty();
+        } catch (IOException | InterruptedException | RuntimeException e) {
+            pending.completeExceptionally(e);
+            throw e;
+        } finally {
+            searching.remove(code, pending);
         }
     }
 

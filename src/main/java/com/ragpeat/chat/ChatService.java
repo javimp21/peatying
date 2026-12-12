@@ -191,7 +191,7 @@ public class ChatService {
         Map<Integer, Integer> renumber = seedPrevious(previousSources, sources);
         List<String> queries = new ArrayList<>();       // las búsquedas que pidió Claude (para el examen)
         int searches = 0;
-        long inputTokens = 0, outputTokens = 0;
+        AnswerUsage usage = new AnswerUsage(model, 0, 0, 0, 0);
 
         // Caché: las instrucciones (y la herramienta, que va antes) son iguales en todas las preguntas, así que
         // las marcamos para que la API las cobre mucho más baratas a partir de la segunda vez. El documento
@@ -254,8 +254,7 @@ public class ChatService {
 
         for (int turn = 1; turn <= MAX_TURNS; turn++) {
             Message response = streamTurn(request.build(), listener);
-            inputTokens += response.usage().inputTokens();
-            outputTokens += response.usage().outputTokens();
+            usage = usage.plus(response);
             log.info("Tokens -> entrada {} · caché leída {} · caché escrita {} · salida {} · fin {}",
                     response.usage().inputTokens(), response.usage().cacheReadInputTokens().orElse(0L),
                     response.usage().cacheCreationInputTokens().orElse(0L), response.usage().outputTokens(),
@@ -263,7 +262,7 @@ public class ChatService {
 
             if (response.stopReason().filter(StopReason.REFUSAL::equals).isPresent()) {
                 return new ChatAnswer("Lo siento, no puedo responder a esa pregunta.", new TreeMap<>(), searches,
-                        inputTokens, outputTokens);
+                        usage, List.of(), List.of());
             }
 
             // Guardamos la respuesta de Claude en el historial TAL CUAL (incluidos sus bloques internos).
@@ -280,7 +279,7 @@ public class ChatService {
                         .map(TextBlock::text)
                         .collect(Collectors.joining()), allowNegativeOpener));
                 listener.finish();
-                return new ChatAnswer(text, citedIn(text, sources), searches, inputTokens, outputTokens,
+                return new ChatAnswer(text, citedIn(text, sources), searches, usage,
                         List.copyOf(sources), List.copyOf(queries));
             }
 

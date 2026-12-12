@@ -221,8 +221,7 @@ public class ChatController {
                     .toList();
             // Solo guardamos el intercambio si ha salido bien.
             long messageId = conversations.saveExchange(conversationId, question, answer.text(),
-                    new AnswerMetrics(System.currentTimeMillis() - start,
-                            answer.inputTokens(), answer.outputTokens(), answer.searches()),
+                    new AnswerMetrics(System.currentTimeMillis() - start, answer.usage(), answer.searches()),
                     answer.citedSources().entrySet().stream()
                             .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().chunkId())),
                     fromSuggestion);

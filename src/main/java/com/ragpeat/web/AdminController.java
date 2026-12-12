@@ -42,9 +42,6 @@ import org.springframework.web.util.WebUtils;
 @RestController
 public class AdminController {
 
-    // Precios de Claude Haiku 5.5 en dólares por token (0,10 y 0,50 $ por millón), como en StatsCommand.
-    private static final double INPUT_PRICE = 0.10 / 1_000_000, OUTPUT_PRICE = 0.50 / 1_000_000;
-
     static final String SESSION_COOKIE = "rp_admin";
 
     private final JdbcClient jdbc;
@@ -149,7 +146,8 @@ public class AdminController {
         result.put("visits", jdbc.sql("""
                 SELECT v.day::text AS day, count(*) AS visitors,
                        (SELECT count(DISTINCT c.visitor_hash) FROM conversations c
-                         WHERE c.created_at::date = v.day AND NOT c.internal) AS askers
+                         WHERE c.created_at::date = v.day AND NOT c.internal
+                           AND EXISTS (SELECT 1 FROM chat_messages m WHERE m.conversation_id = c.id AND m.role = 'assistant')) AS askers
                 FROM page_views v
                 GROUP BY v.day ORDER BY v.day
                 """).query().listOfRows());
@@ -158,16 +156,14 @@ public class AdminController {
                        count(DISTINCT c.id) AS conversations,
                        count(*) FILTER (WHERE m.role = 'user') AS questions,
                        round(avg(m.latency_ms) / 1000.0, 1) AS seconds,
-                       coalesce(sum(m.input_tokens), 0) AS input_tokens,
-                       coalesce(sum(m.output_tokens), 0) AS output_tokens
+                       coalesce(sum(m.cache_read_tokens), 0) AS cache_read_tokens,
+                       coalesce(sum(m.cache_write_tokens), 0) AS cache_write_tokens,
+                       coalesce(sum(coalesce(m.answer_cost_usd,
+                           (coalesce(m.input_tokens,0)*0.10 + coalesce(m.output_tokens,0)*0.50)/1000000)),0) AS cost
                 FROM conversations c JOIN chat_messages m ON m.conversation_id = c.id
                 WHERE NOT c.internal
                 GROUP BY 1 ORDER BY 1
                 """).query().listOfRows();
-        for (Map<String, Object> d : daily) {
-            d.put("cost", ((Number) d.remove("input_tokens")).longValue() * INPUT_PRICE
-                    + ((Number) d.remove("output_tokens")).longValue() * OUTPUT_PRICE);
-        }
         result.put("daily", daily);
         result.put("referrers", jdbc.sql("""
                 SELECT coalesce(referrer, 'directo') AS origin, count(*) AS visitors
@@ -211,6 +207,7 @@ public class AdminController {
                                WHERE c.visitor_hash = v.visitor_hash
                                  AND c.created_at::date = v.day
                                  AND NOT c.internal
+                                 AND EXISTS (SELECT 1 FROM chat_messages m WHERE m.conversation_id = c.id AND m.role = 'assistant')
                            ) AS asked
                     FROM page_views v
                     WHERE v.entry_section IS NOT NULL
@@ -239,6 +236,35 @@ public class AdminController {
                 FROM scoped
                 GROUP BY ord, scope
                 ORDER BY ord
+                """).query().listOfRows());
+        result.put("scannerFunnel", jdbc.sql("""
+                SELECT day::text AS day, entry_section, device,
+                       CASE WHEN referrer IN ('chatgpt.com','chatgpt','openai.com','chat.openai.com') THEN 'chatgpt'
+                            WHEN referrer IN ('perplexity.ai','perplexity') THEN 'perplexity'
+                            WHEN referrer IN ('claude.ai','claude') THEN 'claude'
+                            WHEN referrer LIKE 'google.%' OR referrer = 'google' THEN 'google'
+                            WHEN referrer IS NULL THEN 'direct'
+                            ELSE 'other' END AS channel,
+                       count(*) AS visitors, count(*) FILTER (WHERE saw_shop) AS guide_visitors,
+                       count(*) FILTER (WHERE scanner_opened) AS opened,
+                       count(*) FILTER (WHERE scanner_camera_failed) AS camera_failed,
+                       count(*) FILTER (WHERE scanner_attempted) AS attempted,
+                       count(*) FILTER (WHERE scanner_camera_useful OR scanner_manual_useful) AS useful,
+                       count(*) FILTER (WHERE scanner_camera_useful) AS camera_useful,
+                       count(*) FILTER (WHERE scanner_manual_useful) AS manual_useful,
+                       count(*) FILTER (WHERE scanner_unresolved) AS unresolved,
+                       count(*) FILTER (WHERE scanner_error) AS errors,
+                       count(*) FILTER (WHERE scanner_repeated) AS repeated
+                FROM page_views
+                WHERE scanner_opened IS NOT NULL AND day >= CURRENT_DATE - 29
+                GROUP BY day, entry_section, device, channel ORDER BY day DESC
+                """).query().listOfRows());
+        result.put("scannerGaps", jdbc.sql("""
+                SELECT code, max(product_name) AS product_name, count(*) AS attempts,
+                       count(DISTINCT scanned_at::date) AS days
+                FROM barcode_scans WHERE scanned_at >= now() - interval '30 days'
+                GROUP BY code HAVING bool_and(verdict IN ('unknown','not_found'))
+                ORDER BY days DESC, attempts DESC, code LIMIT 30
                 """).query().listOfRows());
         result.put("barcodeScansTotal", jdbc.sql("SELECT count(*) FROM barcode_scans").query(Long.class).single());
         result.put("barcodeScansByVerdict", jdbc.sql(

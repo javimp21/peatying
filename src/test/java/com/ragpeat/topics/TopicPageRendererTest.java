@@ -22,6 +22,28 @@ class TopicPageRendererTest {
     }
 
     @Test
+    void foodTopicsOfferALocalizedScanAndKeepTheChatButUnrelatedTopicsDoNotPromoteShopping() {
+        var renderer = new TopicPageRenderer(json);
+        String es = renderer.page(page("aceites-vegetales", "Aceites"), TopicPageRenderer.ES, null, List.of());
+        String en = renderer.page(page("vegetable-oils", "Oils"), TopicPageRenderer.EN, null, List.of());
+        assertThat(es).containsOnlyOnce("href=\"/productos?escanear=1\"").containsOnlyOnce("class=\"topic-ask\"")
+                .contains("aceites de semillas");
+        assertThat(en).containsOnlyOnce("href=\"/en/products?scan=1\"").containsOnlyOnce("class=\"topic-ask\"")
+                .contains("seed oils");
+        assertThat(renderer.page(page("aspirina", "Aspirina"), TopicPageRenderer.ES, null, List.of()))
+                .doesNotContain("scan-callout").contains("class=\"topic-ask\"");
+    }
+
+    @Test
+    void rerenderPreservesShoppingGuideDiscovery() {
+        var renderer = new TopicPageRenderer(json);
+        assertThat(renderer.index(List.of(), TopicPageRenderer.ES, "/en/topics")).contains("href=\"/productos\"");
+        assertThat(renderer.index(List.of(), TopicPageRenderer.EN, "/temas")).contains("href=\"/en/products\"");
+        assertThat(renderer.sitemap(List.of(), List.of()))
+                .contains("https://peatying.com/en/products</loc>", "https://peatying.com/productos</loc>");
+    }
+
+    @Test
     void laPaginaEnlazaASusTemasRelacionados_yCuentaLaVisita() {
         String html = new TopicPageRenderer(json).page(page("azucar", "Ray Peat y el azúcar"), TopicPageRenderer.ES, null,
                 List.of(page("dieta", "La dieta de Ray Peat")));

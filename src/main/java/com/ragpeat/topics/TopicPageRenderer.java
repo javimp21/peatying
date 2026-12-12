@@ -5,10 +5,13 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -121,9 +124,21 @@ public class TopicPageRenderer {
         body.append("<p class=\"topic-crumbs\"><a href=\"").append(t.base()).append("\">").append(t.crumbs()).append("</a> · Ray Peat</p>\n");
         body.append("<h1>").append(esc(p.title())).append("</h1>\n");
         body.append("<p class=\"topic-intro\">").append(cites(p.intro())).append("</p>\n");
-        body.append(askBox(p.question(), t));
+        String scanPrompt = scanPrompt(p.slug());
+        if (scanPrompt == null) {
+            body.append(askBox(p.question(), t));
+        } else {
+            body.append("<aside class=\"scan-callout\"><p><strong>").append(esc(scanPrompt)).append("</strong></p>")
+                    .append("<a class=\"scan-link\" href=\"").append(t == ES ? "/productos?escanear=1" : "/en/products?scan=1")
+                    .append("\">").append(t == ES ? "Escanear un producto" : "Scan a product").append("</a></aside>\n");
+        }
+        var anchors = new HashSet<String>();
         for (Section s : p.sections()) {
-            body.append("<h2>").append(esc(s.heading())).append("</h2>\n");
+            String stem = Normalizer.normalize(s.heading(), Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
+                    .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+            String anchor = "section-" + stem;
+            for (int suffix = 2; !anchors.add(anchor); suffix++) anchor = "section-" + stem + "-" + suffix;
+            body.append("<h2 id=\"").append(anchor).append("\">").append(esc(s.heading())).append("</h2>\n");
             for (String paragraph : s.paragraphs()) {
                 body.append("<p>").append(cites(paragraph)).append("</p>\n");
             }
@@ -161,8 +176,15 @@ public class TopicPageRenderer {
         article.put("description", p.description());
         article.put("inLanguage", t.code());
         article.put("url", url);
-        article.put("about", ordered("@type", "Person", "name", "Ray Peat"));
-        article.put("publisher", ordered("@type", "Organization", "name", "Ray Peat Chatbot", "url", SITE + t.home()));
+        article.put("about", ordered("@type", "Person", "@id", SITE + "/about#ray-peat", "name", "Ray Peat"));
+        article.put("publisher", ordered("@type", "Organization", "@id", SITE + "/#project",
+                "name", "Ray Peat Chatbot", "alternateName", "Peatying", "url", SITE + "/"));
+        article.put("author", ordered("@id", SITE + "/#project"));
+        article.put("citation", p.sources().stream().map(s -> ordered("@type", switch (s.type()) {
+            case "book" -> "Book";
+            case "interview" -> "AudioObject";
+            default -> "Article";
+        }, "name", s.title(), "url", s.url().split("#", 2)[0])).toList());
         List<Map<String, Object>> questions = new ArrayList<>();
         for (Faq f : p.faq()) {
             questions.add(ordered("@type", "Question", "name", f.q(),
@@ -195,6 +217,37 @@ public class TopicPageRenderer {
         return ordered("@type", "ListItem", "position", position, "name", name, "item", url);
     }
 
+    // Only offer checks the ingredient filter actually performs, not health or nutrient estimates.
+    private static String scanPrompt(String slug) {
+        return switch (slug) {
+            case "aceites-vegetales" -> "¿Tu comida lleva aceites de semillas?";
+            case "vegetable-oils" -> "Does your food contain seed oils?";
+            case "leche-calcio" -> "¿Tu yogur lleva gomas o carragenanos?";
+            case "milk-calcium" -> "Does your yogurt contain gums or carrageenan?";
+            case "azucar" -> "¿Tu refresco lleva edulcorantes artificiales?";
+            case "sugar" -> "Does your soft drink contain artificial sweeteners?";
+            case "cafe" -> "¿Tu café listo para tomar lleva espesantes?";
+            case "coffee" -> "Does your ready-to-drink coffee contain thickeners?";
+            case "gelatina" -> "¿Tu gelatina lleva edulcorantes artificiales?";
+            case "gelatin" -> "Does your gelatin dessert contain artificial sweeteners?";
+            case "aceite-de-coco" -> "¿Tus galletas llevan también aceite de girasol o de palma?";
+            case "coconut-oil" -> "Do your cookies also contain sunflower or palm oil?";
+            case "proteina-carne" -> "¿Tu fiambre lleva nitritos o fosfatos?";
+            case "protein-meat" -> "Does your deli meat contain nitrites or phosphates?";
+            case "almidon-cereales" -> "¿Tu pan de molde lleva aceites de semillas?";
+            case "starch-grains" -> "Does your sliced bread contain seed oils?";
+            case "fruta-zumo-naranja" -> "¿Tu bebida de fruta lleva edulcorantes o conservantes?";
+            case "fruit-orange-juice" -> "Does your fruit drink contain sweeteners or preservatives?";
+            case "zanahoria-cruda" -> "¿El aliño de tu ensalada lleva aceite de girasol?";
+            case "raw-carrot" -> "Does your salad dressing contain sunflower oil?";
+            case "hierro" -> "¿Tus cereales llevan hierro añadido?";
+            case "iron" -> "Does your cereal contain added iron?";
+            case "dieta" -> "¿Qué productos de tu cesta llevan aceites de semillas o gomas?";
+            case "diet" -> "Which groceries in your cart contain seed oils or gums?";
+            default -> null;
+        };
+    }
+
     /** El botón que lleva al chat con la pregunta ya escrita (no se envía sola: la persona decide). */
     private String askBox(String question, Lang t) {
         String href = t.home() + "?q=" + URLEncoder.encode(question, StandardCharsets.UTF_8);
@@ -224,7 +277,8 @@ public class TopicPageRenderer {
                 <!-- Lo genera TopicsCommand (comando "topics"): las páginas que queremos que aparezcan en Google. -->
                 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
                 """);
-        List<String> urls = new ArrayList<>(List.of("/", "/about", "/temas", "/productos", "/como-funciona", "/privacidad", "/en", "/en/about", "/en/how-it-works", "/en/privacy"));
+        List<String> urls = new ArrayList<>(List.of("/", "/about", "/temas", "/productos", "/en/products",
+                "/como-funciona", "/privacidad", "/en", "/en/about", "/en/how-it-works", "/en/privacy"));
         pages.forEach(p -> urls.add(ES.base() + "/" + p.slug()));
         if (!english.isEmpty()) {
             urls.add(EN.base());
@@ -289,6 +343,12 @@ public class TopicPageRenderer {
             switcher = "        <a class=\"ghost\" href=\"" + esc(otherPath) + "\" hreflang=\"" + other + "\" lang=\"" + other
                     + "\">" + other.toUpperCase() + "</a>\n";
         }
+        String guide = "";
+        if (url.equals(SITE + t.base())) {
+            guide = t == ES
+                    ? "        <a class=\"ghost\" href=\"/productos\"><span class=\"wide-only\">Guía de compra</span><span class=\"narrow-only\">Súper</span></a>\n"
+                    : "        <a class=\"ghost\" href=\"/en/products\"><span class=\"wide-only\">Shopping guide</span><span class=\"narrow-only\">Shop</span></a>\n";
+        }
         return """
                 <!doctype html>
                 <html lang="%6$s">
@@ -319,7 +379,7 @@ public class TopicPageRenderer {
                       <a href="%9$s" class="wordmark" aria-label="Ray Peat Chatbot"><img src="/img/logo.png" alt="" class="logo" width="30" height="30"><span class="wordmark-name">Ray Peat</span></a>
                       <nav class="actions">
                 %12$s        <a class="ghost" href="%10$s">%11$s</a>
-                        <a class="ghost" href="%9$s">%13$s</a>
+                %14$s        <a class="ghost" href="%9$s">%13$s</a>
                       </nav>
                     </header>
                     <main class="topic">
@@ -328,7 +388,7 @@ public class TopicPageRenderer {
                 </body>
                 </html>
                 """.formatted(esc(title), esc(description), esc(url), structured, body, t.code(), t.locale(), alternates,
-                t.home(), t.base(), t.topics(), switcher, t.toChat());
+                t.home(), t.base(), t.topics(), switcher, t.toChat(), guide);
     }
 
     /** Escapa el texto y convierte cada [n] en un enlace a su fuente de la lista final. */

@@ -12,7 +12,11 @@ public record Interview(String slug, String title, String url, List<Section> sec
     public record Section(String heading, List<Turn> turns) {}
 
     /** Un turno de palabra: quién habla y qué dice (sus párrafos, separados por línea en blanco). */
-    public record Turn(String speaker, String text) {
+    public record Turn(String speaker, String text, Double startSeconds) {
+
+        public Turn(String speaker, String text) {
+            this(speaker, text, null);
+        }
 
         public boolean isPeat() {
             return PEAT.equals(speaker);

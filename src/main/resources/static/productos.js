@@ -579,15 +579,17 @@ function syncSaveUI() {
   els.listCount.textContent = savedCodes.size ? String(savedCodes.size) : "";
 }
 
-let shopActionSent = false;
+const shopEvents = new Set();
 
-function markShopUsed() {
-  if (shopActionSent) return;
-  shopActionSent = true;
+function markShopUsed(event = "used") {
+  if (shopEvents.has(event)) return;
   try {
     if (new URLSearchParams(location.search).has("interno") || localStorage.getItem("rp-internal") === "1") return;
   } catch (e) { /* sin almacenamiento: se cuenta */ }
-  fetch("/api/visit/shop-action", { method: "POST", keepalive: true }).catch(() => {});
+  shopEvents.add(event);
+  shopEvents.add("used");
+  fetch(`/api/visit/shop-action?event=${event}`, { method: "POST", keepalive: true })
+    .catch(() => shopEvents.delete(event));
 }
 
 function toggleSaved(code) {
@@ -635,15 +637,15 @@ function confirmButton(p) {
   return button;
 }
 
-function openDialog(group, initialVariantIndex = 0) {
+function openDialog(group, initialVariantIndex = 0, fromScanner = false) {
   markShopUsed();
   els.dialogCat.textContent = group.category.name;
-  renderDialogVariant(group, initialVariantIndex);
+  renderDialogVariant(group, initialVariantIndex, fromScanner);
   document.body.classList.add("shop-locked");
   els.dialog.showModal();
 }
 
-function renderDialogVariant(group, variantIndex) {
+function renderDialogVariant(group, variantIndex, fromScanner) {
   const hasVariants = (group.variants || []).length > 1;
   const p = { category: group.category, ...(hasVariants ? group.variants[variantIndex] : group) };
   if (p.category.id === "libros") els.dialogBadge.replaceChildren();
@@ -669,7 +671,7 @@ function renderDialogVariant(group, variantIndex) {
       const tab = el("button", null, v.label);
       tab.type = "button";
       tab.setAttribute("aria-pressed", String(index === variantIndex));
-      tab.addEventListener("click", () => renderDialogVariant(group, index));
+      tab.addEventListener("click", () => renderDialogVariant(group, index, fromScanner));
       tabs.append(tab);
     });
     body.push(tabs);
@@ -727,31 +729,37 @@ function renderDialogVariant(group, variantIndex) {
   els.dialogBody.replaceChildren(...body);
   els.dialogBody.scrollTop = 0;
 
-  const foot = [];
+  const actions = el("div", "shop-scan-actions");
+  const foot = fromScanner ? actions : els.dialogFoot;
+  els.dialogFoot.replaceChildren();
   const link = externalLink(p);
-  if (link) {
-    const a = el("a", link.cls, link.text);
-    a.href = link.href;
-    a.target = "_blank";
-    a.rel = link.rel;
-    foot.push(a);
-  }
   const report = el("button", "shop-clear shop-dialog-report", "¿Ya no está o cambió?");
   report.type = "button";
   report.addEventListener("click", () => {
     els.dialog.addEventListener("close", () => openSuggest("remove", { product: p.name, store: (p.stores || []).join(", ") }), { once: true });
     els.dialog.close();
   });
-  foot.unshift(report);
-  const extras = [];
-  if (p.category.id !== "libros") extras.push(confirmButton(p));
-  extras.push(saveButton(group.code));
-  foot.splice(1, 0, ...extras);
-  const close = el("button", "shop-btn", "Cerrar");
-  close.type = "button";
-  close.addEventListener("click", () => els.dialog.close());
-  foot.push(close);
-  els.dialogFoot.replaceChildren(...foot);
+  foot.append(report);
+  if (p.category.id !== "libros") foot.append(confirmButton(p));
+  els.dialogFoot.append(saveButton(group.code));
+  if (link) {
+    const a = el("a", link.cls, link.text);
+    a.href = link.href;
+    a.target = "_blank";
+    a.rel = link.rel;
+    foot.append(a);
+  }
+  if (fromScanner) {
+    // Keep the next scan in reach even when the ingredient list is long.
+    els.dialogBody.append(actions);
+    const next = actionButton("Escanear otro", "shop-btn shop-btn--accent shop-scan-next", () => {
+      els.dialog.addEventListener("close", openScanner, { once: true });
+      els.dialog.close();
+    });
+    els.dialogFoot.append(next);
+  } else {
+    els.dialogFoot.append(actionButton("Cerrar", "shop-btn", () => els.dialog.close()));
+  }
   syncSaveUI();
 }
 
@@ -1149,9 +1157,52 @@ const scan = {
   form: document.getElementById("shop-scan-manual"),
   code: document.getElementById("shop-scan-code"),
   result: document.getElementById("shop-scan-result"),
+  foot: document.getElementById("shop-scan-foot"),
+  body: document.querySelector("#shop-scan-dialog .shop-dialog-body"),
 };
+const scanPath = BASE_PATH + (EN ? "?scan=1" : "?escanear=1");
+const shortcut = document.getElementById("scan-shortcut");
+const shortcutHelp = document.getElementById("scan-shortcut-help");
+const install = document.getElementById("scan-install");
+const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const android = /Android/.test(navigator.userAgent);
+document.getElementById("scan-ios").hidden = !ios;
+document.getElementById("scan-android").hidden = !android;
+shortcut.hidden = installed || (!ios && !android);
+
+// Only offer the native prompt if the browser has made one available.
+let installPrompt;
+window.addEventListener("beforeinstallprompt", (event) => {
+  if (installed) return;
+  event.preventDefault();
+  installPrompt = event;
+  shortcut.hidden = false;
+  shortcutHelp.hidden = true;
+  install.hidden = false;
+});
+install.addEventListener("click", async () => {
+  if (!installPrompt) return;
+  const prompt = installPrompt;
+  installPrompt = null;
+  install.hidden = true;
+  try {
+    await prompt.prompt();
+    if ((await prompt.userChoice).outcome === "accepted") {
+      shortcut.hidden = true;
+      return;
+    }
+  } catch (e) { /* The browser can withdraw the prompt. */ }
+  shortcutHelp.hidden = false;
+  shortcut.hidden = !ios && !android;
+});
+window.addEventListener("appinstalled", () => { shortcut.hidden = true; });
+
 let scanLoop = false;
 let scanBusy = false;
+let cameraGeneration = 0;
+let pendingLookup = null;
+let firstScannedCode = null;
 let scanFrame = 0;
 let scanTimer = 0;
 let zxingReader = null;
@@ -1159,6 +1210,8 @@ let zxingPromise = null;
 let lastCameraCode = "";
 let lastCameraAt = 0;
 let cameraHits = 0;
+let previousCameraCode = "";
+let ignorePreviousUntil = 0;
 
 function resetCameraConsensus() {
   lastCameraCode = "";
@@ -1179,6 +1232,7 @@ function validGtin(code) {
 async function acceptCameraRead(raw) {
   const code = String(raw || "").replace(/[\s-]/g, "");
   if (!validGtin(code)) return false;
+  if (code === previousCameraCode && Date.now() < ignorePreviousUntil) return false;
   if (code === lastCameraCode && Date.now() - lastCameraAt < 1500) cameraHits += 1;
   else {
     lastCameraCode = code;
@@ -1186,7 +1240,7 @@ async function acceptCameraRead(raw) {
   }
   lastCameraAt = Date.now();
   if (cameraHits < 2) return false;
-  return handleScannedCode(code);
+  return handleScannedCode(code, "camera");
 }
 
 function scanStatus(message) {
@@ -1197,9 +1251,13 @@ function scanStatus(message) {
 function clearScanResult() {
   scan.result.replaceChildren();
   scan.result.hidden = true;
+  scan.foot.hidden = true;
+  scan.body.scrollTop = 0;
+  shortcutHelp.open = false;
 }
 
 function stopScannerCamera() {
+  cameraGeneration++;
   scanLoop = false;
   resetCameraConsensus();
   if (scanFrame) cancelAnimationFrame(scanFrame);
@@ -1240,6 +1298,7 @@ async function nativeDetector() {
 }
 
 function cameraFailed() {
+  markShopUsed("camera_failed");
   stopScannerCamera();
   scan.stage.hidden = true;
   scanStatus("No se pudo abrir la cámara. Puedes escribir el código de barras abajo.");
@@ -1286,30 +1345,32 @@ function captureScanCanvas() {
   return scanCanvas;
 }
 
-function detectWithNative(detector) {
+function detectWithNative(detector, generation) {
   const tick = async () => {
-    if (!scanLoop) return;
+    if (!scanLoop || generation !== cameraGeneration) return;
     try {
       const canvas = captureScanCanvas();
       let found = canvas ? await detector.detect(canvas) : [];
-      if (!found.length) found = await detector.detect(scan.video);
-      if (found.length && scanLoop && (await acceptCameraRead(found[0].rawValue))) return;
+      if (!found.length && generation === cameraGeneration) found = await detector.detect(scan.video);
+      if (found.length && generation === cameraGeneration && (await acceptCameraRead(found[0].rawValue))) return;
     } catch (e) { /* fotograma sin código: seguimos */ }
+    if (generation !== cameraGeneration) return;
     scanTimer = setTimeout(() => { scanFrame = requestAnimationFrame(tick); }, 150);
   };
   scanFrame = requestAnimationFrame(tick);
 }
 
-async function detectWithZxing() {
+async function detectWithZxing(generation) {
   try {
     const ZXing = await loadZxing();
+    if (generation !== cameraGeneration) return;
     const formats = [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E];
     const hints = new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS, formats], [ZXing.DecodeHintType.TRY_HARDER, true]]);
     const reader = new ZXing.MultiFormatReader();
     reader.setHints(hints);
     zxingReader = reader;
     const tick = async () => {
-      if (!scanLoop) return;
+      if (!scanLoop || generation !== cameraGeneration) return;
       try {
         const canvas = captureScanCanvas();
         if (canvas) {
@@ -1324,11 +1385,12 @@ async function detectWithZxing() {
     };
     scanFrame = requestAnimationFrame(tick);
   } catch (e) {
-    cameraFailed();
+    if (generation === cameraGeneration) cameraFailed();
   }
 }
 
 async function startScannerCamera() {
+  const generation = ++cameraGeneration;
   scan.stage.hidden = false;
   scanStatus("Apunta al código de barras…");
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return cameraFailed();
@@ -1339,9 +1401,10 @@ async function startScannerCamera() {
       audio: false,
     });
   } catch (e) {
-    return cameraFailed();
+    if (generation === cameraGeneration && scan.dialog.open) cameraFailed();
+    return;
   }
-  if (!scan.dialog.open) {
+  if (!scan.dialog.open || generation !== cameraGeneration) {
     for (const track of stream.getTracks()) track.stop();
     return;
   }
@@ -1356,20 +1419,22 @@ async function startScannerCamera() {
   if (!scan.dialog.open || scan.video.srcObject !== stream) return;
   scanLoop = true;
   const detector = await nativeDetector();
-  if (detector) detectWithNative(detector);
-  else await detectWithZxing();
+  if (generation !== cameraGeneration || !scan.dialog.open) return;
+  // Give the shopper a moment to move the previous package out of frame.
+  ignorePreviousUntil = Date.now() + 1500;
+  if (detector) detectWithNative(detector, generation);
+  else await detectWithZxing(generation);
 }
 
 function openScanner() {
-  markShopUsed();
-  clearScanResult();
-  scanStatus("");
-  scan.code.value = "";
-  scanBusy = false;
-  resetCameraConsensus();
+  if (scan.dialog.open) return;
+  markShopUsed("opened");
+  // A manual Home Screen shortcut saves the current URL, not necessarily the manifest's start_url.
+  history.replaceState(null, "", scanPath);
   document.body.classList.add("shop-locked");
+  clearScanResult();
   scan.dialog.showModal();
-  startScannerCamera();
+  scanAgain();
 }
 
 function closeScannerThen(next) {
@@ -1386,7 +1451,7 @@ function findLocalProduct(code) {
   return null;
 }
 
-function scanButton(label, cls, onClick) {
+function actionButton(label, cls, onClick) {
   const button = el("button", cls, label);
   button.type = "button";
   button.addEventListener("click", onClick);
@@ -1394,10 +1459,11 @@ function scanButton(label, cls, onClick) {
 }
 
 function scanAgain() {
+  scanBusy = false;
   resetCameraConsensus();
   clearScanResult();
-  scanStatus("");
   scan.code.value = "";
+  document.getElementById("shop-scan-close").focus({ preventScroll: true });
   startScannerCamera();
 }
 
@@ -1413,16 +1479,16 @@ function showScanResult(nodes) {
   scan.stage.hidden = true;
   scan.result.replaceChildren(...nodes);
   scan.result.hidden = false;
+  scan.foot.hidden = false;
+  scan.body.scrollTop = 0;
+  scan.foot.querySelector("button").focus({ preventScroll: true });
 }
 
 function renderScanMessage(code, message, data) {
   showScanResult([
     el("p", "shop-scan-note", message),
-    el("div", "shop-scan-actions"),
+    actionButton("Proponerlo a mano →", "shop-clear", () => proposeFromScan(code, data)),
   ]);
-  const actions = scan.result.lastChild;
-  actions.append(scanButton("Proponerlo a mano →", "shop-btn shop-btn--solid shop-btn--small", () => proposeFromScan(code, data)),
-    scanButton("Escanear otro", "shop-btn shop-btn--small", scanAgain));
 }
 
 function renderScanResult(code, data) {
@@ -1459,19 +1525,12 @@ function renderScanResult(code, data) {
     a.rel = "noopener";
     nodes.push(a);
   }
-  const actions = el("div", "shop-scan-actions");
-  if (avoid) {
-    actions.append(scanButton("Escanear otro", "shop-btn shop-btn--small", scanAgain),
-      scanButton("¿Cambió la etiqueta? Proponer", "shop-clear", () => proposeFromScan(code, data)));
-  } else {
-    actions.append(scanButton("Proponer para la guía →", "shop-btn shop-btn--solid shop-btn--small", () => proposeFromScan(code, data)),
-      scanButton("Escanear otro", "shop-btn shop-btn--small", scanAgain));
-  }
-  nodes.push(actions);
+  nodes.push(actionButton(avoid ? "¿Cambió la etiqueta? Proponer" : "Proponer para la guía →",
+    "shop-clear", () => proposeFromScan(code, data)));
   showScanResult(nodes);
 }
 
-async function handleScannedCode(raw) {
+async function handleScannedCode(raw, method = "manual") {
   if (scanBusy) return false;
   const code = String(raw || "").replace(/[\s-]/g, "");
   scan.code.value = code;
@@ -1480,7 +1539,17 @@ async function handleScannedCode(raw) {
     return false;
   }
   scanBusy = true;
+  if (method === "camera") previousCameraCode = code;
+  markShopUsed("attempted");
+  if (firstScannedCode === null) firstScannedCode = code;
+  else if (firstScannedCode !== code) markShopUsed("repeated");
   stopScannerCamera();
+  scan.stage.hidden = true;
+  clearScanResult();
+  scanStatus(`Buscando código ${code}…`);
+  const generation = cameraGeneration;
+  await catalogReady;
+  if (generation !== cameraGeneration || !scan.dialog.open) return true;
   const local = findLocalProduct(code);
   if (local) {
     scanBusy = false;
@@ -1491,26 +1560,41 @@ async function handleScannedCode(raw) {
       body: JSON.stringify({ code, name: hit.name || local.product.name, brand: (local.product.brands || [])[0] || "", store: (local.product.stores || [])[0] || "" }),
       keepalive: true,
     }).catch(() => {});
-    closeScannerThen(() => openDialog(local.product, local.index));
+    closeScannerThen(() => {
+      openDialog(local.product, local.index, true);
+      markShopUsed(`${method}_useful`);
+    });
     return true;
   }
-  scan.stage.hidden = true;
-  clearScanResult();
-  scanStatus(`Buscando código ${code}…`);
+  const request = new AbortController();
+  pendingLookup = request;
   try {
-    const response = await fetch(`/api/barcode/${code}`);
+    const response = await fetch(`/api/barcode/${code}`, { signal: request.signal });
+    if (request.signal.aborted || !scan.dialog.open) return true;
+    if (!response.ok) markShopUsed("error");
     if (response.status === 429) renderScanMessage(code, "Has consultado muchos códigos seguidos. Prueba dentro de un rato o proponlo a mano.", null);
     else if (!response.ok) renderScanMessage(code, "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.", null);
-    else renderScanResult(code, await response.json());
+    else {
+      const data = await response.json();
+      if (request.signal.aborted || !scan.dialog.open) return true;
+      renderScanResult(code, data);
+      markShopUsed(data.found && ["clean_candidate", "avoid"].includes(data.verdict) ? `${method}_useful` : "unresolved");
+    }
   } catch (e) {
+    if (request.signal.aborted || !scan.dialog.open) return true;
+    markShopUsed("error");
     renderScanMessage(code, "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.", null);
   } finally {
-    scanBusy = false;
+    if (pendingLookup === request) {
+      pendingLookup = null;
+      scanBusy = false;
+    }
   }
   return true;
 }
 
 document.getElementById("shop-scan-open").addEventListener("click", openScanner);
+scan.foot.querySelector("button").addEventListener("click", scanAgain);
 document.getElementById("sg-scan-btn").addEventListener("click", () => {
   suggest.dialog.addEventListener("close", openScanner, { once: true });
   suggest.dialog.close();
@@ -1518,7 +1602,10 @@ document.getElementById("sg-scan-btn").addEventListener("click", () => {
 document.getElementById("shop-scan-close").addEventListener("click", () => scan.dialog.close());
 scan.dialog.addEventListener("click", (e) => { if (e.target === scan.dialog) scan.dialog.close(); });
 scan.dialog.addEventListener("close", () => {
+  pendingLookup?.abort();
+  pendingLookup = null;
   stopScannerCamera();
+  updateUrl();
   document.body.classList.remove("shop-locked");
 });
 scan.form.addEventListener("submit", (event) => {
@@ -1542,6 +1629,7 @@ function hasFilters() {
 }
 
 function updateUrl() {
+  if (scan.dialog.open) return;
   const params = new URLSearchParams();
   if (filters.cat) params.set("cat", filters.cat);
   if (filters.super) params.set("super", filters.super);
@@ -1820,8 +1908,7 @@ function buildControls() {
   els.more.addEventListener("click", renderChunk);
 }
 
-function readInitialFilters() {
-  const params = new URLSearchParams(location.search);
+function readInitialFilters(params) {
   const cat = params.get("cat") || "";
   filters.cat = catalog.categories.some((c) => c.id === cat) ? cat : "";
   const store = params.get("super") || "";
@@ -1839,9 +1926,9 @@ function readInitialFilters() {
   }
 }
 
-async function init() {
+async function init(query) {
   try {
-    const response = await fetch("/productos/catalogo-es.json");
+    const response = await fetch("/productos/catalogo-es.json", { signal: AbortSignal.timeout?.(10000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     catalog = await response.json();
     if (EN) {
@@ -1871,13 +1958,10 @@ async function init() {
     sgEl("sg-known-stores").append(chip);
   }
   buildControls();
-  readInitialFilters();
-  const query = new URLSearchParams(location.search);
-  const autoScan = query.get("escanear") === "1" || query.get("scan") === "1";
+  readInitialFilters(query);
   const autoVote = query.get("vote") === "1" || query.get("votar") === "1";
   applyFilters();
-  if (autoScan) openScanner();
-  else if (autoVote && !rememberedCountry()) {
+  if (!autoScan && autoVote && !rememberedCountry()) {
     country.open.click();
   }
   const fab = document.getElementById("shop-scan-fab");
@@ -1885,7 +1969,10 @@ async function init() {
   new IntersectionObserver(([entry]) => { fab.hidden = entry.isIntersecting; }).observe(document.getElementById("shop-scan-open"));
 }
 
-init();
+const initialQuery = new URLSearchParams(location.search);
+const autoScan = initialQuery.get("escanear") === "1" || initialQuery.get("scan") === "1";
+const catalogReady = init(initialQuery);
+if (autoScan) openScanner();
 
 const shopSidebar = document.querySelector(".shop-sidebar");
 const desktopLayout = window.matchMedia("(min-width: 960px)");

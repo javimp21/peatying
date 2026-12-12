@@ -18,7 +18,7 @@ class InterviewChunkerTest {
     void convierteElEpisodio_conNombresDeHablanteYTitulo() {
         Episode episode = new Episode("kmud-081201-cholesterol", "Ask the Herb Doctor (KMUD)", "2008-12-01",
                 "Cholesterol is an important molecule", "https://example.com/a.mp3", List.of(
-                new EpisodeTurn("HOST", 0, "What about cholesterol?"),
+                new EpisodeTurn("HOST", 0.0, "What about cholesterol?"),
                 new EpisodeTurn("PEAT", 12.5, " It is protective. ")));
 
         Interview interview = InterviewFileStore.toInterview(episode);
@@ -30,6 +30,7 @@ class InterviewChunkerTest {
         assertThat(turns.get(0).speaker()).isEqualTo("Host");
         assertThat(turns.get(1).isPeat()).isTrue();
         assertThat(turns.get(1).text()).isEqualTo("It is protective.");
+        assertThat(turns.get(1).startSeconds()).isEqualTo(12.5);
     }
 
     @Test

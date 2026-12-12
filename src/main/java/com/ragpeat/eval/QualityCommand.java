@@ -58,12 +58,15 @@ public class QualityCommand implements CommandLineRunner {
     record QualityQuestion(String id, List<String> previous, List<Turn> history, Map<Integer, String> historySources,
                            String question, String expect) {}
 
+    record Attribution(String claim, List<Integer> citations, Judge.Verdict verdict) {}
+
     record Review(@JsonPropertyDescription("1 a 5: ¿responde a lo que la persona quiere?") int answers,
                   @JsonPropertyDescription("Partes que no ayudan a responder a esta pregunta") List<String> offTopic,
                   @JsonPropertyDescription("Avisos o aclaraciones innecesarias") List<String> needlessCaveats,
                   boolean formatOk,
                   String formatNote,
                   @JsonPropertyDescription("Lo atribuido a Peat que no está en los fragmentos citados") List<String> unsupported,
+                  List<Attribution> attributions,
                   @JsonPropertyDescription("Nota global de 1 a 10") int score,
                   String comment) {}
 
@@ -71,7 +74,8 @@ public class QualityCommand implements CommandLineRunner {
     record Seen(int number, String slug, String content) {}
 
     record Result(QualityQuestion question, String answer, Review review, List<String> queries, List<Seen> seen,
-                  long inputTokens, long outputTokens, long millis) {}
+                  long inputTokens, long outputTokens, long cacheReadTokens, long cacheWriteTokens,
+                  double estimatedUsd, long millis) {}
 
     private final ChatService chatService;
     private final SearchService searchService;
@@ -188,8 +192,9 @@ public class QualityCommand implements CommandLineRunner {
 
         List<Seen> seen = java.util.stream.IntStream.range(0, answer.seen().size())
                 .mapToObj(i -> new Seen(i + 1, answer.seen().get(i).slug(), answer.seen().get(i).content())).toList();
-        Review review = judge ? judge(input) : new Review(0, List.of(), List.of(), true, "", List.of(), 0, "sin juez");
-        return new Result(q, answer.text(), review, answer.queries(), seen, answer.inputTokens(), answer.outputTokens(), millis);
+        Review review = judge ? judge(input) : new Review(0, List.of(), List.of(), true, "", List.of(), List.of(), 0, "sin juez");
+        return new Result(q, answer.text(), review, answer.queries(), seen, answer.usage().input(), answer.usage().output(),
+                answer.usage().cacheRead(), answer.usage().cacheWrite(), answer.usage().estimatedUsd(), millis);
     }
 
     private Review judge(String input) {
@@ -224,14 +229,20 @@ public class QualityCommand implements CommandLineRunner {
         int offTopic = results.stream().mapToInt(r -> r.review().offTopic().size()).sum();
         int caveats = results.stream().mapToInt(r -> r.review().needlessCaveats().size()).sum();
         int unsupported = results.stream().mapToInt(r -> r.review().unsupported().size()).sum();
+        if (judge) {
+            var claims = results.stream().flatMap(r -> r.review().attributions().stream()).toList();
+            long cited = claims.stream().filter(a -> !a.citations().isEmpty()).count();
+            long supported = results.stream().mapToLong(r -> r.review().attributions().stream()
+                    .filter(a -> !a.citations().isEmpty() && a.verdict() == Judge.Verdict.SUPPORTED)
+                    .filter(a -> a.citations().stream().allMatch(n -> n > 0 && n <= r.seen().size())).count()).sum();
+            System.out.printf("Citation coverage: %d/%d; supported by attached citations: %d/%d%n",
+                    cited, claims.size(), supported, cited);
+        }
         double words = results.stream().mapToInt(r -> r.answer().split("\\s+").length).average().orElse(0);
         long withList = results.stream().filter(r -> r.answer().lines().anyMatch(l -> l.matches("\\s*(- |\\d+\\. ).*"))).count();
 
         // Precios por millón de tokens: Haiku 5.5 $0,10/$0,50 y Sonnet 5.5 $2/$10.
-        boolean sonnet = model.contains("sonnet");
-        double answerCost = results.stream().mapToDouble(r -> sonnet
-                ? r.inputTokens() * 2.0 + r.outputTokens() * 10.0
-                : r.inputTokens() * 0.10 + r.outputTokens() * 0.50).sum() / 1_000_000;
+        double answerCost = results.stream().mapToDouble(Result::estimatedUsd).sum();
         double judgeCost = (judgeInput * 2.0 + judgeOutput * 10.0) / 1_000_000;
 
         System.out.printf("%n=== %s · %s · %d preguntas%n", model, promptName, results.size());

@@ -1,5 +1,6 @@
 package com.ragpeat.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -17,6 +18,7 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 
 import com.ragpeat.TestcontainersConfiguration;
+import com.ragpeat.chat.ConversationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -158,6 +160,29 @@ class AdminSummaryTest {
     }
 
     @Test
+    void countsScannerUsersOnceAcrossMethodsAndSeparatesGapsFromResolvedCodes() throws Exception {
+        jdbc.sql("""
+                INSERT INTO page_views (day, visitor_hash, referrer, entry_section, saw_shop, scanner_opened,
+                                        scanner_attempted, scanner_camera_useful, scanner_manual_useful)
+                VALUES (current_date, 'a', 'perplexity.ai', 'temas', true, true, true, true, true),
+                       (current_date, 'b', 'perplexity.ai', 'temas', false, false, false, false, false),
+                       (current_date, 'c', 'perplexity.ai', 'temas', true, null, false, false, false)
+                """).update();
+        jdbc.sql("""
+                INSERT INTO barcode_scans (code, source, verdict) VALUES
+                ('8410000000001', 'lookup', 'unknown'), ('8410000000001', 'catalog', 'in_catalog'),
+                ('8410000000002', 'lookup', 'not_found'), ('8410000000002', 'lookup', 'unknown')
+                """).update();
+        mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].visitors", hasItem(2)))
+                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].guide_visitors", hasItem(1)))
+                .andExpect(jsonPath("$.scannerFunnel[?(@.channel == 'perplexity')].useful", hasItem(1)))
+                .andExpect(jsonPath("$.scannerGaps", hasSize(1)))
+                .andExpect(jsonPath("$.scannerGaps[0].code", is("8410000000002")));
+    }
+
+    @Test
     void sectionFunnelSplitsVisitorsBySectionAndCountry() throws Exception {
         String[][] rows = {
             {"chat-shop", "España", "chat", "true", "true", "true"},
@@ -173,8 +198,13 @@ class AdminSummaryTest {
                     .param("chat", true).param("shop", !r[0].equals("solo-chat"))
                     .param("used", Boolean.parseBoolean(r[5])).param("device", r[0].equals("solo-chat") ? "desktop" : "mobile").update();
         }
-        jdbc.sql("INSERT INTO conversations (id, created_at, visitor_hash, internal) VALUES (:id, now(), 'chat-shop', false)")
-                .param("id", UUID.randomUUID()).update();
+        var conversations = new ConversationRepository(jdbc);
+        var chat = conversations.create("chat-shop", false);
+        conversations.saveExchange(chat, "Pregunta", "Respuesta", new ConversationRepository.AnswerMetrics(1, 2, 3, 1));
+        var upload = conversations.create("solo-chat", false);
+        conversations.addDocument(upload, "A");
+        conversations.addDocument(upload, "B");
+        assertThat(conversations.documentText(upload)).isEqualTo("[Documento 1]\nA\n\n[Documento 2]\nB");
         jdbc.sql("INSERT INTO barcode_scans (code, source, verdict) VALUES ('8410000000001', 'catalog', 'in_catalog')").update();
 
         mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer " + TOKEN))

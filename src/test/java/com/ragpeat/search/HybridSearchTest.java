@@ -1,6 +1,8 @@
 package com.ragpeat.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -9,6 +11,7 @@ import java.util.List;
 import com.ragpeat.TestcontainersConfiguration;
 import com.ragpeat.embedding.PgVector;
 import com.ragpeat.embedding.VoyageClient;
+import com.ragpeat.eval.EvalQuestion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +20,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
 
 /**
  * El SQL de la búsqueda híbrida contra un Postgres con pgvector de verdad: los tests unitarios no lo ejecutan.
@@ -41,6 +45,34 @@ class HybridSearchTest {
     @BeforeEach
     void queryIsE0() {
         when(voyage.embedQuery(anyString())).thenReturn(vector(1, 0, 0));
+    }
+
+    @Test
+    void retrievalScoreCountsDocumentsOnceAndRanksTheFirstRelevantChunk() {
+        articles();
+        var gold = new EvalQuestion("test", "direct", "q", List.of("it-a2", "it-a4"));
+        var hits = search.search("q", null, 5);
+        var run = RetrievalCommand.score("es", "test", gold, List.of(hits.get(0), hits.get(1), hits.get(1)), 0);
+        assertThat(run.rank()).isEqualTo(2);
+        assertThat(run.expectedFound()).isEqualTo(1);
+        assertThat(run.expected()).isEqualTo(2);
+    }
+
+    @Test
+    void outageOnlyReturnsMatchingKeywordsAndDoesNotInventMatchesWithoutThem() {
+        articles();
+        when(voyage.embedQuery(anyString())).thenThrow(new RestClientException("429"));
+        assertThat(search.search("q", "pregnenolone", 5)).extracting(SearchResult::slug).containsExactly("it-a4");
+        assertThat(search.search("q", "kombucha", 5)).isEmpty();
+        assertThatThrownBy(() -> search.search("q", null, 5)).isInstanceOf(RestClientException.class);
+    }
+
+    @Test
+    void rerankingOutageStillReturnsHybridHits() {
+        articles();
+        when(voyage.rerank(anyString(), anyList())).thenThrow(new RestClientException("timeout"));
+        assertThat(new SearchService(jdbc, voyage, true).search("q", "pregnenolone", 5))
+                .extracting(SearchResult::slug).startsWith("it-a4");
     }
 
     @Test

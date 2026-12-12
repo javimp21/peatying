@@ -76,6 +76,7 @@ public class DocumentReader {
                 .maxTokens(4000L)
                 .addUserMessageOfBlockParams(List.of(file, ContentBlockParam.ofText(PROMPT)))
                 .build(), AnthropicConfig.WEB_REQUEST);
+        AnswerUsage.logUsage("document", model, response);
         String text = response.content().stream().flatMap(b -> b.text().stream()).map(TextBlock::text)
                 .reduce("", String::concat).strip();
         if (text.isEmpty() || text.equals("SIN TEXTO")) {

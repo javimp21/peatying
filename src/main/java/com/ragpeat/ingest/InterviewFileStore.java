@@ -43,7 +43,7 @@ public class InterviewFileStore {
     /** Lo que guarda el script por episodio (los campos que no usamos se ignoran). */
     record Episode(String id, String show, String date, String topic, String audio_url, List<EpisodeTurn> turns) {}
 
-    record EpisodeTurn(String speaker, double start, String text) {}
+    record EpisodeTurn(String speaker, Double start, String text) {}
 
     private final JsonMapper json;
 
@@ -70,7 +70,7 @@ public class InterviewFileStore {
 
     static Interview toInterview(Episode episode) {
         List<Turn> turns = episode.turns().stream()
-                .map(t -> new Turn(SPEAKERS.getOrDefault(t.speaker(), t.speaker()), t.text().strip()))
+                .map(t -> new Turn(SPEAKERS.getOrDefault(t.speaker(), t.speaker()), t.text().strip(), t.start()))
                 .toList();
         // Una sola sección por episodio: la transcripción automática no viene dividida por temas.
         return new Interview("interview-" + episode.id(), title(episode), episode.audio_url(),

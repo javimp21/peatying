@@ -1,5 +1,7 @@
 package com.ragpeat.embedding;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 
@@ -7,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -23,6 +26,7 @@ public class VoyageClient {
     public static final int DIMENSIONS = 1024; // tiene que coincidir con vector(1024) de la migración V2
 
     private final RestClient http;
+    private final RestClient interactive;
     private final String rerankModel;
 
     // @Value lee la propiedad voyage.api-key de application.properties (que a su vez sale de la variable de entorno).
@@ -33,6 +37,10 @@ public class VoyageClient {
                 .baseUrl("https://api.voyageai.com/v1")
                 .defaultHeader("Authorization", "Bearer " + apiKey)
                 .build();
+        var factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(3)).build());
+        factory.setReadTimeout(Duration.ofSeconds(7));
+        this.interactive = http.mutate().requestFactory(factory).build();
     }
 
     /** Para los chunks que guardamos. */
@@ -51,11 +59,15 @@ public class VoyageClient {
      * Documentación: https://docs.voyageai.com/reference/reranker-api
      */
     public double[] rerank(String query, List<String> texts) {
-        RerankResponse response = http.post()
+        if (texts.isEmpty()) return new double[0];
+        RerankResponse response = interactive.post()
                 .uri("/rerank")
                 .body(new RerankRequest(query, texts, rerankModel))
                 .retrieve()
                 .body(RerankResponse.class);
+        if (response.usage() != null) log.info("provider=voyage operation=rerank model={} tokens={}",
+                rerankModel, response.usage().totalTokens());
+        if (response.data().size() != texts.size()) throw new IllegalStateException("Incomplete reranking");
         double[] scores = new double[texts.size()];
         response.data().forEach(item -> scores[item.index()] = item.relevanceScore());
         return scores;
@@ -70,7 +82,7 @@ public class VoyageClient {
 
         for (int attempt = 1; ; attempt++) {
             try {
-                EmbeddingResponse response = http.post()
+                EmbeddingResponse response = (inputType.equals("query") ? interactive : http).post()
                         .uri("/embeddings")
                         .body(request)                       // el record se convierte a JSON solo (Jackson)
                         .retrieve()                          // lanza excepción si la respuesta es un error 4xx/5xx
@@ -78,13 +90,15 @@ public class VoyageClient {
 
                 // La API devuelve cada vector con su "index"; ordenamos por él para asegurar
                 // que el vector i corresponde al texto i.
+                if (response.usage() != null) log.info("provider=voyage operation={} model={} tokens={}",
+                        inputType, MODEL, response.usage().totalTokens());
                 return response.data().stream()
                         .sorted(Comparator.comparingInt(EmbeddingItem::index))
                         .map(EmbeddingItem::embedding)
                         .toList();
             } catch (HttpClientErrorException.TooManyRequests e) {
                 // 429 = "vas demasiado rápido". Esperamos y reintentamos, cada vez un poco más.
-                if (attempt == 5) {
+                if (inputType.equals("query") || attempt == 5) {
                     throw e;
                 }
                 long waitSeconds = 20L * attempt;
@@ -107,13 +121,15 @@ public class VoyageClient {
     // @JsonProperty: en JSON el campo se llama "input_type", pero en Java preferimos inputType.
     record EmbeddingRequest(List<String> input, String model, @JsonProperty("input_type") String inputType) {}
 
-    record EmbeddingResponse(List<EmbeddingItem> data) {}
+    record Usage(@JsonProperty("total_tokens") long totalTokens) {}
+
+    record EmbeddingResponse(List<EmbeddingItem> data, Usage usage) {}
 
     record EmbeddingItem(int index, float[] embedding) {}
 
     record RerankRequest(String query, List<String> documents, String model) {}
 
-    record RerankResponse(List<RerankItem> data) {}
+    record RerankResponse(List<RerankItem> data, Usage usage) {}
 
     record RerankItem(int index, @JsonProperty("relevance_score") double relevanceScore) {}
 }

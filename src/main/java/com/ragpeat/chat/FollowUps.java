@@ -70,6 +70,7 @@ public class FollowUps {
                     .addUserMessage(PROMPT + "\nQuestion: " + question + "\n\nAnswer:\n" + answer
                             + "\n\nPassages:\n" + passages(sources))
                     .build(), AnthropicConfig.WEB_REQUEST);
+            AnswerUsage.logUsage("followups", model, response);
             String raw = response.content().stream()
                     .flatMap(block -> block.text().stream())
                     .map(TextBlock::text)

@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -27,6 +28,7 @@ public class VisitController {
      * Es un limitador propio, aparte del de preguntas, para que las visitas no gasten el cupo del chat.
      */
     private final RateLimiter limiter = new RateLimiter(30, Duration.ofHours(1), 100_000, Clock.systemUTC());
+    private final RateLimiter actionLimiter = new RateLimiter(120, Duration.ofHours(1), 100_000, Clock.systemUTC());
 
     private final GeoLocator geo;
 
@@ -59,9 +61,11 @@ public class VisitController {
         // Una fila por visitante y día: el origen y el país son los del primer golpe; las banderas de secciones vistas se acumulan.
         String section = sectionOf(request == null ? null : request.page());
         jdbc.sql("""
-                INSERT INTO page_views (day, visitor_hash, referrer, country, entry_section, saw_chat, saw_shop, saw_topics, device)
-                VALUES (CURRENT_DATE, :visitor, :referrer, :country, :section, :chat, :shop, :topics, :device)
+                INSERT INTO page_views (day, visitor_hash, referrer, country, entry_section, saw_chat, saw_shop, saw_topics, device, scanner_opened)
+                VALUES (CURRENT_DATE, :visitor, :referrer, :country, :section, :chat, :shop, :topics, :device,
+                        false)
                 ON CONFLICT (day, visitor_hash) DO UPDATE SET
+                    scanner_opened = COALESCE(page_views.scanner_opened, EXCLUDED.scanner_opened),
                     entry_section = COALESCE(page_views.entry_section, EXCLUDED.entry_section),
                     device        = COALESCE(page_views.device, EXCLUDED.device),
                     saw_chat      = page_views.saw_chat   OR EXCLUDED.saw_chat,
@@ -80,21 +84,46 @@ public class VisitController {
         return ResponseEntity.noContent().build();
     }
 
-    /** La persona ha usado de verdad la guía de compra (abrir una ficha, filtrar, buscar...): una vez por visita. */
+    enum ShopEvent { used, opened, camera_failed, attempted, camera_useful, manual_useful, unresolved, error, repeated }
+
     @PostMapping("/api/visit/shop-action")
-    public ResponseEntity<Void> shopAction(HttpServletRequest http) {
+    public ResponseEntity<Void> shopAction(@RequestParam(defaultValue = "used") ShopEvent event, HttpServletRequest http) {
         if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
             return ResponseEntity.status(403).build();
         }
-        if (!limiter.tryAcquire(clientInfo.ip(http))) {
+        if (!actionLimiter.tryAcquire(clientInfo.ip(http))) {
             return ResponseEntity.noContent().build();
         }
+        // Events can arrive out of order. A result implies both an attempt and an open.
+        boolean attempted = switch (event) {
+            case used, opened, camera_failed -> false;
+            default -> true;
+        };
         jdbc.sql("""
-                INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_shop, used_shop, device)
-                VALUES (CURRENT_DATE, :visitor, :country, 'productos', true, true, :device)
+                INSERT INTO page_views (day, visitor_hash, country, entry_section, saw_shop, used_shop, device,
+                    scanner_opened, scanner_camera_failed, scanner_attempted,
+                    scanner_unresolved, scanner_error, scanner_repeated, scanner_camera_useful, scanner_manual_useful)
+                VALUES (CURRENT_DATE, :visitor, :country, 'productos', true, true, :device,
+                    :opened, :failed, :attempted, :unresolved, :error, :repeated, :camera, :manual)
                 ON CONFLICT (day, visitor_hash) DO UPDATE SET saw_shop = true, used_shop = true,
+                    scanner_opened = COALESCE(page_views.scanner_opened, false) OR EXCLUDED.scanner_opened,
+                    scanner_camera_failed = page_views.scanner_camera_failed OR EXCLUDED.scanner_camera_failed,
+                    scanner_attempted = page_views.scanner_attempted OR EXCLUDED.scanner_attempted,
+                    scanner_camera_useful = page_views.scanner_camera_useful OR EXCLUDED.scanner_camera_useful,
+                    scanner_manual_useful = page_views.scanner_manual_useful OR EXCLUDED.scanner_manual_useful,
+                    scanner_unresolved = page_views.scanner_unresolved OR EXCLUDED.scanner_unresolved,
+                    scanner_error = page_views.scanner_error OR EXCLUDED.scanner_error,
+                    scanner_repeated = page_views.scanner_repeated OR EXCLUDED.scanner_repeated,
                     device = COALESCE(page_views.device, EXCLUDED.device)
                 """)
+                .param("opened", event != ShopEvent.used)
+                .param("failed", event == ShopEvent.camera_failed)
+                .param("attempted", attempted)
+                .param("camera", event == ShopEvent.camera_useful)
+                .param("manual", event == ShopEvent.manual_useful)
+                .param("unresolved", event == ShopEvent.unresolved)
+                .param("error", event == ShopEvent.error)
+                .param("repeated", event == ShopEvent.repeated)
                 .param("visitor", clientInfo.visitorHash(http))
                 .param("country", geo.country(clientInfo.ip(http)))
                 .param("device", device(http))

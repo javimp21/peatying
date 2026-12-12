@@ -14,7 +14,7 @@
     {"@context": "https://schema.org", "@type": "WebSite", "name": "Ray Peat Chatbot", "url": "https://peatying.com/en", "inLanguage": "en"}
   </script>
   <script type="application/ld+json">
-    {"@context": "https://schema.org", "@type": "Organization", "name": "Ray Peat Chatbot", "url": "https://peatying.com/", "logo": "https://peatying.com/img/apple-touch-icon.png", "description": "Free chatbot that answers questions about Ray Peat's ideas, citing his original articles, books, newsletters and interviews.", "knowsAbout": ["Ray Peat", "bioenergetic theory", "thyroid", "nutrition"]}
+    {"@context": "https://schema.org", "@type": "Organization", "@id": "https://peatying.com/#project", "name": "Ray Peat Chatbot", "alternateName": "Peatying", "url": "https://peatying.com/", "logo": "https://peatying.com/img/apple-touch-icon.png", "description": "Independent project with a barcode ingredient checker, shopping guide and chatbot citing Ray Peat's original work.", "knowsAbout": ["Ray Peat", "bioenergetic theory", "thyroid", "nutrition"], "founder": {"@type":"Person","@id":"https://peatying.com/#creator","name":"Javi","sameAs":"https://www.linkedin.com/in/francisco-javier-martinez-perez/"}}
   </script>
   <script type="application/ld+json">
     {"@context": "https://schema.org", "@type": "WebPage", "url": "https://peatying.com/en", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://peatying.com/img/og-cuadrada.jpg", "width": 1200, "height": 1200}}
@@ -50,7 +50,7 @@
       <nav class="actions">
         <a href="/" class="ghost" hreflang="es" lang="es" title="Versión en español">ES</a>
         <a href="/en/about" class="ghost about-link"><span class="wide-only">About Ray Peat</span><span class="narrow-only">About</span></a>
-        <a href="/en/products" class="ghost">Shopping guide</a>
+        <a href="/en/products" class="ghost shop-link">Shopping guide</a>
         <!-- Solo se ve si hay conversaciones guardadas en este navegador (app.js lo muestra) -->
         <button type="button" id="history" class="ghost icon-ghost" aria-label="History" title="History" hidden>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
@@ -62,18 +62,6 @@
     </header>
 
     <main class="main">
-      <aside id="intl-guide-banner" class="intl-guide-banner" aria-label="Supermarket guide country vote">
-        <span class="intl-guide-tag">Supermarket guide · New</span>
-        <p class="intl-guide-title" id="intl-guide-title">In the US, UK or another country? Want a Ray Peat supermarket guide for your country?</p>
-        <p class="intl-guide-sub" id="intl-guide-sub">Currently Spain only. The barcode scanner works worldwide. Vote for your country if you'd like it added next.</p>
-        <div class="intl-guide-actions" id="intl-guide-actions">
-          <button type="button" class="intl-vote-btn" data-quick-country="United States">Vote: United States</button>
-          <button type="button" class="intl-vote-btn" data-quick-country="United Kingdom">Vote: United Kingdom</button>
-          <a class="intl-vote-other" href="/en/products?vote=1">Other country →</a>
-        </div>
-        <p class="intl-guide-foot" id="intl-guide-foot"><a href="/en/products">Browse the Spain guide &amp; try the worldwide barcode scanner →</a></p>
-      </aside>
-
       <section class="hero">
         <!-- La mascota (una naranja con canas y gafas) saluda en la portada; desaparece al conversar, como el título.
              Easter egg: al pulsarla, sale un exprimidor que exprime una naranja (ver #juicer). -->
@@ -81,16 +69,12 @@
           <img src="/img/mascota/hello.webp" alt="" width="217" height="230">
         </button>
         <h1><span class="kick">The ideas of</span> <span class="name">Ray Peat</span> <em class="kick">with sources</em></h1>
+        <div class="scan-callout">
+          <p><strong>Is it Peaty?</strong>Check your groceries for seed oils, gums or nitrites.</p>
+          <a class="scan-link" href="/en/products?scan=1">Scan a product</a>
+        </div>
         <p class="lead">Explore his take on metabolism, thyroid, hormones and nutrition.</p>
         <p class="hero-meta">Ray Peat (1936–2022), PhD in Biology · 78 articles, 5 books, 53 newsletters and 221 interviews</p>
-      </section>
-
-      <!-- Gancho: afirmaciones de Peat que chocan con lo habitual, rotando. Al pulsar se le pregunta por qué (app.js). -->
-      <section id="hook" class="hook" aria-label="Some of Ray Peat's ideas">
-        <div class="hook-box">
-          <p id="hook-claim" class="hook-claim"></p>
-          <p id="hook-by" class="hook-by">— Ray Peat said so. <button type="button" id="hook-why" class="hook-why">Why? →</button></p>
-        </div>
       </section>
 
       <!-- Aquí se van añadiendo las preguntas y respuestas. aria-live: los lectores de pantalla leen lo nuevo. -->
@@ -148,6 +132,25 @@
 
       <!-- Estado vacío: preguntas de ejemplo. Se rellenan desde app.js y desaparecen al preguntar. -->
       <section id="examples" class="examples" aria-label="Example questions"></section>
+
+      <section id="hook" class="hook" aria-label="Some of Ray Peat's ideas">
+        <div class="hook-box">
+          <p id="hook-claim" class="hook-claim"></p>
+          <p id="hook-by" class="hook-by">— Ray Peat said so. <button type="button" id="hook-why" class="hook-why">Why? →</button></p>
+        </div>
+      </section>
+
+      <aside id="intl-guide-banner" class="intl-guide-banner" aria-label="Supermarket guide country vote">
+        <span class="intl-guide-tag">Supermarket guide</span>
+        <p class="intl-guide-title" id="intl-guide-title">Which country should the shopping guide cover next?</p>
+        <p class="intl-guide-sub" id="intl-guide-sub">The guide covers Spain. You can scan barcodes elsewhere too, but ingredient data varies by country.</p>
+        <div class="intl-guide-actions" id="intl-guide-actions">
+          <button type="button" class="intl-vote-btn" data-quick-country="United States">Vote: United States</button>
+          <button type="button" class="intl-vote-btn" data-quick-country="United Kingdom">Vote: United Kingdom</button>
+          <a class="intl-vote-other" href="/en/products?vote=1">Other country →</a>
+        </div>
+        <p class="intl-guide-foot" id="intl-guide-foot"><a href="/en/products">Browse the shopping guide for Spain →</a></p>
+      </aside>
 
       <aside class="support-card">
         <img src="/img/mascota/juice.webp" alt="" width="82" height="81" loading="lazy">

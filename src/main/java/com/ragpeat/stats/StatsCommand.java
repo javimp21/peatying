@@ -17,9 +17,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class StatsCommand implements CommandLineRunner {
 
-    // Precios de Claude Haiku 5.5 en dólares por token (0,10 y 0,50 $ por millón). Voyage es despreciable.
-    private static final double INPUT_PRICE = 0.10 / 1_000_000, OUTPUT_PRICE = 0.50 / 1_000_000;
-
     private final JdbcClient jdbc;
 
     public StatsCommand(JdbcClient jdbc) {
@@ -47,7 +44,8 @@ public class StatsCommand implements CommandLineRunner {
                     SELECT v.day AS dia,
                            count(*) AS visitantes,
                            (SELECT count(DISTINCT c.visitor_hash) FROM conversations c
-                             WHERE c.created_at::date = v.day AND NOT c.internal) AS preguntan
+                             WHERE c.created_at::date = v.day AND NOT c.internal
+                               AND EXISTS (SELECT 1 FROM chat_messages m WHERE m.conversation_id = c.id AND m.role = 'assistant')) AS preguntan
                     FROM page_views v
                     GROUP BY v.day
                 )
@@ -81,7 +79,8 @@ public class StatsCommand implements CommandLineRunner {
                 WITH visits AS (
                     SELECT date_trunc('week', v.day)::date AS semana, v.day, count(*) AS visitantes,
                            (SELECT count(DISTINCT c.visitor_hash) FROM conversations c
-                             WHERE c.created_at::date = v.day AND NOT c.internal) AS preguntan
+                             WHERE c.created_at::date = v.day AND NOT c.internal
+                               AND EXISTS (SELECT 1 FROM chat_messages m WHERE m.conversation_id = c.id AND m.role = 'assistant')) AS preguntan
                     FROM page_views v
                     GROUP BY 1, 2
                 ),
@@ -172,8 +171,8 @@ public class StatsCommand implements CommandLineRunner {
                        count(DISTINCT c.id)                     AS conversaciones,
                        count(*) FILTER (WHERE m.role = 'user')  AS preguntas,
                        round(avg(m.latency_ms) / 1000.0, 1)     AS segundos_medios,
-                       coalesce(sum(m.input_tokens), 0)         AS tokens_entrada,
-                       coalesce(sum(m.output_tokens), 0)        AS tokens_salida
+                       coalesce(sum(coalesce(m.answer_cost_usd,
+                           (coalesce(m.input_tokens,0)*0.10 + coalesce(m.output_tokens,0)*0.50)/1000000)),0) AS cost
                 FROM conversations c
                 JOIN chat_messages m ON m.conversation_id = c.id
                 WHERE NOT c.internal
@@ -188,8 +187,7 @@ public class StatsCommand implements CommandLineRunner {
         System.out.printf("%-12s %10s %15s %10s %16s %10s%n",
                 "día", "visitantes", "conversaciones", "preguntas", "seg. respuesta", "coste $");
         for (Map<String, Object> r : rows) {
-            double cost = ((Number) r.get("tokens_entrada")).longValue() * INPUT_PRICE
-                    + ((Number) r.get("tokens_salida")).longValue() * OUTPUT_PRICE;
+            double cost = ((Number) r.get("cost")).doubleValue();
             System.out.printf("%-12s %10s %15s %10s %16s %10.4f%n", r.get("dia"), r.get("visitantes"),
                     r.get("conversaciones"), r.get("preguntas"), r.get("segundos_medios"), cost);
         }

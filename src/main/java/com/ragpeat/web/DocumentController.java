@@ -98,7 +98,7 @@ public class DocumentController {
                     ? conversationId
                     : conversations.create(clientInfo.visitorHash(http), internal);
             String name = displayName(file.getOriginalFilename());
-            if (!conversations.addDocument(id, name, text.get())) {
+            if (!conversations.addDocument(id, text.get())) {
                 return tooManyDocuments();
             }
             return ResponseEntity.ok(new DocumentResponse(id, name));

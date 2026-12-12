@@ -17,6 +17,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/img/favicon-mascota.png" type="image/png" sizes="144x144">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/scanner.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Peatying">
   <link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/theme.js"></script>
   <script src="/visit.js"></script>
@@ -32,8 +34,22 @@
   "description": "Productos de supermercados de España sin aceites de semillas, gomas, carragenanos ni nitritos, con ingredientes y el porqué de cada ficha.",
   "inLanguage": "es",
   "url": "https://peatying.com/productos",
+  "hasPart": {
+    "@type": "WebApplication",
+    "@id": "https://peatying.com/productos#scanner",
+    "name": "Escáner de códigos de barras de Peatying",
+    "url": "https://peatying.com/productos?escanear=1",
+    "description": "Escanea o escribe un código de barras para comprobar un producto con los criterios de la guía según los ingredientes disponibles.",
+    "applicationCategory": "ShoppingApplication",
+    "operatingSystem": "Web",
+    "isAccessibleForFree": true,
+    "inLanguage": "es",
+    "publisher": {"@id": "https://peatying.com/#project"}
+  },
   "publisher": {
     "@type": "Organization",
+    "@id": "https://peatying.com/#project",
+    "alternateName": "Peatying",
     "name": "Ray Peat Chatbot",
     "url": "https://peatying.com/"
   },
@@ -357,7 +373,18 @@
         <input id="shop-scan-code" type="text" inputmode="numeric" maxlength="14" autocomplete="off" aria-label="Código de barras (EAN)" placeholder="O escribe el EAN (8–14 dígitos)…">
         <button type="submit" class="shop-btn shop-btn--small shop-btn--solid">Comprobar</button>
       </form>
-      <div id="shop-scan-result" class="shop-scan-result" hidden></div>
+      <div id="shop-scan-result" class="shop-scan-result" role="status" hidden></div>
+      <div class="scan-shortcut" id="scan-shortcut" hidden>
+        <button type="button" id="scan-install" class="shop-clear" hidden>Añadir el escáner a inicio</button>
+        <details id="scan-shortcut-help">
+          <summary>Añadir el escáner a inicio</summary>
+          <p id="scan-ios">En Safari, pulsa Compartir, elige «Añadir a pantalla de inicio» y pulsa «Añadir».</p>
+          <p id="scan-android">En Chrome, abre el menú de los tres puntos y elige «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
+        </details>
+      </div>
+    </div>
+    <div class="shop-dialog-foot" id="shop-scan-foot" hidden>
+      <button type="button" class="shop-btn shop-btn--accent shop-scan-next">Escanear otro</button>
     </div>
   </dialog>
   <dialog class="shop-dialog shop-suggest-dialog" id="shop-country-dialog" aria-labelledby="shop-country-title">

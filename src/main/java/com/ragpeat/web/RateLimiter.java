@@ -12,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,8 +27,7 @@ import org.springframework.stereotype.Component;
  * Los contadores del día vuelven a cero a medianoche UTC (antes, 24 h después de arrancar: cada despliegue
  * movía la hora del reinicio).
  *
- * Limitación: vive en memoria. Si reinicias la app se resetea, y con varias instancias cada una
- * tendría su propio contador. Para una app pequeña con una instancia es suficiente.
+ * Las ventanas por IP son locales. El cupo global de chat y MCP también se reserva en Postgres.
  */
 @Component
 public class RateLimiter {
@@ -37,6 +37,8 @@ public class RateLimiter {
     private final int perIpDailyLimit;
     private final int dailyLimit;
     private final Clock clock;
+    private final JdbcClient budget;
+    private final String operation;
 
     private final Map<String, Deque<Instant>> requestsByIp = new ConcurrentHashMap<>();
     private final Map<String, Integer> todayByIp = new ConcurrentHashMap<>();
@@ -48,8 +50,8 @@ public class RateLimiter {
     public RateLimiter(@Value("${chat.limit.per-ip:20}") int perIpLimit,
                        @Value("${chat.limit.window-minutes:60}") int windowMinutes,
                        @Value("${chat.limit.per-ip-daily:200}") int perIpDailyLimit,
-                       @Value("${chat.limit.daily:1500}") int dailyLimit) {
-        this(perIpLimit, Duration.ofMinutes(windowMinutes), perIpDailyLimit, dailyLimit, Clock.systemUTC());
+                       @Value("${chat.limit.daily:1500}") int dailyLimit, JdbcClient jdbc) {
+        this(perIpLimit, Duration.ofMinutes(windowMinutes), perIpDailyLimit, dailyLimit, Clock.systemUTC(), jdbc, "chat");
     }
 
     /** Sin tope diario por IP (para los otros límites de la web: visitas, traducciones, documentos...). */
@@ -59,6 +61,13 @@ public class RateLimiter {
 
     /** Constructor para tests: con un Clock falso podemos "adelantar el tiempo" sin esperar. */
     RateLimiter(int perIpLimit, Duration window, int perIpDailyLimit, int dailyLimit, Clock clock) {
+        this(perIpLimit, window, perIpDailyLimit, dailyLimit, clock, null, null);
+    }
+
+    RateLimiter(int perIpLimit, Duration window, int perIpDailyLimit, int dailyLimit, Clock clock,
+                JdbcClient budget, String operation) {
+        this.budget = budget;
+        this.operation = operation;
         this.perIpLimit = perIpLimit;
         this.window = window;
         this.perIpDailyLimit = perIpDailyLimit;
@@ -71,7 +80,13 @@ public class RateLimiter {
      * ¿Puede esta IP hacer otra pregunta ahora? Si sí, la cuenta.
      * synchronized: dos peticiones a la vez no pueden colarse las dos a la vez por el mismo hueco.
      */
-    public synchronized boolean tryAcquire(String ip) {
+    public boolean tryAcquire(String ip) {
+        if (!acquireLocal(ip)) return false;
+        return budget == null || RequestBudget.reserve(budget, operation,
+                LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC), dailyLimit);
+    }
+
+    private synchronized boolean acquireLocal(String ip) {
         Instant now = clock.instant();
 
         LocalDate day = LocalDate.ofInstant(now, ZoneOffset.UTC);

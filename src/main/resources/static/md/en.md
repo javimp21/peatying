@@ -2,6 +2,7 @@
 
 Explore what Ray Peat (1936–2022), PhD in Biology, said about metabolism, thyroid, hormones and nutrition. Every answer is built from his own articles, books, newsletters and interviews (78 articles, 5 books, 53 newsletters and 221 interviews) and cites the original source with a link. If Peat never discussed something, the chatbot says so.
 
+- [Scan a barcode or enter a number](https://peatying.com/en/products?scan=1) to check ingredients against Peatying's filter. [Shopping guide](https://peatying.com/en/products).
 - Chat: https://peatying.com/en (to prefill a question: https://peatying.com/en?q=Why+is+CO2+protective%3F)
 - Who was Ray Peat: https://peatying.com/en/about
 - Topics, with sources: https://peatying.com/en/topics

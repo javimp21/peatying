@@ -1,0 +1,15 @@
+{
+  "id": "/en/products",
+  "name": "Peatying - Barcode Scanner",
+  "short_name": "Peatying",
+  "lang": "en",
+  "start_url": "/en/products?scan=1",
+  "scope": "/en/products",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
+  "icons": [
+    {"src": "/img/scanner-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/img/scanner-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

@@ -17,6 +17,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/img/favicon-mascota.png" type="image/png" sizes="144x144">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/en/scanner.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Peatying">
   <link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/theme.js"></script>
   <script src="/visit.js"></script>
@@ -32,8 +34,22 @@
   "description": "Spanish supermarket products without seed oils, gums, carrageenan or nitrites, with ingredients and the reason behind each item.",
   "inLanguage": "en",
   "url": "https://peatying.com/en/products",
+  "hasPart": {
+    "@type": "WebApplication",
+    "@id": "https://peatying.com/en/products#scanner",
+    "name": "Peatying barcode scanner",
+    "url": "https://peatying.com/en/products?scan=1",
+    "description": "Scan or enter a barcode to check a product against the shopping guide's criteria using available ingredient information.",
+    "applicationCategory": "ShoppingApplication",
+    "operatingSystem": "Web",
+    "isAccessibleForFree": true,
+    "inLanguage": "en",
+    "publisher": {"@id": "https://peatying.com/#project"}
+  },
   "publisher": {
     "@type": "Organization",
+    "@id": "https://peatying.com/#project",
+    "alternateName": "Peatying",
     "name": "Ray Peat Chatbot",
     "url": "https://peatying.com/"
   },
@@ -369,7 +385,18 @@
         <input id="shop-scan-code" type="text" inputmode="numeric" maxlength="14" autocomplete="off" aria-label="Barcode (EAN)" placeholder="Or enter barcode (8–14 digits)…">
         <button type="submit" class="shop-btn shop-btn--small shop-btn--solid">Check</button>
       </form>
-      <div id="shop-scan-result" class="shop-scan-result" hidden></div>
+      <div id="shop-scan-result" class="shop-scan-result" role="status" hidden></div>
+      <div class="scan-shortcut" id="scan-shortcut" hidden>
+        <button type="button" id="scan-install" class="shop-clear" hidden>Add scanner to Home Screen</button>
+        <details id="scan-shortcut-help">
+          <summary>Add scanner to Home Screen</summary>
+          <p id="scan-ios">In Safari, tap Share, choose “Add to Home Screen”, then tap Add.</p>
+          <p id="scan-android">In Chrome, open the three-dot menu and choose “Add to Home screen” or “Install app”.</p>
+        </details>
+      </div>
+    </div>
+    <div class="shop-dialog-foot" id="shop-scan-foot" hidden>
+      <button type="button" class="shop-btn shop-btn--accent shop-scan-next">Scan another</button>
     </div>
   </dialog>
   <dialog class="shop-dialog shop-suggest-dialog" id="shop-country-dialog" aria-labelledby="shop-country-title">

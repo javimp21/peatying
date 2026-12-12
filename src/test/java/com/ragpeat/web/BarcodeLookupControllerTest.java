@@ -241,7 +241,7 @@ class BarcodeLookupControllerTest {
         int used;
 
         @Override public Optional<Optional<RawProduct>> get(String code) { return Optional.ofNullable(rows.get(code)); }
-        @Override public int usedThisMonth() { return used + rows.size(); }
+        @Override public boolean reserveSearch() { return used++ < BarcodeLookupController.MONTHLY_WEB_LIMIT; }
         @Override public void put(String code, Optional<RawProduct> result) { rows.put(code, result); }
     }
 
@@ -325,11 +325,17 @@ class BarcodeLookupControllerTest {
     @Test
     void webSearchFailureIsNotCachedSoItCanBeRetried() {
         MemoryWebCache cache = new MemoryWebCache();
-        WebSearch search = code -> { webCalls.incrementAndGet(); throw new IOException("HTTP 429 en SerpApi"); };
-        ResponseEntity<BarcodeResponse> response = get(webController(search, cache), "8431876128086");
+        WebSearch search = code -> {
+            if (webCalls.incrementAndGet() == 1) throw new IOException("HTTP 429 en SerpApi");
+            return Optional.of(webProduct());
+        };
+        BarcodeLookupController controller = webController(search, cache);
+        ResponseEntity<BarcodeResponse> response = get(controller, "8431876128086");
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody().found()).isFalse();
         assertThat(cache.rows).isEmpty();
+        assertThat(get(controller, "8431876128086").getBody().found()).isTrue();
+        assertThat(webCalls.get()).isEqualTo(2);
     }
 
     @Test

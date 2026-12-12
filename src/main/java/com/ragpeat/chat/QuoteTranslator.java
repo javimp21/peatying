@@ -67,6 +67,7 @@ public class QuoteTranslator {
                 .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
                 .addUserMessage(PROMPT + json.writeValueAsString(quotes))
                 .build(), AnthropicConfig.WEB_REQUEST);
+        AnswerUsage.logUsage("translation", model, response);
         return response.content().stream()
                 .flatMap(block -> block.text().stream())
                 .map(TextBlock::text)

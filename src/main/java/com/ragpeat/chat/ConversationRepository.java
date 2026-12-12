@@ -53,28 +53,32 @@ public class ConversationRepository {
     }
 
     /**
-     * Añade un documento a los que ya tenga la conversación: solo el nombre y el texto, nunca el archivo.
+     * El nombre original puede identificar a la persona. Solo se guarda un ordinal y el texto filtrado.
      * Todo en una sola sentencia: dos subidas a la vez no se pisan ni pasan del tope.
      *
      * @return false si la conversación ya tenía el máximo (y entonces no se guarda)
      */
-    public boolean addDocument(UUID id, String name, String text) {
+    public boolean addDocument(UUID id, String text) {
         return jdbc.sql("""
                 UPDATE conversations
-                SET document_name = COALESCE(document_name || ', ', '') || :name,
-                    document_text = COALESCE(document_text || :separator, '') || :section,
+                SET document_name = COALESCE(document_name || ', ', '') || 'Documento ' || (document_count + 1),
+                    document_text = COALESCE(document_text || :separator, '') || '[Documento ' || (document_count + 1) || :section,
                     document_count = document_count + 1
                 WHERE id = :id AND document_count < :max
                 """)
-                .param("id", id).param("name", name)
+                .param("id", id)
                 .param("separator", "\n\n")
-                .param("section", "[" + name + "]\n" + text)
+                .param("section", "]\n" + text)
                 .param("max", MAX_DOCUMENTS)
                 .update() > 0;
     }
 
     /** Datos de una respuesta del bot para las métricas. */
-    public record AnswerMetrics(long latencyMs, long inputTokens, long outputTokens, int searches) {}
+    public record AnswerMetrics(long latencyMs, AnswerUsage usage, int searches) {
+        public AnswerMetrics(long latencyMs, long input, long output, int searches) {
+            this(latencyMs, new AnswerUsage("unknown", input, output, 0, 0), searches);
+        }
+    }
 
     public boolean exists(UUID id) {
         return jdbc.sql("SELECT count(*) FROM conversations WHERE id = :id")
@@ -130,15 +134,20 @@ public class ConversationRepository {
                 .update();
         return jdbc.sql("""
                 INSERT INTO chat_messages
-                    (conversation_id, role, content, latency_ms, input_tokens, output_tokens, searches, cited_chunks)
-                VALUES (:id, 'assistant', :content, :latency, :input, :output, :searches, :cited)
+                    (conversation_id, role, content, latency_ms, input_tokens, output_tokens, searches, cited_chunks,
+                     answer_model, cache_read_tokens, cache_write_tokens, answer_cost_usd)
+                VALUES (:id, 'assistant', :content, :latency, :input, :output, :searches, :cited, :model, :reads, :writes, :cost)
                 RETURNING id
                 """)
                 .param("id", id)
                 .param("content", PersonalData.redact(answer))
                 .param("latency", metrics.latencyMs())
-                .param("input", metrics.inputTokens())
-                .param("output", metrics.outputTokens())
+                .param("input", metrics.usage().input())
+                .param("output", metrics.usage().output())
+                .param("model", metrics.usage().model())
+                .param("reads", metrics.usage().cacheRead())
+                .param("writes", metrics.usage().cacheWrite())
+                .param("cost", metrics.usage().estimatedUsd())
                 .param("searches", metrics.searches())
                 .param("cited", cited.isEmpty() ? null : encodeCited(cited))
                 .query(Long.class)

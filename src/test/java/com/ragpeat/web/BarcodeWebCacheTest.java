@@ -46,11 +46,24 @@ class BarcodeWebCacheTest {
     }
 
     @Test
-    void firstResultWinsAndOnlyThisMonthCounts() {
+    void firstResultWinsAndSearchBudgetSurvivesCacheRecreation() {
         cache.put("8431876128086", Optional.empty());
         cache.put("8431876128086", Optional.of(new RawProduct("Otro", null, null, null, null, List.of(), null, null)));
         assertThat(cache.get("8431876128086").orElseThrow()).isEmpty();
         jdbc.sql("INSERT INTO barcode_web_cache (code, found, looked_up_at) VALUES ('8410000000009', false, now() - interval '40 days')").update();
-        assertThat(cache.usedThisMonth()).isEqualTo(1);
+        assertThat(cache.reserveSearch()).isTrue();
+        jdbc.sql("UPDATE request_budgets SET requests = :max WHERE operation = 'barcode_web'")
+                .param("max", BarcodeLookupController.MONTHLY_WEB_LIMIT).update();
+        assertThat(new JdbcWebCache(jdbc).reserveSearch()).isFalse();
+    }
+
+    @Test
+    void countersAreIndependentAndRollOverOnlyForANewerPeriod() {
+        var today = java.time.LocalDate.of(2026, 12, 12);
+        assertThat(RequestBudget.reserve(jdbc, "chat", today, 1)).isTrue();
+        assertThat(RequestBudget.reserve(jdbc, "chat", today, 1)).isFalse();
+        assertThat(RequestBudget.reserve(jdbc, "mcp", today, 1)).isTrue();
+        assertThat(RequestBudget.reserve(jdbc, "chat", today.plusDays(1), 1)).isTrue();
+        assertThat(RequestBudget.reserve(jdbc, "chat", today, 1)).isFalse();
     }
 }

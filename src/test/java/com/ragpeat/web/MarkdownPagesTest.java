@@ -2,7 +2,12 @@ package com.ragpeat.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.StandardCharsets;
+
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 class MarkdownPagesTest {
 
@@ -47,6 +52,36 @@ class MarkdownPagesTest {
     }
 
     @Test
+    void foodTopicsKeepTheirScannerDeepLinksWithoutJavascript() throws Exception {
+        for (String path : new String[]{"/temas/aceites-vegetales", "/en/topics/vegetable-oils"}) {
+            String html = new ClassPathResource(MarkdownPages.source(path)).getContentAsString(StandardCharsets.UTF_8);
+            String link = path.startsWith("/en/") ? "[Scan a product](https://peatying.com/en/products?scan=1)"
+                    : "[Escanear un producto](https://peatying.com/productos?escanear=1)";
+            assertThat(MarkdownPages.fromHtml(html, path)).containsOnlyOnce(link);
+        }
+    }
+
+    @Test
+    void keepsEachRealFaqAnswerWithItsCitationsInBothLanguages() throws Exception {
+        var resolver = new PathMatchingResourcePatternResolver();
+        for (String folder : new String[]{"temas", "en/topics"}) {
+            int count = 0;
+            for (var resource : resolver.getResources("classpath:static/" + folder + "/*.html")) {
+                String html = resource.getContentAsString(StandardCharsets.UTF_8);
+                String md = MarkdownPages.fromHtml(html, "/" + folder + "/" + resource.getFilename());
+                for (var answer : Jsoup.parse(html).select(".topic-faq dd")) {
+                    String question = answer.previousElementSibling().text();
+                    for (var link : answer.select("a.topic-cite")) link.text("[" + link.text() + "]");
+                    assertThat(md.contains("### " + question + "\n\n" + answer.text()))
+                            .as("%s: %s", resource.getFilename(), question).isTrue();
+                    count++;
+                }
+            }
+            assertThat(count).isGreaterThan(0);
+        }
+    }
+
+    @Test
     void shopCatalogBecomesMarkdownWithCategoriesLinksAndLevels() {
         String json = """
                 {"stores":["Mercadona","Dia"],"categories":[
@@ -68,11 +103,17 @@ class MarkdownPagesTest {
 
     @Test
     void realShopCatalogIsRenderedForAgents() throws Exception {
-        String json = new String(new org.springframework.core.io.ClassPathResource("static/productos/catalogo-es.json")
-                .getContentAsByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        String json = new ClassPathResource("static/productos/catalogo-es.json").getContentAsString(StandardCharsets.UTF_8);
         String md = MarkdownPages.shopCatalogMarkdown(json);
         assertThat(md).contains("## Carnes bio y sin sulfitos", "## Yogur, kéfir, batidos y sin lactosa",
                 "Batido de chocolate 100 % Natural", "https://peatying.com/productos?cat=carnes",
                 "https://peatying.com/productos?cat=leche-yogur");
+        assertThat(md).contains("https://peatying.com/productos?escanear=1");
+        String en = MarkdownPages.shopCatalogMarkdown(json,
+                new ClassPathResource("static/en/products.html").getContentAsString(StandardCharsets.UTF_8));
+        assertThat(en).contains("## Cream & butter", "We exclude creams", "https://peatying.com/en/products?scan=1",
+                "https://peatying.com/en/products?cat=leche-yogur", "Minor caveat")
+                .doesNotContain("https://peatying.com/productos?", "Descartamos")
+                .endsWith("Web page: https://peatying.com/en/products\n");
     }
 }

@@ -106,7 +106,7 @@ public class McpController {
                          @Value("${mcp.limit.concurrent:5}") int maxConcurrent) {
         this(chatService, conversations, jdbc, geo, clientInfo, json,
                 new RateLimiter(perIpLimit, Duration.ofMinutes(windowMinutes), perIpDailyLimit, dailyLimit,
-                        Clock.systemUTC()),
+                        Clock.systemUTC(), jdbc, "mcp"),
                 new RateLimiter(120, Duration.ofMinutes(1), 100_000, Clock.systemUTC()),
                 new Semaphore(maxConcurrent));
     }
@@ -273,7 +273,7 @@ public class McpController {
             Map<Integer, Long> cited = answer.citedSources().entrySet().stream()
                     .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().chunkId()));
             conversations.saveExchange(conversationId, question, answer.text(),
-                    new AnswerMetrics(latencyMs, answer.inputTokens(), answer.outputTokens(), answer.searches()),
+                    new AnswerMetrics(latencyMs, answer.usage(), answer.searches()),
                     cited);
         } catch (Exception e) {
             log.warn("No se pudo registrar uso de MCP: {}", e.toString());
