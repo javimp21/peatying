@@ -3650,6 +3650,29 @@
       "store_url": "https://www.carrefour.es/supermercado/chocolate-negro-80-cacao-ecuador-ecologico-carrefour-bio-100-g/R-VC4AECOMM-035167/p",
       "last_modified": "2026-12-11",
       "unique_scans_n": 0
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8412800006168",
+      "display_name": "Flan de huevo sin lactosa (Dhul)",
+      "brands": [
+        "Dhul"
+      ],
+      "stores": [
+        "Alcampo",
+        "Eroski"
+      ],
+      "quantity": "4 × 110 g",
+      "tier": "con_matiz",
+      "matiz": "Sin lactosa (lactasa) · caramelo con jarabe de glucosa",
+      "motivo": "Flan de leche entera (55 %), huevo (27 %) y azúcar, sin carragenano (E-407), gomas ni almidón modificado; versión sin lactosa.",
+      "ingredients_text": "Leche entera pasteurizada (55 %), huevo pasteurizado (27 %), azúcar, caramelo (5,9 %) (azúcar, jarabe de glucosa). Contenido en lactosa < 0,1 %.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8412800006168.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8412800006168",
+      "store_url": "https://www.compraonline.alcampo.es/products/dhul-flan-de-huevo-al-ba%C3%B1o-maria-sin-lactosa-4-x-110-g/806038",
+      "last_modified": "2026-12-12",
+      "unique_scans_n": 0
     }
   ]
 }
