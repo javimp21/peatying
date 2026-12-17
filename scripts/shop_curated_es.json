@@ -3685,14 +3685,36 @@
         "Consum"
       ],
       "quantity": "300 g",
-      "tier": "con_matiz",
-      "matiz": "Sulfitos no declarados en algunos lotes (AESAN, 2025)",
-      "motivo": "La etiqueta declara un solo ingrediente. Si tienes intolerancia a los sulfitos, comprueba el lote en la alerta ES2025/627 de la AESAN y evita los lotes afectados. El código de barras no distingue entre lotes.",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo azúcar de la savia de la flor del coco. En 2025, la AESAN alertó de sulfitos no declarados en algunos lotes (ES2025/627). Si tienes intolerancia a los sulfitos, comprueba el lote y evita los afectados. El código de barras no identifica el lote.",
       "ingredients_text": "100 % azúcar de savia de la flor del coco.",
       "ingredients_source": "curated",
       "image_url": "/productos/img/8437017728382.webp",
       "off_url": "https://es.openfoodfacts.org/producto/8437017728382",
       "store_url": "https://tienda.consum.es/es/p/azucar-de-coco-bio/7329774",
+      "last_modified": "2026-12-17",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "carnes",
+      "code": "4335619107366",
+      "display_name": "Carne picada de vacuno 99 % (Realvalle)",
+      "brands": [
+        "Realvalle"
+      ],
+      "stores": [
+        "Lidl"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva aroma y antioxidantes · puede contener trazas de sulfitos",
+      "motivo": "99 % de vacuno, sin agua ni cereales añadidos. Los sulfitos solo figuran como posibles trazas. La foto muestra un envase anterior (recorte de Open Food Facts, CC BY-SA 3.0).",
+      "ingredients_text": "Carne de vacuno (99 %), aroma, antioxidantes: citratos de sodio y ascorbato sódico. Puede contener trazas de sulfitos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/4335619107366.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/4335619107366",
+      "store_url": null,
       "last_modified": "2026-12-17",
       "unique_scans_n": 0
     }
