@@ -3673,6 +3673,28 @@
       "store_url": "https://www.compraonline.alcampo.es/products/dhul-flan-de-huevo-al-ba%C3%B1o-maria-sin-lactosa-4-x-110-g/806038",
       "last_modified": "2026-12-12",
       "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8437017728382",
+      "display_name": "Azúcar de flor de coco bio (Eco Wassy)",
+      "brands": [
+        "Eco Wassy"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "300 g",
+      "tier": "con_matiz",
+      "matiz": "Sulfitos no declarados en algunos lotes (AESAN, 2025)",
+      "motivo": "La etiqueta declara un solo ingrediente. Si tienes intolerancia a los sulfitos, comprueba el lote en la alerta ES2025/627 de la AESAN y evita los lotes afectados. El código de barras no distingue entre lotes.",
+      "ingredients_text": "100 % azúcar de savia de la flor del coco.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8437017728382.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8437017728382",
+      "store_url": "https://tienda.consum.es/es/p/azucar-de-coco-bio/7329774",
+      "last_modified": "2026-12-17",
+      "unique_scans_n": 0
     }
   ]
 }
