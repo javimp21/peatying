@@ -7,7 +7,7 @@
       "Action": "sts:AssumeRoleWithWebIdentity",
       "Condition": {
         "StringEquals": {"token.actions.githubusercontent.com:aud": "sts.amazonaws.com"},
-        "StringLike": {"token.actions.githubusercontent.com:sub": "repo:javimp21/peatying:ref:refs/tags/v*"}
+        "StringLike": {"token.actions.githubusercontent.com:sub": "GITHUB_SUB_PREFIX:ref:refs/tags/v*"}
       }
     }
   ]
