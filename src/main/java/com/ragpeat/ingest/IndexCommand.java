@@ -35,15 +35,18 @@ public class IndexCommand implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (List.of(args).contains("index-interviews")) {
+        if (args.length == 0) {
+            return;
+        }
+        if ("index-interviews".equals(args[0])) {
             indexInterviews();
             return;
         }
-        if (List.of(args).contains("index-books")) {
+        if ("index-books".equals(args[0])) {
             indexBooks();
             return;
         }
-        if (!List.of(args).contains("index")) {
+        if (!"index".equals(args[0])) {
             return;
         }
 

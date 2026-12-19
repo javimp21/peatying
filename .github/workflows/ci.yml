@@ -25,4 +25,6 @@ jobs:
           cache: maven
       # Los tests de integración levantan un PostgreSQL con pgvector en Docker (Testcontainers), que ya viene en el runner.
       # mvnw no tiene permiso de ejecución en git.
+      - name: Run Python tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v
       - run: chmod +x mvnw && ./mvnw -B -ntp verify

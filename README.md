@@ -115,6 +115,24 @@ java -jar target/rag-peat-0.0.1-SNAPSHOT.jar                   # web app on http
 
 Other commands: `search "<query>" "<keywords>"`, `ask "<question>"`, `eval` (rule-based suite), `compare` (RAG vs no RAG with the LLM judge), `topics` (generate topic pages), `stats` (usage metrics), `redact` (re-run the personal-data filter on stored messages).
 
+## US grocery guide review
+
+Run `python scripts/review_us_catalog.py --refresh` from the project root (Python 3.10+, standard library only).
+It streams the [Open Food Facts export](https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz)
+(about 1.6 GB of network traffic) and checks US [Open Prices](https://huggingface.co/datasets/openfoodfacts/open-prices)
+receipts and price tags for Walmart, Sam's Club, H-E-B and Trader Joe's. Run without `--refresh` to reuse the
+last successful snapshot offline, and pass `--accept-baseline` once you have reviewed the queue so already-seen
+`product_leads` and accepted source ingredient baselines are suppressed on future refreshes. The private cache and
+`review.json` are in `data/shop/cache/us-review/`.
+
+- `label_differences`: the first available transcription differs from the guide. This is not proof of reformulation.
+- `ingredient_changes`: ingredient text differs between two source snapshots. Check the current package.
+- `store_leads`: potential new stores or more recent evidence for a specific barcode. Receipts and tags are limited to the last 365 days and do not imply current stock.
+- `product_leads`: newly observed, uncatalogued barcodes with a name, brand, quantity and ingredients. The first run establishes the baseline.
+
+The report is not an approval list. Verify the US pack, ingredients, category rules, store and official photo manually.
+It does not detect reformulations for products without a matched barcode, publish changes, or run on a schedule.
+
 ## Notes
 
 Independent, non-commercial project, not affiliated with Ray Peat or raypeat.com. Articles and audio are not stored in this repository: they are downloaded from their public sources, and every answer links back to the original. Answers may contain errors and are not medical advice.

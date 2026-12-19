@@ -3,6 +3,8 @@ package com.ragpeat.web;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Semaphore;
@@ -11,9 +13,11 @@ import com.ragpeat.chat.Transcriber;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -33,18 +37,29 @@ public class TranscribeController {
 
     private final Transcriber transcriber;
     private final ClientInfo clientInfo;
+    private final JdbcClient jdbc;
+    private final Clock clock;
     /**
      * Cada transcripción cuesta según los minutos de audio, y un script puede mandar audios muy comprimidos de muchos
      * minutos: topes bajos. 30 por persona y día sobran para preguntar por voz; 300 en total, de sobra para el uso real.
      */
-    private final RateLimiter limiter = new RateLimiter(20, Duration.ofHours(1), 30, 300, Clock.systemUTC());
+    private final RateLimiter limiter;
     /** Grabaciones transcribiéndose a la vez como mucho: cada una ocupa un hilo del servidor mientras Groq responde. */
     static final int MAX_CONCURRENT = 6;
     private final Semaphore transcribing = new Semaphore(MAX_CONCURRENT);
 
-    public TranscribeController(Transcriber transcriber, ClientInfo clientInfo) {
+    @Autowired
+    public TranscribeController(Transcriber transcriber, ClientInfo clientInfo, JdbcClient jdbc) {
+        this(transcriber, clientInfo, jdbc, Clock.systemUTC(),
+                new RateLimiter(20, Duration.ofHours(1), 30, 300, Clock.systemUTC(), jdbc, "transcribe"));
+    }
+
+    TranscribeController(Transcriber transcriber, ClientInfo clientInfo, JdbcClient jdbc, Clock clock, RateLimiter limiter) {
         this.transcriber = transcriber;
         this.clientInfo = clientInfo;
+        this.jdbc = jdbc;
+        this.clock = clock;
+        this.limiter = limiter;
     }
 
     record TranscribeResponse(String text) {}
@@ -60,6 +75,9 @@ public class TranscribeController {
     @PostMapping("/api/transcribe")
     public ResponseEntity<?> transcribe(@RequestParam("audio") MultipartFile audio, HttpServletRequest http)
             throws IOException {
+        if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         if (!transcriber.enabled()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new ErrorResponse("voice-off"));
         }
@@ -84,12 +102,27 @@ public class TranscribeController {
             if (text.isEmpty()) {
                 return ResponseEntity.unprocessableEntity().body(new ErrorResponse("nothing-heard"));
             }
+            recordUsage();
             return ResponseEntity.ok(new TranscribeResponse(text));
         } catch (RuntimeException e) {
             log.warn("No se pudo transcribir un audio: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new ErrorResponse("failed"));
         } finally {
             transcribing.release();
+        }
+    }
+
+    private void recordUsage() {
+        if (jdbc == null) {
+            return;
+        }
+        try {
+            jdbc.sql("""
+                    INSERT INTO voice_usage (day, transcriptions) VALUES (:day, 1)
+                    ON CONFLICT (day) DO UPDATE SET transcriptions = voice_usage.transcriptions + 1
+                    """).param("day", LocalDate.now(clock.withZone(ZoneOffset.UTC))).update();
+        } catch (RuntimeException e) {
+            log.warn("No se pudo apuntar el uso de voz: {}", e.toString());
         }
     }
 }

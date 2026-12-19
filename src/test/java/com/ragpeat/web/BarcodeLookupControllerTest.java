@@ -23,13 +23,16 @@ import com.ragpeat.web.BarcodeLookupController.RawProduct;
 import com.ragpeat.web.BarcodeLookupController.ReviewedLabel;
 import com.ragpeat.web.BarcodeLookupController.WebCache;
 import com.ragpeat.web.BarcodeLookupController.WebSearch;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 class BarcodeLookupControllerTest {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final AtomicInteger calls = new AtomicInteger();
     private Instant now = Instant.parse("2026-12-04T10:00:00Z");
@@ -59,7 +62,11 @@ class BarcodeLookupControllerTest {
     }
 
     private ResponseEntity<BarcodeResponse> get(BarcodeLookupController controller, String code) {
-        return controller.lookup(code, new MockHttpServletRequest());
+        return get(controller, code, "es");
+    }
+
+    private ResponseEntity<BarcodeResponse> get(BarcodeLookupController controller, String code, String lang) {
+        return controller.lookup(code, lang, new MockHttpServletRequest());
     }
 
     @Test
@@ -104,7 +111,7 @@ class BarcodeLookupControllerTest {
     void crossSiteRequestsAreRejectedWith403() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Sec-Fetch-Site", "cross-site");
-        assertThat(controller(counting(Optional.empty())).lookup("8410000000001", request).getStatusCode().value()).isEqualTo(403);
+        assertThat(controller(counting(Optional.empty())).lookup("8410000000001", "es", request).getStatusCode().value()).isEqualTo(403);
         assertThat(calls.get()).isZero();
     }
 
@@ -162,7 +169,7 @@ class BarcodeLookupControllerTest {
 
     @Test
     void offReadsEnglishLabelsButOnlyOffersPhotosForTheScannedProduct() throws Exception {
-        var json = new ObjectMapper().readTree("""
+        var json = JSON.readTree("""
                 {"status":1,"product":{"code":"8414807518835","ingredients_text_es":" ",
                   "ingredients_text_en":"Milk, sunflower oil","ingredients_text":"Latte",
                   "image_ingredients_url":"https://images.openfoodfacts.org/images/products/841/480/751/8835/ingredients_es.15.400.jpg"}}
@@ -173,7 +180,7 @@ class BarcodeLookupControllerTest {
         var result = get(fetcher, code).getBody();
         assertThat(result.verdict()).isEqualTo("avoid");
         assertThat(result.labelImage()).isNull();
-        var product = (com.fasterxml.jackson.databind.node.ObjectNode) json.path("product");
+        var product = (ObjectNode) json.path("product");
         product.remove(List.of("ingredients_text_en", "ingredients_text"));
         result = get(controller(c -> HttpFetcher.parseOff(c, json)), code).getBody();
         assertThat(result.verdict()).isEqualTo("unknown");
@@ -192,7 +199,7 @@ class BarcodeLookupControllerTest {
         assertThat(fetcher.mercadonaId("8480000101174", null)).isEqualTo("10117");
         assertThat(fetcher.mercadonaId("8402001999999", null)).isNull();
         assertThat(fetcher.mercadonaId("8410000000001", "https://tienda.mercadona.es/product/123/name")).isEqualTo("123");
-        var json = new ObjectMapper().readTree("""
+        var json = JSON.readTree("""
                 {"ean":"8402001043611", "display_name":"Mayonesa en sobres",
                  "nutrition_information":{"ingredients":"Aceite de gira<strong>sol</strong>, yema de HUEVO &amp; sal."}}
                 """);
@@ -208,13 +215,14 @@ class BarcodeLookupControllerTest {
         var app = loggingController(counting(Optional.empty()), new RateLimiter(10, Duration.ofHours(1), 20, clock));
         var http = new MockHttpServletRequest();
         var label = new ReviewedLabel("Leche, azúcar, goma guar.");
-        assertThat(app.checkLabel(label, http).getBody().matches()).containsExactly("goma guar");
-        assertThat(app.checkLabel(new ReviewedLabel("Milk, salt"), http).getBody().verdict()).isEqualTo("clean_candidate");
+        assertThat(app.checkLabel(label, "es", http).getBody().matches()).containsExactly("goma guar");
+        assertThat(app.checkLabel(label, "en", http).getBody().flags()).containsExactly("Carrageenan or thickening gums");
+        assertThat(app.checkLabel(new ReviewedLabel("Milk, salt"), "es", http).getBody().verdict()).isEqualTo("clean_candidate");
         for (String invalid : List.of("  ", "!!! 123", "x".repeat(3001))) {
-            assertThat(app.checkLabel(new ReviewedLabel(invalid), http).getStatusCode().value()).isEqualTo(400);
+            assertThat(app.checkLabel(new ReviewedLabel(invalid), "es", http).getStatusCode().value()).isEqualTo(400);
         }
         http.addHeader("Sec-Fetch-Site", "cross-site");
-        assertThat(app.checkLabel(label, http).getStatusCode().value()).isEqualTo(403);
+        assertThat(app.checkLabel(label, "es", http).getStatusCode().value()).isEqualTo(403);
         assertThat(scans).isEmpty();
         assertThat(calls.get()).isZero();
     }
@@ -329,7 +337,7 @@ class BarcodeLookupControllerTest {
                   {"title": "Cecina loncheada 150 g | Carrefour", "link": "https://www.carrefour.es/supermercado/cecina/R-1"},
                   {"title": "Otro - Consum", "link": "https://tienda.consum.es/x"}]}
                 """;
-        RawProduct product = BarcodeLookupController.parseSerpApiResponse("8431876128086", new ObjectMapper().readTree(json)).orElseThrow();
+        RawProduct product = BarcodeLookupController.parseSerpApiResponse("8431876128086", JSON.readTree(json)).orElseThrow();
         assertThat(product.name()).isEqualTo("Cecina loncheada 150 g");
         assertThat(product.store()).isEqualTo("Carrefour");
         assertThat(product.storeUrl()).contains("carrefour.es");
@@ -337,13 +345,13 @@ class BarcodeLookupControllerTest {
         assertThat(BarcodeLookupController.cleanWebTitle("8410000000001 Aceite de oliva | El Corte Inglés", "8410000000001")).isEqualTo("Aceite de oliva");
         assertThat(BarcodeLookupController.cleanWebTitle("Código de barras 8410000000001", "8410000000001")).isNull();
         assertThat(BarcodeLookupController.cleanWebTitle("8410000000001", "8410000000001")).isNull();
-        assertThat(BarcodeLookupController.parseSerpApiResponse("8410000000001", new ObjectMapper().readTree("{\"organic_results\": []}"))).isEmpty();
+        assertThat(BarcodeLookupController.parseSerpApiResponse("8410000000001", JSON.readTree("{\"organic_results\": []}"))).isEmpty();
     }
 
     @Test
     void shoppingResultsAreUsedWhenOrganicHasNothingUseful() throws Exception {
         String json = "{\"search_information\": {\"organic_results_state\": \"Results for exact spelling\"}, \"organic_results\": [{\"title\": \"EAN\", \"link\": \"https://x.com\"}], \"shopping_results\": [{\"title\": \"Yogur natural\", \"link\": \"https://www.dia.es/p/1\"}]}";
-        RawProduct product = BarcodeLookupController.parseSerpApiResponse("8410000000001", new ObjectMapper().readTree(json)).orElseThrow();
+        RawProduct product = BarcodeLookupController.parseSerpApiResponse("8410000000001", JSON.readTree(json)).orElseThrow();
         assertThat(product.name()).isEqualTo("Yogur natural");
         assertThat(product.store()).isEqualTo("Dia");
     }
@@ -416,7 +424,7 @@ class BarcodeLookupControllerTest {
     }
 
     private static Optional<RawProduct> parse(String code, String json) throws Exception {
-        return BarcodeLookupController.parseSerpApiResponse(code, new ObjectMapper().readTree(json));
+        return BarcodeLookupController.parseSerpApiResponse(code, JSON.readTree(json));
     }
 
     @Test
@@ -465,5 +473,29 @@ class BarcodeLookupControllerTest {
         assertThat(parse("8414807557612", byCode).orElseThrow().store()).isEqualTo("Consum");
         String noEvidence = "{\"organic_results\": [{\"title\": \"Leche entera bio 1L - Consum\", \"link\": \"https://tienda.consum.es/p/leche\"}]}";
         assertThat(parse("8414807557612", noEvidence)).isEmpty();
+    }
+
+    @Test
+    void englishLocaleLocalizesFlagsIsolatesCachePrefersUsOffAndDetectsUsStores() throws Exception {
+        BarcodeLookupController controller = controller(counting(Optional.of(product("Water, canola oil", List.of()))));
+        BarcodeResponse es = get(controller, "001111000001", "es").getBody();
+        BarcodeResponse en = get(controller, "001111000001", "en").getBody();
+        assertThat(es.flags()).containsExactly("Aceite de semillas o palma");
+        assertThat(en.flags()).containsExactly("Seed oil or palm oil");
+        assertThat(calls.get()).isEqualTo(2);
+
+        var usJson = JSON.readTree("""
+                {"status":1,"product":{"code":"001111000001","product_name_es":"Nombre ES",
+                  "product_name_en":"Organic Butter","ingredients_text_es":"Mantequilla ES",
+                  "ingredients_text_en":"Pasteurized cream, salt","brands":"Kroger"}}
+                """);
+        RawProduct us = HttpFetcher.parseOff("001111000001", usJson, true).orElseThrow();
+        assertThat(us.name()).isEqualTo("Organic Butter");
+        assertThat(us.ingredients()).isEqualTo("Pasteurized cream, salt");
+        assertThat(us.offUrl()).isEqualTo("https://us.openfoodfacts.org/product/001111000001");
+
+        assertThat(BarcodeLookupController.storeOf("https://www.walmart.com/ip/1")).isEqualTo("Walmart");
+        assertThat(BarcodeLookupController.storeOf("https://www.target.com/p/1")).isEqualTo("Target");
+        assertThat(BarcodeLookupController.storeOf("https://www.kroger.com/p/1")).isEqualTo("Kroger");
     }
 }

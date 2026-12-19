@@ -2,9 +2,14 @@
 target/
 data/
 eval/
+scripts/
+aws/
 .git/
+.github/
 .idea/
 .vscode/
 .claude/
 *.ps1
+*.pdf
+*.md
 HELP.md

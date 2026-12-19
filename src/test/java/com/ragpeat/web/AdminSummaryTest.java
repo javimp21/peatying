@@ -208,6 +208,14 @@ class AdminSummaryTest {
         conversations.addDocument(upload, "B");
         assertThat(conversations.documentText(upload)).isEqualTo("[Documento 1]\nA\n\n[Documento 2]\nB");
         jdbc.sql("INSERT INTO barcode_scans (code, source, verdict) VALUES ('8410000000001', 'catalog', 'in_catalog')").update();
+        jdbc.sql("""
+                INSERT INTO barcode_scans (code, source, verdict, product_name, brand, store, country)
+                VALUES ('001122334455', 'lookup', 'clean_candidate', 'Clean Butter', 'Brand', 'Target', 'United States')
+                """).update();
+        jdbc.sql("""
+                INSERT INTO voice_usage (day, transcriptions)
+                VALUES (CURRENT_DATE, 2), (CURRENT_DATE - 45, 3)
+                """).update();
 
         mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer " + TOKEN))
                 .andExpect(status().isOk())
@@ -231,6 +239,9 @@ class AdminSummaryTest {
                 .andExpect(jsonPath("$.sectionFunnel[0].with_device", is(3)))
                 .andExpect(jsonPath("$.sectionFunnel[2].mobile", is(0)))
                 .andExpect(jsonPath("$.devices[?(@.device == 'mobile')].visitors", hasItem(2)))
-                .andExpect(jsonPath("$.devices[?(@.device == 'desktop')].visitors", hasItem(1)));
+                .andExpect(jsonPath("$.devices[?(@.device == 'desktop')].visitors", hasItem(1)))
+                .andExpect(jsonPath("$.voiceTranscriptionsTotal", is(5)))
+                .andExpect(jsonPath("$.voiceTranscriptionsLast30d", is(2)))
+                .andExpect(jsonPath("$.scannerCleanCandidates[0].code", is("001122334455")));
     }
 }

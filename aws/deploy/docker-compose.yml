@@ -3,6 +3,7 @@
 services:
   app:
     image: ${REGISTRY}/rag-peat:${APP_TAG:-latest}   # REGISTRY y APP_TAG: los escribe deploy.sh en .env
+    init: true
     restart: unless-stopped            # si se cae o se reinicia el servidor, vuelve a arrancar sola
     env_file: .env                     # DB_URL, DB_PASSWORD y las claves (lo genera deploy.sh desde Parameter Store)
     environment:
@@ -18,6 +19,7 @@ services:
 
   caddy:
     image: caddy:2.11.6
+    init: true
     restart: unless-stopped
     ports:
       - "80:80"

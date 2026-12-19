@@ -130,19 +130,64 @@ class McpControllerTest {
     }
 
     @Test
-    void toolsListExposesOnlyAskPeatAsReadOnlyTool() throws Exception {
+    void toolsListExposesAllThreeReadOnlyTools() throws Exception {
         mvc.perform(post("/mcp")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"jsonrpc":"2.0","id":3,"method":"tools/list"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result.tools.length()").value(1))
+                .andExpect(jsonPath("$.result.tools.length()").value(3))
                 .andExpect(jsonPath("$.result.tools[0].name").value("ask_peat"))
                 .andExpect(jsonPath("$.result.tools[0].inputSchema.required[0]").value("question"))
                 .andExpect(jsonPath("$.result.tools[0].inputSchema.properties.lang.enum[0]").value("es"))
                 .andExpect(jsonPath("$.result.tools[0].annotations.readOnlyHint").value(true))
-                .andExpect(jsonPath("$.result.tools[0].annotations.destructiveHint").value(false));
+                .andExpect(jsonPath("$.result.tools[0].annotations.destructiveHint").value(false))
+                .andExpect(jsonPath("$.result.tools[1].name").value("search_products"))
+                .andExpect(jsonPath("$.result.tools[1].annotations.readOnlyHint").value(true))
+                .andExpect(jsonPath("$.result.tools[2].name").value("check_ingredients"))
+                .andExpect(jsonPath("$.result.tools[2].annotations.readOnlyHint").value(true));
+    }
+
+    @Test
+    void searchProductsAndCheckIngredientsRunDeterministicallyWithoutCallingChatService() throws Exception {
+        MvcResult search = mvc.perform(post("/mcp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"jsonrpc":"2.0","id":31,"method":"tools/call",
+                                 "params":{"name":"search_products","arguments":{"country":"us","store":"Target","clean_only":true,"limit":5}}}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.isError").value(false))
+                .andReturn();
+        String searchText = json.readTree(search.getResponse().getContentAsString()).at("/result/content/0/text").asText();
+        assertThat(searchText).contains("Target", "Clean", "https://peatying.com/en/products");
+
+        MvcResult cleanCheck = mvc.perform(post("/mcp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"jsonrpc":"2.0","id":32,"method":"tools/call",
+                                 "params":{"name":"check_ingredients","arguments":{"ingredients":"Whole milk, cream, salt","lang":"en"}}}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.isError").value(false))
+                .andReturn();
+        assertThat(json.readTree(cleanCheck.getResponse().getContentAsString()).at("/result/content/0/text").asText())
+                .contains("clean candidate");
+
+        MvcResult flaggedCheck = mvc.perform(post("/mcp")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"jsonrpc":"2.0","id":33,"method":"tools/call",
+                                 "params":{"name":"check_ingredients","arguments":{"ingredients":"Water, canola oil, guar gum","lang":"en"}}}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.isError").value(false))
+                .andReturn();
+        assertThat(json.readTree(flaggedCheck.getResponse().getContentAsString()).at("/result/content/0/text").asText())
+                .contains("Does not pass Peatying's filter", "Seed oil or palm oil", "canola, guar gum");
+
+        verify(chatService, never()).answer(anyList(), anyString(), any(), any(), any());
     }
 
     @Test

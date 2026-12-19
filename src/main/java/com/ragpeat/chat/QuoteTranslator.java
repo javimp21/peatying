@@ -46,17 +46,23 @@ public class QuoteTranslator {
             String text = ask(quotes);
             // Por si lo envuelve en ```json ... ```: nos quedamos con lo que va del primer [ al último ].
             int start = text.indexOf('['), end = text.lastIndexOf(']');
-            if (start < 0 || end < start) {
-                if (attempt < 2) {
-                    continue;
+            if (start >= 0 && end >= start) {
+                try {
+                    List<String> translations = json.readValue(text.substring(start, end + 1), new TypeReference<List<String>>() {});
+                    if (translations.size() == quotes.size()) {
+                        return translations;
+                    }
+                    if (attempt >= 2) {
+                        throw new IllegalStateException("Se esperaban " + quotes.size() + " traducciones y llegaron " + translations.size());
+                    }
+                } catch (RuntimeException e) {
+                    if (attempt >= 2) {
+                        throw e;
+                    }
                 }
+            } else if (attempt >= 2) {
                 throw new IllegalStateException("La traducción no es un array JSON");
             }
-            List<String> translations = json.readValue(text.substring(start, end + 1), new TypeReference<List<String>>() {});
-            if (translations.size() != quotes.size()) {
-                throw new IllegalStateException("Se esperaban " + quotes.size() + " traducciones y llegaron " + translations.size());
-            }
-            return translations;
         }
     }
 

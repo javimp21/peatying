@@ -1,11 +1,15 @@
 package com.ragpeat.web;
 
+import java.util.concurrent.TimeUnit;
+
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.ShallowEtagHeaderFilter;
 import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -31,8 +35,11 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addViewController("/about").setViewName("forward:/about.html");
+        registry.addViewController("/about/").setViewName("forward:/about.html");
         registry.addViewController("/privacidad").setViewName("forward:/privacidad.html");
+        registry.addViewController("/privacidad/").setViewName("forward:/privacidad.html");
         registry.addViewController("/como-funciona").setViewName("forward:/como-funciona.html");
+        registry.addViewController("/como-funciona/").setViewName("forward:/como-funciona.html");
         registry.addViewController("/panel").setViewName("forward:/panel.html");
         registry.addViewController("/productos").setViewName("forward:/productos.html");
         registry.addViewController("/productos/").setViewName("forward:/productos.html");
@@ -42,10 +49,26 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addViewController("/en").setViewName("forward:/en/index.html");
         registry.addViewController("/en/").setViewName("forward:/en/index.html");
         registry.addViewController("/en/about").setViewName("forward:/en/about.html");
+        registry.addViewController("/en/about/").setViewName("forward:/en/about.html");
         registry.addViewController("/en/privacy").setViewName("forward:/en/privacy.html");
+        registry.addViewController("/en/privacy/").setViewName("forward:/en/privacy.html");
         registry.addViewController("/en/how-it-works").setViewName("forward:/en/how-it-works.html");
+        registry.addViewController("/en/how-it-works/").setViewName("forward:/en/how-it-works.html");
         // /privacy es donde agentes y validadores buscan la política de privacidad: lleva a la versión en inglés.
         registry.addRedirectViewController("/privacy", "/en/privacy").setStatusCode(HttpStatus.MOVED_PERMANENTLY);
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/vendor/**")
+                .addResourceLocations("classpath:/static/vendor/")
+                .setCacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic().immutable());
+        registry.addResourceHandler("/fonts/**")
+                .addResourceLocations("classpath:/static/fonts/")
+                .setCacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic().immutable());
+        registry.addResourceHandler("/productos/img/**")
+                .addResourceLocations("classpath:/static/productos/img/")
+                .setCacheControl(CacheControl.maxAge(7, TimeUnit.DAYS).cachePublic());
     }
 
     // El nombre "localeResolver" es el que busca DispatcherServlet; ver PageLocaleResolver.
@@ -62,10 +85,12 @@ public class WebConfig implements WebMvcConfigurer {
         // "/" NO va aquí: Spring la sirve reenviando internamente a index.html (un "forward"), y con
         // este filtro la respuesta salía vacía. Sin fecha ni huella, el navegador la pide entera
         // cada vez, que para un HTML tan pequeño no importa.
-        registration.addUrlPatterns("/index.html", "/app.js", "/theme.js", "/visit.js", "/styles.css", "/about.html", "/about.js",
-                "/privacidad.html", "/como-funciona.html", "/contact.js", "/panel.js", "/robots.txt", "/sitemap.xml", "/img/*",
-                "/productos.html", "/en/products.html", "/productos.js", "/productos/catalogo-es.json", "/productos/img/*",
-                "/scanner.webmanifest", "/en/scanner.webmanifest", "/label-reader.js", "/vendor/*");
+        registration.addUrlPatterns("/index.html", "/en/index.html", "/app.js", "/theme.js", "/visit.js", "/styles.css",
+                "/about.html", "/en/about.html", "/about.js", "/privacidad.html", "/en/privacy.html",
+                "/como-funciona.html", "/en/how-it-works.html", "/contact.js", "/panel.html", "/panel.js",
+                "/robots.txt", "/sitemap.xml", "/img/*", "/productos.html", "/en/products.html",
+                "/productos.js", "/productos/catalogo-es.json", "/productos/catalogo-us.json",
+                "/scanner.webmanifest", "/en/scanner.webmanifest", "/label-reader.js");
         // /temas/* tampoco: /temas/azucar es otro forward (ver TopicPagesController) y saldría vacía.
         return registration;
     }

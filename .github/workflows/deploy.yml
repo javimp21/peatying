@@ -55,7 +55,14 @@ jobs:
         run: |
           echo "::add-mask::$(aws sts get-caller-identity --query Account --output text)"
           echo "::add-mask::$(aws rds describe-db-instances --db-instance-identifier ragpeat-db --query 'DBInstances[0].Endpoint.Address' --output text)"
-          echo "::add-mask::$(aws ec2 describe-instances --filters Name=tag:Name,Values=ragpeat-web --query 'Reservations[0].Instances[0].InstanceId' --output text)"
+          INSTANCE_ID=$(aws ec2 describe-instances \
+            --filters Name=tag:Name,Values=ragpeat-web Name=instance-state-name,Values=running \
+            --query 'Reservations[0].Instances[0].InstanceId' --output text)
+          if [ -z "$INSTANCE_ID" ] || [ "$INSTANCE_ID" = "None" ]; then
+            echo "::error::No se encontró la instancia EC2 ragpeat-web en ejecución."
+            exit 1
+          fi
+          echo "::add-mask::$INSTANCE_ID"
 
       - name: Build and push image
         run: |
@@ -82,6 +89,10 @@ jobs:
           for f in docker-compose.yml Caddyfile deploy.sh; do
             COMMANDS+=("echo $(base64 -w0 "aws/deploy/$f") | base64 -d > /opt/ragpeat/$f")
           done
+          if [[ ! "$TAG" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+            echo "::error::Etiqueta inválida: $TAG"
+            exit 1
+          fi
           COMMANDS+=("chmod +x /opt/ragpeat/deploy.sh" "/opt/ragpeat/deploy.sh $DB_HOST $TAG")
           jq -n '{commands: $ARGS.positional}' --args "${COMMANDS[@]}" > params.json
 

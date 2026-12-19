@@ -16,9 +16,9 @@ param() {
   aws ssm get-parameter --region "$REGION" --name "$1" --with-decryption --query Parameter.Value --output text
 }
 
-# .env con los secretos: solo legible por root (chmod 600) y nunca sale del servidor.
+# .env con los secretos: escritura atómica, solo legible por root (chmod 600) y nunca sale del servidor.
 umask 077
-cat > .env <<EOF
+cat > .env.tmp <<EOF
 DB_URL=jdbc:postgresql://${DB_HOST}:5432/ragpeat
 DB_PASSWORD=$(param /ragpeat/db-password)
 ANTHROPIC_API_KEY=$(param /ragpeat/anthropic-api-key)
@@ -29,6 +29,8 @@ SERPAPI_API_KEY=$(param /ragpeat/serpapi-api-key 2>/dev/null || true)
 APP_TAG=${APP_TAG}
 REGISTRY=${REGISTRY}
 EOF
+chmod 600 .env.tmp
+mv -f .env.tmp .env
 # APP_TAG también en .env: así cualquier "docker compose run ..." posterior (stats, index...) usa
 # la versión desplegada y no la imagen "latest", que es antigua.
 
@@ -55,6 +57,6 @@ docker compose pull
 docker compose up -d --remove-orphans
 # Si el Caddyfile cambió, Caddy no se entera solo: se lo recargamos (sin cortar las conexiones abiertas).
 docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
-docker image prune -f      # borra imágenes viejas que ya no se usan, para no llenar el disco
+docker image prune -a -f --filter "until=24h"      # borra imágenes viejas sin uso, para no llenar el disco
 
 docker compose ps

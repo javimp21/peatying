@@ -140,4 +140,10 @@ class PersonalDataTest {
         String question = "Mi médico me dijo que tengo el LDL en 160 y la TSH en 4,5. ¿Qué pensaba Peat? Peso 52 kg y mido 157 cm.";
         assertThat(PersonalData.redact(question)).isEqualTo(question);
     }
+
+    @Test
+    void handlesLabelsWithTrailingWhitespaceOrEmptyValue() {
+        assertThat(PersonalData.redact("DNI:   ")).isEqualTo("DNI:   ");
+        assertThat(PersonalData.redact("Médico:\nTSH: 2.0")).isEqualTo("Médico:\nTSH: 2.0");
+    }
 }

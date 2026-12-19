@@ -144,7 +144,8 @@ const VERDICT_LABEL = {
 };
 
 function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pendingSuggestions, countryVotes,
-  barcodeScansTotal, barcodeScansByVerdict, barcodeScans, sectionFunnel, devices }) {
+  barcodeScansTotal, barcodeScansByVerdict, barcodeScans, scannerCleanCandidates,
+  voiceTranscriptionsTotal, voiceTranscriptionsLast30d, sectionFunnel, devices }) {
   const sum = (rows, key) => rows.reduce((total, r) => total + Number(r[key] || 0), 0);
   const visitors = sum(visits, "visitors");
   const kpis = [
@@ -155,6 +156,7 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pen
     ["Votos 👍 / 👎", `${num(votes.up)} / ${num(votes.down)}`],
     ["Sugerencias pendientes", num(pendingSuggestions)],
     ["Escaneos", num(barcodeScansTotal)],
+    ["Voz (30d / total)", `${num(voiceTranscriptionsLast30d)} / ${num(voiceTranscriptionsTotal)}`],
     ["Móvil", mobilePct(devices)],
     // De la suma de los días, no la media de porcentajes: un día de 5 visitantes no pesa como uno de 200.
     ["Visitantes que preguntan", visitors ? `${Math.round(100 * sum(visits, "askers") / visitors)} %` : "–"],
@@ -178,6 +180,7 @@ function renderSummary({ visits, daily, referrers, locations, aiBots, votes, pen
   fillTable($("country-votes"), requested);
   $("country-votes-top").textContent = top3(requested) || "Ninguno todavía";
   renderBarcodeScans(barcodeScans || []);
+  renderScannerCandidates(scannerCleanCandidates || []);
   renderSectionFunnel(sectionFunnel || []);
   renderDevices(devices || []);
   $("barcode-scans-top").textContent = `${num(barcodeScansTotal)} escaneos`;
@@ -275,6 +278,22 @@ function renderBarcodeScans(rows) {
   }));
 }
 
+function renderScannerCandidates(rows) {
+  $("scanner-candidates-top").textContent = `${num(rows.length)} códigos`;
+  if (!rows.length) return fillTable($("scanner-candidates"), []);
+  $("scanner-candidates").replaceChildren(...rows.map((r) => {
+    const tr = document.createElement("tr");
+    const first = document.createElement("td");
+    const label = [r.name, r.brand].filter(Boolean).join(" · ");
+    first.textContent = label ? `${r.code} · ${label}` : r.code;
+    const second = document.createElement("td");
+    const date = r.last_at ? scanDate.format(new Date(r.last_at)) : "";
+    second.textContent = [r.store, r.country, `${num(r.scans)} esc.`, date].filter(Boolean).join(" · ");
+    tr.append(first, second);
+    return tr;
+  }));
+}
+
 const top3 = (rows) => rows.slice(0, 3).map(([name, n]) => `${name} ${num(n)}`).join(" · ");
 
 /** Barras por día hechas a mano en SVG (la web no carga librerías de fuera). */
@@ -343,20 +362,27 @@ function fillTable(table, rows) {
 
 const STATUS_LABEL = { pending: "Pendiente", reviewed: "Revisada", dismissed: "Descartada" };
 
-async function setSuggestionStatus(id, status) {
-  const response = await fetch(`/api/admin/suggestions/${id}`, {
-    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }),
-  });
-  if (!response.ok) return alert("No se pudo actualizar: HTTP " + response.status);
-  const item = suggestions.find((s) => s.id === id);
-  if (item) {
-    item.status = status;
-    if (status !== "pending") item.photoIds = [];
+async function setSuggestionStatus(id, status, button) {
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch(`/api/admin/suggestions/${id}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }),
+    });
+    if (!response.ok) return alert("No se pudo actualizar: HTTP " + response.status);
+    const item = suggestions.find((s) => s.id === id);
+    if (item) {
+      item.status = status;
+      if (status !== "pending") item.photoIds = [];
+    }
+    const pending = suggestions.filter((s) => s.status === "pending").length;
+    const kpi = [...$("kpis").children].find((box) => box.lastChild.textContent === "Sugerencias pendientes");
+    if (kpi) kpi.firstChild.textContent = num(pending);
+    renderSuggestions();
+  } catch (e) {
+    alert("No se pudo actualizar: " + e.message);
+  } finally {
+    if (button) button.disabled = false;
   }
-  const pending = suggestions.filter((s) => s.status === "pending").length;
-  const kpi = [...$("kpis").children].find((box) => box.lastChild.textContent === "Sugerencias pendientes");
-  if (kpi) kpi.firstChild.textContent = num(pending);
-  renderSuggestions();
 }
 
 function suggestionCard(s) {
@@ -425,7 +451,7 @@ function suggestionCard(s) {
     b.type = "button";
     b.className = "ghost";
     b.textContent = label;
-    b.addEventListener("click", () => setSuggestionStatus(s.id, status));
+    b.addEventListener("click", () => setSuggestionStatus(s.id, status, b));
     actions.append(b);
   }
   card.append(actions);

@@ -36,10 +36,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class CountryVoteController {
 
-    static final List<String> ALLOWED_COUNTRIES = List.of("México", "Argentina", "Colombia", "Chile", "Perú",
-            "Estados Unidos", "Reino Unido", "Alemania", "Francia", "Italia", "Portugal", "Suiza", "Países Bajos",
-            "Brasil", "Uruguay", "Ecuador", "Venezuela", "Costa Rica", "Canadá", "Australia", "Otro");
-
     /** Tope de países distintos en la tabla. */
     static final long MAX_COUNTRIES = 250;
 
@@ -65,11 +61,6 @@ public class CountryVoteController {
             }
             map.put(fold(name), name);
             map.put(fold(country.getDisplayCountry(Locale.ENGLISH)), name);
-        }
-        for (String name : ALLOWED_COUNTRIES) {
-            if (!name.equals("Otro")) {
-                map.putIfAbsent(fold(name), name);
-            }
         }
         CANONICAL_COUNTRIES = Map.copyOf(map);
         CANONICAL_NAMES = Set.copyOf(new HashSet<>(map.values()));

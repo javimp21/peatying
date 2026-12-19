@@ -95,6 +95,9 @@ public class AiBotCounter extends OncePerRequestFilter {
                 || uri.length() > MAX_PAGE_LENGTH) {
             return null;
         }
+        if (uri.equals("/llms.txt")) {
+            return uri;
+        }
         if (uri.startsWith("/r/")) {
             return "/r";              // cada respuesta compartida tiene su dirección: se cuentan juntas
         }

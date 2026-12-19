@@ -17,8 +17,12 @@ public record SearchResult(long chunkId, String slug, String title, String url, 
     }
 
     /** Libros y newsletters tienen derechos de autor: su texto no se manda al navegador ni se publica. */
+    public static boolean isCopyrighted(String sourceType) {
+        return "book".equals(sourceType) || "newsletter".equals(sourceType);
+    }
+
     public boolean isCopyrighted() {
-        return isBook() || "newsletter".equals(sourceType);
+        return isCopyrighted(sourceType);
     }
 
     /** Cómo se presenta el fragmento a Claude. */

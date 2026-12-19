@@ -83,11 +83,17 @@ const TEXT = {
     feedbackTooMany: "Has enviado varias sugerencias seguidas. Prueba de nuevo dentro de un rato.",
     feedbackError: "No se ha podido enviar. Inténtalo de nuevo.",
     tooMany: "Has hecho muchas preguntas seguidas. Prueba de nuevo dentro de un rato.",
+    busy: "Ahora mismo hay mucha gente preguntando. Prueba otra vez en unos segundos.",
     connectionCut: "Se cortó la conexión. Inténtalo de nuevo.",
     noConnection: "No hay conexión con el servidor. Inténtalo de nuevo.",
     docAttached: (name) => `📄 Has adjuntado «${name}». Lo tendré en cuenta en esta conversación.`,
     sources: "Fuentes",
     translateFail: "No se ha podido traducir. Prueba otra vez.",
+    translateOld: "Esta conversación guardada es anterior a este ajuste; haz otra pregunta para traducir la fuente.",
+    copy: "Copiar",
+    copied: "Respuesta copiada.",
+    stop: "Parar respuesta",
+    sendLabel: "Enviar",
     helpful: "Me ha servido",
     notHelpful: "No me ha servido",
     thanks: "¡Gracias!",
@@ -162,6 +168,11 @@ const TEXT = {
     docAttached: (name) => `📄 You attached “${name}”. I'll take it into account in this conversation.`,
     sources: "Sources",
     translateFail: "Couldn't translate it. Please try again.",
+    translateOld: "This saved conversation predates source translation.",
+    copy: "Copy",
+    copied: "Answer copied.",
+    stop: "Stop answering",
+    sendLabel: "Send",
     helpful: "Helpful",
     notHelpful: "Not helpful",
     thanks: "Thanks!",
@@ -399,7 +410,10 @@ function updateSelectionAsk() {
 
 // Palabras que solas no significan nada: seleccionar "de" o "por la" no tiene nada que aclarar.
 const EMPTY_WORDS = new Set(("a al con de del el en es esa ese eso esta este esto la las le les lo los más muy " +
-  "no o para pero por que se sin sobre son su sus un una y").split(" "));
+  "no o para pero por que se sin sobre son su sus un una y " +
+  "and the for are but not you all can had her was one our out has his how its may new now old see two way who " +
+  "did get let put say she too use that this with have from they will been more when what were than them some into " +
+  "only also which there their would about could other these").split(" "));
 
 /** ¿Hay en el trozo al menos una palabra con significado propio ("prolactina", "tiroides")? */
 function hasSomethingToExplain(fragment) {
@@ -509,6 +523,7 @@ document.addEventListener("touchmove", (event) => {
 }, { passive: true });
 
 function isOverMascot(touch) {
+  if (document.body.classList.contains("chatting")) return false;
   const rect = mascot.getBoundingClientRect();
   return touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom;
 }
@@ -660,6 +675,13 @@ form.addEventListener("submit", (event) => {
   ask(input.value, replyQuote);
 });
 
+sendButton.addEventListener("click", (event) => {
+  if (!currentRequest) return;
+  event.preventDefault();
+  currentRequest.userStopped = true;
+  currentRequest.abort();
+});
+
 // Enter envía; Mayúsculas+Enter hace un salto de línea.
 input.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
@@ -682,9 +704,10 @@ let currentRequest = null;
 // fromSuggestion: la pregunta sale de pulsar uno de los botones de seguimiento (el servidor lo anota).
 async function ask(question, quote = null, fromSuggestion = false) {
   question = question.trim();
-  if (!question || sendButton.disabled) return;
+  if (!question || currentRequest) return;
   removeFollowUps();
   const request = new AbortController();
+  request.userStopped = false;
   currentRequest = request;
   const cancelled = () => request.signal.aborted;
 
@@ -778,7 +801,27 @@ async function ask(question, quote = null, fromSuggestion = false) {
       undoQuestion(questionDiv, question, TEXT.connectionCut);
     }
   } catch (e) {
-    if (cancelled()) return;            // la cancelamos nosotros (startOver): no es un error
+    if (cancelled()) {
+      if (request.userStopped) {
+        loading?.stop();
+        loading = null;
+        const partial = live?.text().trim() || "";
+        if (partial) {
+          live.remove();
+          live = null;
+          addMessage({
+            role: "bot", text: partial, sources: [],
+            conversationId, messageId: null, vote: null,
+          }, { animate: false });
+          saveCurrentConversation();
+        } else {
+          live?.remove();
+          live = null;
+          undoQuestion(questionDiv, question, "");
+        }
+      }
+      return;            // la cancelamos nosotros (startOver o Stop): no es un error
+    }
     // Sin conexión, o el servidor no responde.
     live?.remove();
     undoQuestion(questionDiv, question, TEXT.noConnection);
@@ -856,6 +899,7 @@ function startLiveMessage() {
 
   return {
     element: div,
+    text() { return target; },
     append(delta) {
       target += delta;
       if (!running) {
@@ -904,7 +948,7 @@ function undoQuestion(questionDiv, question, errorMessage) {
   if (messages.length === 0) setChatting(false);
   input.value = question;
   autoGrow();
-  showError(errorMessage);
+  if (errorMessage) showError(errorMessage);
 }
 
 // --- Estado "cargando": frases que van rotando ------------------------------
@@ -1124,8 +1168,7 @@ function renderAnswer(message) {
     div.appendChild(list);
   }
 
-  // Respuestas guardadas de antes de existir los votos no tienen messageId: a esas no se puede votar.
-  if (message.messageId) div.appendChild(feedbackRow(message));
+  if (message.text || message.messageId) div.appendChild(feedbackRow(message));
 
   // Un solo "escuchador" para todos los botones de cita del mensaje (delegación de eventos).
   div.addEventListener("click", (event) => {
@@ -1162,13 +1205,17 @@ function sourceLanguageToggle(source, textElement, contextElement) {
   buttons[0].addEventListener("click", () => paint(false));
   buttons[1].addEventListener("click", async () => {
     if (!source.translation) {
+      if (!source.chunkId) {
+        showToast(TEXT.translateOld);
+        return;
+      }
       buttons[1].disabled = true;
       buttons[1].textContent = "Traduciendo…";
       try {
         const response = await fetch("/api/translate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ texts: contextElement ? [source.text, source.context] : [source.text] }),
+          body: JSON.stringify({ chunkId: source.chunkId }),
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
@@ -1194,6 +1241,9 @@ function sourceLanguageToggle(source, textElement, contextElement) {
 const THUMB_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>`;
+const COPY_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none"
+  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
 
 function maybeShowSupportNudge(container) {
   if (!container || conversation.querySelector(".chat-support-nudge")) return;
@@ -1219,41 +1269,61 @@ function maybeShowSupportNudge(container) {
 function feedbackRow(message) {
   const row = document.createElement("div");
   row.className = "feedback";
-  const label = document.createElement("span");
-  const buttons = [
-    { value: 1, name: TEXT.helpful },
-    { value: -1, name: TEXT.notHelpful },
-  ].map(({ value, name }) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = value === 1 ? "vote up" : "vote down";
-    button.setAttribute("aria-label", name);
-    button.title = name;
-    button.innerHTML = THUMB_SVG;
-    // Pulsar el voto que ya tenías lo quita (vuelve a null). Con un 👎, se ofrece contar qué ha fallado.
-    button.addEventListener("click", async () => {
-      const saved = await vote(message, message.vote === value ? null : value, paint);
-      if (saved && message.vote === 1) maybeShowSupportNudge(row.parentElement);
-      if (saved && message.vote === -1) showReasonBox(row, message);
-      else row.nextElementSibling?.classList.contains("feedback-reason") && row.nextElementSibling.remove();
+  if (message.messageId) {
+    const label = document.createElement("span");
+    const buttons = [
+      { value: 1, name: TEXT.helpful },
+      { value: -1, name: TEXT.notHelpful },
+    ].map(({ value, name }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = value === 1 ? "vote up" : "vote down";
+      button.setAttribute("aria-label", name);
+      button.title = name;
+      button.innerHTML = THUMB_SVG;
+      // Pulsar el voto que ya tenías lo quita (vuelve a null). Con un 👎, se ofrece contar qué ha fallado.
+      button.addEventListener("click", async () => {
+        const saved = await vote(message, message.vote === value ? null : value, paint);
+        if (saved && message.vote === 1) maybeShowSupportNudge(row.parentElement);
+        if (saved && message.vote === -1) showReasonBox(row, message);
+        else row.nextElementSibling?.classList.contains("feedback-reason") && row.nextElementSibling.remove();
+      });
+      return button;
     });
-    return button;
+
+    const paint = () => {
+      label.textContent = message.vote ? TEXT.thanks : TEXT.wasHelpful;
+      buttons[0].setAttribute("aria-pressed", String(message.vote === 1));
+      buttons[1].setAttribute("aria-pressed", String(message.vote === -1));
+    };
+    paint();
+    row.append(label, ...buttons);
+  }
+
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "share copy-answer";
+  copyBtn.innerHTML = COPY_SVG;
+  copyBtn.append(TEXT.copy);
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(message.text);
+      showToast(TEXT.copied);
+    } catch (e) {
+      showToast(TEXT.sendFail);
+    }
   });
+  row.append(copyBtn);
 
-  const paint = () => {
-    label.textContent = message.vote ? TEXT.thanks : TEXT.wasHelpful;
-    buttons[0].setAttribute("aria-pressed", String(message.vote === 1));
-    buttons[1].setAttribute("aria-pressed", String(message.vote === -1));
-  };
-  paint();
-
-  const share = document.createElement("button");
-  share.type = "button";
-  share.className = "share";
-  share.innerHTML = SHARE_SVG;
-  share.append(TEXT.share);
-  share.addEventListener("click", () => shareAnswer(message, share));
-  row.append(label, ...buttons, share);
+  if (message.messageId) {
+    const share = document.createElement("button");
+    share.type = "button";
+    share.className = "share";
+    share.innerHTML = SHARE_SVG;
+    share.append(TEXT.share);
+    share.addEventListener("click", () => shareAnswer(message, share));
+    row.append(share);
+  }
   return row;
 }
 
@@ -1445,7 +1515,7 @@ function formatInline(text, byNumber) {
   return escapeHtml(text)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     // Solo enlaces a rutas de esta web ("/productos?cat=quesos"): nada de //otra-web ni https:// ni javascript:.
-    .replace(/\[([^\]\n]+)\]\((\/(?!\/)[a-zA-Z0-9/?=%_-]+(?:&amp;[a-zA-Z0-9=%_-]+)*)\)/g, '<a class="chat-link" href="$2">$1</a>')
+    .replace(/\[([^\]\n]+)\]\((\/(?!\/)[a-zA-Z0-9/?=%_+-]+(?:&amp;[a-zA-Z0-9=%_+-]+)*)\)/g, '<a class="chat-link" href="$2">$1</a>')
     // La cita y el signo que la sigue ("[2]." o "[2],") van juntos en un <span> que no se parte de línea:
     // si no, a veces el punto se quedaba solo al principio de la línea siguiente.
     .replace(/\[(\d+)\]([.,;:)]?)/g, (match, n, punctuation) => {
@@ -1796,7 +1866,18 @@ document.getElementById("home").addEventListener("click", (event) => {
   startOver();
 });
 
+let convGeneration = 0;
+let docUpload = null;
+
 function startOver() {
+  convGeneration++;
+  docUpload?.abort();
+  docUpload = null;
+  if (micStarting) cancelMic = true;
+  if (recorder) {
+    discardRecording = true;
+    recorder.stop();
+  }
   // Si había una respuesta escribiéndose, se cancela: no debe aparecer después en la pantalla nueva.
   if (currentRequest) {
     currentRequest.abort();
@@ -1860,6 +1941,10 @@ async function uploadDocument(file) {
   hideError();
   if (documentNames().length >= MAX_DOCUMENTS) return showError(TEXT.tooManyDocuments(MAX_DOCUMENTS));
   if (file.size > MAX_DOCUMENT_BYTES) return showError(TEXT.fileTooBig);
+  docUpload?.abort();
+  const controller = new AbortController();
+  docUpload = controller;
+  const gen = convGeneration;
   attachButton.disabled = true;
   showDocChip(TEXT.readingDocument(file.name));
   try {
@@ -1867,8 +1952,9 @@ async function uploadDocument(file) {
     form.append("file", file);
     if (conversationId) form.append("conversationId", conversationId);
     form.append("internal", String(isInternal));
-    const response = await fetch("/api/document", { method: "POST", body: form });
+    const response = await fetch("/api/document", { method: "POST", body: form, signal: controller.signal });
     const data = await response.json().catch(() => ({}));
+    if (controller.signal.aborted || gen !== convGeneration) return;
     if (!response.ok) throw new Error(LANG === "es" && data.error ? data.error : TEXT.documentFail);
     conversationId = data.conversationId;
     setChatting(true);
@@ -1877,10 +1963,14 @@ async function uploadDocument(file) {
     saveCurrentConversation();
     focusInputIfDesktop();
   } catch (e) {
+    if (controller.signal.aborted || gen !== convGeneration) return;
     showDocChip(documentsChipText());
     showError(e.message);
   } finally {
-    attachButton.disabled = false;
+    if (docUpload === controller) {
+      docUpload = null;
+      attachButton.disabled = Boolean(currentRequest);
+    }
   }
 }
 
@@ -1901,20 +1991,39 @@ const MAX_RECORDING_SECONDS = 60;
 const micButton = document.getElementById("mic");
 let recorder = null;
 let recordTimer = null;
+let micStarting = false;
+let cancelMic = false;
+let discardRecording = false;
 
 // El botón solo aparece si el navegador sabe grabar y el servidor tiene con qué transcribir.
 if (navigator.mediaDevices?.getUserMedia && window.MediaRecorder) {
   fetch("/api/transcribe").then((r) => r.json()).then((d) => { micButton.hidden = !d.enabled; }).catch(() => {});
 }
-micButton.addEventListener("click", () => (recorder ? recorder.stop() : startRecording()));
+micButton.addEventListener("click", () => {
+  if (recorder) recorder.stop();
+  else if (micStarting) cancelMic = true;
+  else startRecording();
+});
 
 async function startRecording() {
   hideError();
+  micStarting = true;
+  cancelMic = false;
+  discardRecording = false;
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
-    return showError(TEXT.micDenied);
+    micStarting = false;
+    if (!cancelMic) showError(TEXT.micDenied);
+    cancelMic = false;
+    return;
+  }
+  micStarting = false;
+  if (cancelMic) {
+    cancelMic = false;
+    stream.getTracks().forEach((track) => track.stop());
+    return;
   }
   const chunks = [];
   recorder = new MediaRecorder(stream);
@@ -1926,7 +2035,9 @@ async function startRecording() {
     clearInterval(recordTimer);
     recorder = null;
     showRecording(false);
-    transcribe(new Blob(chunks, { type: chunks[0]?.type || "audio/webm" }));
+    const drop = discardRecording;
+    discardRecording = false;
+    if (!drop) transcribe(new Blob(chunks, { type: chunks[0]?.type || "audio/webm" }));
   });
   recorder.start();
   let seconds = 0;
@@ -2008,7 +2119,11 @@ async function transcribe(audio) {
 
 // --- Utilidades -------------------------------------------------------------
 function setBusy(busy) {
-  sendButton.disabled = busy;
+  sendButton.disabled = false;
+  sendButton.type = busy ? "button" : "submit";
+  sendButton.classList.toggle("stopping", busy);
+  sendButton.setAttribute("aria-label", busy ? TEXT.stop : TEXT.sendLabel);
+  sendButton.title = busy ? TEXT.stop : TEXT.sendLabel;
   input.disabled = busy;
   attachButton.disabled = busy;
   micButton.disabled = busy;
@@ -2057,7 +2172,7 @@ focusInputIfDesktop();
   };
   let saved = null;
   try { saved = localStorage.getItem(COUNTRY_KEY); } catch (e) { /* sin almacenamiento */ }
-  if (saved) confirmed(`✓ Vote counted for ${saved} — thanks!`);
+  if (saved && !/^(United States|Estados Unidos|USA|US)$/i.test(saved)) confirmed(`✓ Vote counted for ${saved} — thanks!`);
   const buttons = [...banner.querySelectorAll("[data-quick-country]")];
   for (const button of buttons) {
     button.addEventListener("click", async () => {

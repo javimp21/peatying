@@ -5,9 +5,15 @@
   const KEY = "rp-theme";
   const root = document.documentElement;
 
+  const syncColorScheme = () => {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", root.dataset.theme === "dark" ? "dark" : "light");
+  };
+
   try {
     if (localStorage.getItem(KEY) === "dark") root.dataset.theme = "dark";
   } catch (e) { /* sin almacenamiento: tema claro */ }
+  syncColorScheme();
 
   const en = root.lang === "en";
   const LABELS = en
@@ -23,6 +29,7 @@
 
   // Todas las páginas tienen la misma barra (.actions): el botón se añade aquí y no en cada una de ellas.
   document.addEventListener("DOMContentLoaded", () => {
+    syncColorScheme();
     const actions = document.querySelector(".actions");
     if (!actions) return;
     const button = document.createElement("button");
@@ -39,6 +46,7 @@
       const dark = root.dataset.theme !== "dark";
       if (dark) root.dataset.theme = "dark";
       else delete root.dataset.theme;
+      syncColorScheme();
       try {
         localStorage.setItem(KEY, dark ? "dark" : "light");
       } catch (e) { /* sin almacenamiento: vale para esta página */ }

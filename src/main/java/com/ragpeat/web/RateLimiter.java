@@ -1,5 +1,8 @@
 package com.ragpeat.web;
 
+import java.net.Inet6Address;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -7,8 +10,10 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +36,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class RateLimiter {
+
+    static final int MAX_TRACKED_IPS = 20_000;
+    private static final Pattern NUMERIC_IP = Pattern.compile("[0-9a-fA-F:./\\[\\]%]+");
 
     private final int perIpLimit;
     private final Duration window;
@@ -86,7 +94,40 @@ public class RateLimiter {
                 LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC), dailyLimit);
     }
 
-    private synchronized boolean acquireLocal(String ip) {
+    /** Agrupa IPv6 por prefijo /64 para evitar rotacion de sufijo en una misma subred sin hacer DNS. */
+    static String normalizeKey(String ip) {
+        if (ip == null) {
+            return "";
+        }
+        String trimmed = ip.strip();
+        if (!trimmed.contains(":") || !NUMERIC_IP.matcher(trimmed).matches()) {
+            return trimmed;
+        }
+        int zone = trimmed.indexOf('%');
+        if (zone > 0) {
+            trimmed = trimmed.substring(0, zone);
+        }
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            trimmed = trimmed.substring(1, trimmed.length() - 1);
+        }
+        try {
+            InetAddress addr = InetAddress.getByName(trimmed);
+            if (addr instanceof Inet6Address) {
+                byte[] b = addr.getAddress();
+                StringBuilder sb = new StringBuilder("ipv6:");
+                for (int i = 0; i < 8; i++) {
+                    sb.append(String.format("%02x", b[i] & 0xFF));
+                }
+                return sb.toString();
+            }
+            return addr.getHostAddress();
+        } catch (UnknownHostException e) {
+            return trimmed;
+        }
+    }
+
+    private synchronized boolean acquireLocal(String rawIp) {
+        String ip = normalizeKey(rawIp);
         Instant now = clock.instant();
 
         LocalDate day = LocalDate.ofInstant(now, ZoneOffset.UTC);
@@ -102,7 +143,23 @@ public class RateLimiter {
             return false;
         }
 
-        Deque<Instant> times = requestsByIp.computeIfAbsent(ip, k -> new ArrayDeque<>());
+        Deque<Instant> times = requestsByIp.get(ip);
+        if (times == null) {
+            if (requestsByIp.size() >= MAX_TRACKED_IPS) {
+                Instant cutoff = now.minus(window);
+                requestsByIp.values().removeIf(q -> q.isEmpty() || q.peekLast().isBefore(cutoff));
+                if (requestsByIp.size() >= MAX_TRACKED_IPS) {
+                    Iterator<String> it = requestsByIp.keySet().iterator();
+                    int toRemove = Math.max(1, requestsByIp.size() - MAX_TRACKED_IPS + 1);
+                    while (it.hasNext() && toRemove-- > 0) {
+                        it.next();
+                        it.remove();
+                    }
+                }
+            }
+            times = new ArrayDeque<>();
+            requestsByIp.put(ip, times);
+        }
         // Quitamos las preguntas que ya se salieron de la ventana.
         while (!times.isEmpty() && times.peekFirst().isBefore(now.minus(window))) {
             times.pollFirst();
@@ -117,8 +174,8 @@ public class RateLimiter {
     }
 
     /** ¿Ha agotado esta IP su ventana? Solo mira, no cuenta nada. No mira el tope global: otro no podría bloquearla. */
-    public synchronized boolean atLimit(String ip) {
-        Deque<Instant> times = requestsByIp.get(ip);
+    public synchronized boolean atLimit(String rawIp) {
+        Deque<Instant> times = requestsByIp.get(normalizeKey(rawIp));
         if (times == null) {
             return false;
         }

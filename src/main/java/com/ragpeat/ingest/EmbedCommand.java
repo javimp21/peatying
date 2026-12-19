@@ -36,7 +36,7 @@ public class EmbedCommand implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!List.of(args).contains("embed")) {
+        if (args.length == 0 || !"embed".equals(args[0])) {
             return;
         }
 

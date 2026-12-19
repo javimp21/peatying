@@ -2,6 +2,7 @@ package com.ragpeat.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -86,6 +87,62 @@ class SharedAnswersTest {
     @Test
     void unknownIdIsNotFound() throws Exception {
         mvc.perform(get("/r/abcdefghij")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rejectsCrossSiteRequestsWith403AndHeadDoesNotIncrementViews() throws Exception {
+        mvc.perform(post("/api/share")
+                        .header("Sec-Fetch-Site", "cross-site")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request(conversationId, "es")))
+                .andExpect(status().isForbidden());
+
+        String response = mvc.perform(post("/api/share").contentType(MediaType.APPLICATION_JSON)
+                        .content(request(conversationId, "es")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Matcher link = LINK.matcher(response);
+        assertThat(link.find()).isTrue();
+        String path = link.group(1);
+        String shareId = path.substring("/r/".length());
+
+        mvc.perform(head(path)).andExpect(status().isOk());
+        Integer viewsAfterHead = jdbc.sql("SELECT views FROM shared_answers WHERE id = :id")
+                .param("id", shareId).query(Integer.class).single();
+        assertThat(viewsAfterHead).isZero();
+
+        mvc.perform(get(path)).andExpect(status().isOk());
+        Integer viewsAfterGet = jdbc.sql("SELECT views FROM shared_answers WHERE id = :id")
+                .param("id", shareId).query(Integer.class).single();
+        assertThat(viewsAfterGet).isEqualTo(1);
+    }
+
+    @Test
+    void citedChunksOverridesClientSuppliedSources() throws Exception {
+        String authUrl = "https://raypeat.com/articles/authoritative.html";
+        long docId = jdbc.sql("INSERT INTO documents (slug, title, url, source_type) VALUES ('authoritative', 'Authoritative Title', :url, 'article') RETURNING id")
+                .param("url", authUrl).query(Long.class).single();
+        long chunkId = jdbc.sql("INSERT INTO chunks (document_id, position, content) VALUES (:docId, 0, 'Sugar helps energy.') RETURNING id")
+                .param("docId", docId).query(Long.class).single();
+        long msgId = jdbc.sql("""
+                INSERT INTO chat_messages (conversation_id, role, content, cited_chunks)
+                VALUES (:c, 'assistant', 'Verified [1].', :cited) RETURNING id
+                """).param("c", conversationId).param("cited", "1:" + chunkId).query(Long.class).single();
+
+        String body = """
+                {"conversationId": "%s", "messageId": %d, "lang": "en",
+                 "sources": [{"number": 1, "url": "%s"}]}
+                """.formatted(conversationId, msgId, KNOWN_URL);
+        String response = mvc.perform(post("/api/share").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Matcher link = LINK.matcher(response);
+        assertThat(link.find()).isTrue();
+
+        String html = mvc.perform(get(link.group(1)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("Authoritative Title", authUrl).doesNotContain("Sugar issues");
     }
 
     private String request(UUID conversation, String lang) {

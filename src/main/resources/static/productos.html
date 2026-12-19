@@ -23,8 +23,8 @@
   <script src="/theme.js"></script>
   <script src="/visit.js"></script>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="alternate" hreflang="es" href="https://peatying.com/productos">
-  <link rel="alternate" hreflang="en" href="https://peatying.com/en/products">
+  <link rel="alternate" hreflang="es-ES" href="https://peatying.com/productos">
+  <link rel="alternate" hreflang="en-US" href="https://peatying.com/en/products">
   <link rel="alternate" hreflang="x-default" href="https://peatying.com/productos">
   <script type="application/ld+json">
 {
@@ -32,7 +32,8 @@
   "@type": "CollectionPage",
   "name": "Guía de compra: supermercados de España",
   "description": "Productos de supermercados de España sin aceites de semillas, gomas, carragenanos ni nitritos, con ingredientes y el porqué de cada ficha.",
-  "inLanguage": "es",
+  "inLanguage": "es-ES",
+  "spatialCoverage": {"@type": "Country", "name": "Spain"},
   "url": "https://peatying.com/productos",
   "hasPart": {
     "@type": "WebApplication",
@@ -55,7 +56,7 @@
   },
   "mainEntity": {
     "@type": "ItemList",
-    "numberOfItems": 18,
+    "numberOfItems": 20,
     "itemListElement": [
       {
         "@type": "ListItem",
@@ -153,7 +154,7 @@
         "position": 14,
         "name": "Salsas",
         "url": "https://peatying.com/productos?cat=salsas",
-        "description": "Descartamos salsas y tomates fritos con aceite de girasol, soja o colza, almidones modificados, glutamato (E-621), conservantes (sorbato, benzoato, sulfitos, EDTA) o edulcorantes. Solo en casos difíciles como mayonesa 100 % aceite de oliva incluimos una opción «Aceptable» con un estabilizante menor al final."
+        "description": "El azúcar añadido no penaliza una salsa. Descartamos las que llevan aceite de girasol, soja o colza, almidones modificados, glutamato (E-621), conservantes (sorbato, benzoato, sulfitos, EDTA), edulcorantes o jarabe de glucosa y fructosa. En mayonesas de aceite de oliva admitimos como «Aceptable» alguna opción con un estabilizante al final de la lista."
       },
       {
         "@type": "ListItem",
@@ -172,13 +173,27 @@
       {
         "@type": "ListItem",
         "position": 17,
+        "name": "Compotas y fruta en conserva",
+        "url": "https://peatying.com/productos?cat=fruta-preparada",
+        "description": "Descartamos compotas, conservas y fruta deshidratada con sulfitos, sorbatos, aceites de semillas, edulcorantes o jarabe de glucosa y fructosa. Indicamos si la fruta viene en almíbar o en su jugo."
+      },
+      {
+        "@type": "ListItem",
+        "position": 18,
+        "name": "Conservas vegetales",
+        "url": "https://peatying.com/productos?cat=conservas-vegetales",
+        "description": "Descartamos conservas vegetales con aceites de semillas, sulfitos, benzoatos, sorbatos o potenciadores del sabor. Priorizamos las que solo llevan verdura, agua y sal."
+      },
+      {
+        "@type": "ListItem",
+        "position": 19,
         "name": "Despensa y suplementos (Amazon)",
         "url": "https://peatying.com/productos?cat=despensa-amazon",
         "description": "Selección orientativa de básicos difíciles de encontrar en un supermercado español habitual (sin excipientes problemáticos como sílice, estearato de magnesio, dióxido de titanio o aceites de semillas). Comprueba siempre los ingredientes exactos del vendedor elegido."
       },
       {
         "@type": "ListItem",
-        "position": 18,
+        "position": 20,
         "name": "Libros",
         "url": "https://peatying.com/productos?cat=libros"
       }
@@ -192,7 +207,7 @@
     <header class="topbar">
       <a href="/" class="wordmark peatying" aria-label="Peatying, inicio"><img src="/img/logo.png" alt="" width="36" height="36">Peatying</a>
       <nav class="actions">
-        <a class="ghost" href="/en/products" hreflang="en" lang="en" title="English version">EN</a>
+        <a class="ghost" href="/en/products" hreflang="en" lang="en" title="US guide in English">EN</a>
         <a class="ghost" href="/">Chat</a>
         <button type="button" id="shop-list-toggle" class="shop-list-btn" aria-pressed="false" aria-label="Mi lista"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span>Mi lista</span><span class="shop-list-count" id="shop-list-count"></span></button>
       </nav>
@@ -201,7 +216,11 @@
       <header class="shop-head">
         <div class="shop-head-title">
           <h1>Guía de compra</h1>
-          <p class="shop-kicker">Supermercados de España <button type="button" id="shop-country-open" class="shop-clear shop-country-trigger">¿Otro país?</button></p>
+          <nav class="shop-kicker" aria-label="Guía de compra por país">
+            <span aria-current="page">España</span>
+            <a class="shop-clear" href="/en/products" hreflang="en">Estados Unidos</a>
+            <button type="button" id="shop-country-open" class="shop-clear shop-country-trigger">¿Otro país?</button>
+          </nav>
         </div>
         <div class="shop-search-area">
           <div class="shop-search">
@@ -387,14 +406,13 @@
     </div>
     <div class="shop-dialog-body">
       <form id="shop-country-form" class="suggest-form" novalidate>
-        <p class="shop-country-lead">¿Vives fuera de España? Elige o escribe tu país para saber qué supermercados añadir primero. Solo guardo el voto del país, de forma anónima.</p>
+        <p class="shop-country-lead">¿Vives fuera de España y Estados Unidos? Elige o escribe tu país para saber qué supermercados añadir primero. Solo guardo el voto del país, de forma anónima.</p>
         <div class="country-picks" id="shop-country-picks" role="group" aria-label="Países frecuentes">
           <button type="button" class="country-pick" data-country="México" aria-pressed="false">México</button>
           <button type="button" class="country-pick" data-country="Argentina" aria-pressed="false">Argentina</button>
           <button type="button" class="country-pick" data-country="Colombia" aria-pressed="false">Colombia</button>
           <button type="button" class="country-pick" data-country="Chile" aria-pressed="false">Chile</button>
           <button type="button" class="country-pick" data-country="Perú" aria-pressed="false">Perú</button>
-          <button type="button" class="country-pick" data-country="Estados Unidos" aria-pressed="false">Estados Unidos</button>
           <button type="button" class="country-pick" data-country="Reino Unido" aria-pressed="false">Reino Unido</button>
           <button type="button" class="country-pick" data-country="Alemania" aria-pressed="false">Alemania</button>
           <button type="button" class="country-pick" data-country="Francia" aria-pressed="false">Francia</button>

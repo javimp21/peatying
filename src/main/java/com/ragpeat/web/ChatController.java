@@ -92,15 +92,16 @@ public class ChatController {
     record ChatRequest(String question, UUID conversationId, Boolean internal, String lang, Boolean fromSuggestion) {}
 
     /** context: lo que se hablaba justo antes en una entrevista (ver InterviewChunker); null en lo demás. */
-    record Source(int number, String title, String url, String type, String text, String context) {}
+    record Source(int number, String title, String url, String type, String text, String context, Long chunkId) {}
 
     /** El texto de libros y newsletters nunca sale del servidor (derechos de autor): solo título, página y enlace. */
     static Source source(int number, SearchResult result) {
         if (result.isCopyrighted()) {
-            return new Source(number, result.title(), result.url(), result.sourceType(), null, null);
+            return new Source(number, result.title(), result.url(), result.sourceType(), null, null, null);
         }
         InterviewChunker.Split split = InterviewChunker.splitContext(result.content());
-        return new Source(number, result.title(), result.url(), result.sourceType(), split.text(), split.context());
+        return new Source(number, result.title(), result.url(), result.sourceType(), split.text(), split.context(),
+                result.chunkId());
     }
 
     record ChatResponse(String answer, List<Source> sources, UUID conversationId, long messageId) {}
@@ -113,8 +114,11 @@ public class ChatController {
     static final int MAX_REASON_LENGTH = 500;
 
     @PostMapping("/api/feedback")
-    public ResponseEntity<?> feedback(@RequestBody FeedbackRequest request) {
-        if (request.conversationId() == null || request.messageId() == null
+    public ResponseEntity<?> feedback(@RequestBody(required = false) FeedbackRequest request, HttpServletRequest http) {
+        if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        if (request == null || request.conversationId() == null || request.messageId() == null
                 || (request.value() != null && request.value() != 1 && request.value() != -1)
                 || (request.reason() != null && request.reason().length() > MAX_REASON_LENGTH)) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Voto no válido."));
@@ -127,7 +131,14 @@ public class ChatController {
     }
 
     @PostMapping("/api/chat")
-    public ResponseEntity<?> chat(@RequestBody ChatRequest request, HttpServletRequest http) {
+    public ResponseEntity<?> chat(@RequestBody(required = false) ChatRequest request, HttpServletRequest http) {
+        if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        if (request == null) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse("La pregunta debe tener entre 1 y " + MAX_QUESTION_LENGTH + " caracteres."));
+        }
         String question = request.question() == null ? "" : request.question().strip();
 
         // 400 Bad Request: la pregunta no es válida. Se comprueba ANTES de gastar nada.

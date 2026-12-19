@@ -27,31 +27,35 @@ def main():
     candidates = [(str(p["id"]), tokens(p["name"])) for p in products]
     ids = dict(line.split("=") for line in INDEX.read_text().splitlines() if "=" in line) if INDEX.exists() else {}
     checked = set(ids.values())
-    for path in sorted(CACHE.glob("off_*.json")):
-        for item in json.loads(path.read_text(encoding="utf8")):
-            hit = item["hit"]
-            code = hit["code"]
-            if not re.fullmatch(r"8402001\d{6}", code) or code in ids or hit.get("ingredients_text"):
-                continue
-            words = tokens(hit.get("product_name") or "")
-            if not words:
-                continue
-            ranked = sorted(candidates, key=lambda c: (-len(words & c[1]), len(c[1])))
-            for store_id, name in ranked[:3]:
-                if not words & name or store_id in checked:
+    try:
+        for path in sorted(CACHE.glob("off_*.json")):
+            for item in json.loads(path.read_text(encoding="utf8")):
+                hit = item["hit"]
+                code = hit["code"]
+                if not re.fullmatch(r"8402001\d{6}", code) or code in ids or hit.get("ingredients_text"):
                     continue
-                checked.add(store_id)
-                status, product = mercadona_fetch(config, store_id)
-                if status == "error":
-                    raise RuntimeError(f"Mercadona unavailable: {product}")
-                if status != "ok" or str(product.get("id")) != store_id:
+                words = tokens(hit.get("product_name") or "")
+                if not words:
                     continue
-                ean = str(product.get("ean"))
-                if re.fullmatch(r"8402001\d{6}", ean) and (product.get("nutrition_information") or {}).get("ingredients"):
-                    ids[ean] = store_id
-                    if ean == code:
-                        break
-    INDEX.write_text("".join(f"{ean}={ids[ean]}\n" for ean in sorted(ids)), encoding="ascii")
+                ranked = sorted(candidates, key=lambda c: (-len(words & c[1]), len(c[1])))
+                for store_id, name in ranked[:3]:
+                    if not words & name or store_id in checked:
+                        continue
+                    checked.add(store_id)
+                    status, product = mercadona_fetch(config, store_id)
+                    if status == "error":
+                        raise RuntimeError(f"Mercadona unavailable: {product}")
+                    if status != "ok" or str(product.get("id")) != store_id:
+                        continue
+                    ean = str(product.get("ean"))
+                    if re.fullmatch(r"8402001\d{6}", ean) and (product.get("nutrition_information") or {}).get("ingredients"):
+                        ids[ean] = store_id
+                        if ean == code:
+                            break
+    finally:
+        tmp = INDEX.with_suffix(".properties.tmp")
+        tmp.write_text("".join(f"{ean}={ids[ean]}\n" for ean in sorted(ids)), encoding="ascii")
+        tmp.replace(INDEX)
     print(f"{len(ids)} verified EAN mappings")
 
 

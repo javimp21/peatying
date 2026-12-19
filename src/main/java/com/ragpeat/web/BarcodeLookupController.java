@@ -26,8 +26,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.jsoup.Jsoup;
 import org.slf4j.Logger;
@@ -42,7 +40,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * GET /api/barcode/{code}: busca ingredientes en Open Food Facts y Mercadona y aplica el filtro de la guía.
@@ -74,6 +75,10 @@ public class BarcodeLookupController {
     /** De dónde salen los datos: internet, o una función en los tests. */
     interface Fetcher {
         Optional<RawProduct> fetch(String code) throws IOException, InterruptedException;
+
+        default Optional<RawProduct> fetch(String code, boolean en) throws IOException, InterruptedException {
+            return fetch(code);
+        }
     }
 
     /** Los aciertos de la guía que manda la página (POST /api/barcode/hit). */
@@ -111,6 +116,10 @@ public class BarcodeLookupController {
     /** De dónde salen los EAN que no conoce Open Food Facts: Google vía SerpApi, o una función en los tests. */
     interface WebSearch {
         Optional<RawProduct> search(String code) throws IOException, InterruptedException;
+
+        default Optional<RawProduct> search(String code, boolean en) throws IOException, InterruptedException {
+            return search(code);
+        }
     }
 
     /** Memoria permanente de la búsqueda web. get: vacío = no consultado; Optional.of(vacío) = consultado y sin resultado. */
@@ -177,15 +186,25 @@ public class BarcodeLookupController {
 
     static final int MONTHLY_WEB_LIMIT = 240;
     private static final Logger log = LoggerFactory.getLogger(BarcodeLookupController.class);
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static final Map<String, String> STORE_HOSTS = Map.ofEntries(
             Map.entry("mercadona.es", "Mercadona"), Map.entry("carrefour.es", "Carrefour"), Map.entry("consum.es", "Consum"),
             Map.entry("alcampo.es", "Alcampo"), Map.entry("dia.es", "Dia"), Map.entry("eroski.es", "Eroski"),
             Map.entry("elcorteingles.es", "El Corte Inglés"), Map.entry("hipercor.es", "El Corte Inglés"),
             Map.entry("lidl.es", "Lidl"), Map.entry("aldi.es", "Aldi"), Map.entry("bmsupermercados.es", "BM"),
-            Map.entry("ahorramas.com", "Ahorramás"), Map.entry("lupaonline.com", "Lupa"));
+            Map.entry("ahorramas.com", "Ahorramás"), Map.entry("lupaonline.com", "Lupa"),
+            Map.entry("walmart.com", "Walmart"), Map.entry("target.com", "Target"), Map.entry("kroger.com", "Kroger"),
+            Map.entry("wegmans.com", "Wegmans"), Map.entry("hy-vee.com", "Hy-Vee"), Map.entry("heb.com", "H-E-B"),
+            Map.entry("costco.com", "Costco"), Map.entry("costcobusinessdelivery.com", "Costco"),
+            Map.entry("wholefoodsmarket.com", "Whole Foods Market"), Map.entry("traderjoes.com", "Trader Joe's"),
+            Map.entry("aldi.us", "Aldi"), Map.entry("publix.com", "Publix"), Map.entry("safeway.com", "Safeway"),
+            Map.entry("samsclub.com", "Sam's Club"), Map.entry("bjs.com", "BJ's Wholesale Club"),
+            Map.entry("amazon.com", "Amazon"));
     private static final String STORE_NAMES = "Carrefour|Consum|Alcampo|El Corte Inglés|Hipercor|Dia|Eroski|Mercadona|Lidl|Aldi|SoySuper"
-            + "|BM Supermercados|Ahorramás|Lupa|Amazon\\.es|Open Food Facts|Supermercado[^|\\-–—]*|[^|\\-–—]*online[^|\\-–—]*";
+            + "|BM Supermercados|Ahorramás|Lupa|Amazon\\.es|Amazon\\.com|Walmart|Target|Kroger|Wegmans|Hy-Vee|H-E-B|Costco"
+            + "|Whole Foods Market|Trader Joe's|Publix|Safeway|Sam's Club|BJ's Wholesale Club|Open Food Facts"
+            + "|Supermercado[^|\\-–—]*|[^|\\-–—]*online[^|\\-–—]*";
     private static final Pattern TITLE_SUFFIX = Pattern.compile("\\s*[|\\-–—·]\\s*(?:" + STORE_NAMES + ")\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TITLE_NOISE = Pattern.compile("\\b(comprar online|compra online|supermercado)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern GENERIC_TITLE = Pattern.compile("^(c[oó]digo de barras|ean|barcode|gtin|upc)\\b.*$", Pattern.CASE_INSENSITIVE);
@@ -288,7 +307,8 @@ public class BarcodeLookupController {
                     continue;
                 }
                 String store = hostStore != null ? hostStore : cutValue(source);
-                return Optional.of(new RawProduct(name, null, store, null, null, List.of(), null, link.isBlank() ? null : link));
+                String safeLink = link != null && (link.startsWith("https://") || link.startsWith("http://")) ? link : null;
+                return Optional.of(new RawProduct(name, null, store, null, null, List.of(), null, safeLink));
             }
         }
         return Optional.empty();
@@ -306,22 +326,21 @@ public class BarcodeLookupController {
         String text = raw.replace("&quot;", "\"").replace("&amp;", "&").strip();
         if (text.startsWith("[") || text.startsWith("{")) {
             try {
-                JsonNode node = new ObjectMapper().readTree(text);
+                JsonNode node = JSON.readTree(text);
                 JsonNode first = node.isArray() ? node.path(0) : node;
                 String value = first.isObject() ? first.path("value").asText("") : first.asText("");
                 return cutValue(value);
-            } catch (IOException e) {
+            } catch (RuntimeException e) {
                 return null;
             }
         }
         return text.isEmpty() ? null : text;
     }
 
-    /** Google España vía SerpApi. La clave nunca se escribe en mensajes ni en logs. */
+    /** Google España o EE. UU. vía SerpApi. La clave nunca se escribe en mensajes ni en logs. */
     static final class SerpApiWebSearch implements WebSearch {
         private final String apiKey;
         private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
-        private final ObjectMapper mapper = new ObjectMapper();
 
         SerpApiWebSearch(String apiKey) {
             this.apiKey = apiKey;
@@ -329,7 +348,13 @@ public class BarcodeLookupController {
 
         @Override
         public Optional<RawProduct> search(String code) throws IOException, InterruptedException {
-            String url = "https://serpapi.com/search.json?engine=google&google_domain=google.es&gl=es&hl=es&num=5&q="
+            return search(code, false);
+        }
+
+        @Override
+        public Optional<RawProduct> search(String code, boolean en) throws IOException, InterruptedException {
+            String locale = en ? "google_domain=google.com&gl=us&hl=en" : "google_domain=google.es&gl=es&hl=es";
+            String url = "https://serpapi.com/search.json?engine=google&" + locale + "&num=5&q="
                     + URLEncoder.encode("\"" + code + "\"", StandardCharsets.UTF_8) + "&nfpr=1&api_key=" + URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
             HttpResponse<String> response;
             try {
@@ -341,7 +366,7 @@ public class BarcodeLookupController {
             if (response.statusCode() != 200) {
                 throw new IOException("HTTP " + response.statusCode() + " en SerpApi");
             }
-            return parseSerpApiResponse(code, mapper.readTree(response.body()));
+            return parseSerpApiResponse(code, JSON.readTree(response.body()));
         }
     }
 
@@ -358,7 +383,7 @@ public class BarcodeLookupController {
     private final GeoLocator geo;
     private final RateLimiter logLimiter;
     private final RateLimiter labelLimiter;
-    private final Map<String, Cached> cache = new LinkedHashMap<>() {
+    private final Map<String, Cached> cache = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Cached> eldest) {
             return size() > MAX_CACHE;
@@ -404,29 +429,37 @@ public class BarcodeLookupController {
 
     // Reuse the barcode rules without linking private label text to a product, cache or visit.
     @PostMapping(value = "/api/barcode/label", consumes = "application/json")
-    public ResponseEntity<BarcodeIngredientChecker.Result> checkLabel(@RequestBody ReviewedLabel label, HttpServletRequest http) {
+    public ResponseEntity<BarcodeIngredientChecker.Result> checkLabel(@RequestBody(required = false) ReviewedLabel label,
+                                                                      @RequestParam(defaultValue = "es") String lang,
+                                                                      HttpServletRequest http) {
         if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
             return ResponseEntity.status(403).build();
         }
-        String text = label.ingredients();
+        String text = label == null ? null : label.ingredients();
         if (text == null || text.length() > 3000 || text.chars().filter(Character::isLetter).limit(3).count() < 3) {
             return ResponseEntity.badRequest().build();
         }
         if (!labelLimiter.tryAcquire(clientInfo.ip(http))) {
             return ResponseEntity.status(429).build();
         }
-        return ResponseEntity.ok().header("Cache-Control", "no-store").body(BarcodeIngredientChecker.check(text, List.of()));
+        boolean en = "en".equalsIgnoreCase(lang);
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(BarcodeIngredientChecker.check(text, List.of(), en));
     }
 
     @GetMapping("/api/barcode/{code}")
-    public ResponseEntity<BarcodeResponse> lookup(@PathVariable String code, HttpServletRequest http) {
+    public ResponseEntity<BarcodeResponse> lookup(@PathVariable String code,
+                                                  @RequestParam(defaultValue = "es") String lang,
+                                                  HttpServletRequest http) {
         if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
             return ResponseEntity.status(403).build();
         }
         if (code == null || !code.matches("\\d{8,14}")) {
             return ResponseEntity.badRequest().build();
         }
-        BarcodeResponse hit = cached(code);
+        boolean en = "en".equalsIgnoreCase(lang);
+        String cacheKey = (en ? "en:" : "es:") + code;
+        BarcodeResponse hit = cached(cacheKey);
         if (hit != null) {
             logLookup(hit, http);
             return ResponseEntity.ok(hit);
@@ -436,7 +469,7 @@ public class BarcodeLookupController {
         }
         Optional<RawProduct> raw;
         try {
-            raw = fetcher.fetch(code);
+            raw = fetcher.fetch(code, en);
         } catch (IOException e) {
             return ResponseEntity.status(503).build();
         } catch (InterruptedException e) {
@@ -445,7 +478,7 @@ public class BarcodeLookupController {
         }
         if (raw.isEmpty() && webSearch != null && webCache != null) {
             try {
-                raw = webLookup(code);
+                raw = webLookup(code, en);
             } catch (IOException e) {
                 // A temporary failure must not become a 24-hour negative cache entry.
                 log.warn("Barcode web lookup unavailable");
@@ -457,14 +490,14 @@ public class BarcodeLookupController {
                 return ResponseEntity.status(503).build();
             }
         }
-        BarcodeResponse response = raw.map(p -> build(code, p)).orElseGet(() -> notFound(code));
-        store(code, response);
+        BarcodeResponse response = raw.map(p -> build(code, p, en)).orElseGet(() -> notFound(code));
+        store(cacheKey, response);
         logLookup(response, http);
         return ResponseEntity.ok(response);
     }
 
     /** Busca en Google (SerpApi) un EAN desconocido; aciertos y fallos se guardan para no repetir nunca la consulta. */
-    private Optional<RawProduct> webLookup(String code) throws IOException, InterruptedException {
+    private Optional<RawProduct> webLookup(String code, boolean en) throws IOException, InterruptedException {
         Optional<Optional<RawProduct>> known = webCache.get(code);
         if (known.isPresent()) {
             return known.get();
@@ -482,7 +515,7 @@ public class BarcodeLookupController {
             known = webCache.get(code);
             Optional<RawProduct> found = known.orElse(Optional.empty());
             if (known.isEmpty() && webCache.reserveSearch()) {
-                found = webSearch.search(code);
+                found = webSearch.search(code, en);
                 webCache.put(code, found);
             }
             pending.complete(found);
@@ -540,9 +573,9 @@ public class BarcodeLookupController {
         return new BarcodeResponse(false, code, null, null, null, null, null, null, null, "unknown", List.of(), List.of(), null);
     }
 
-    private static BarcodeResponse build(String code, RawProduct p) {
+    private static BarcodeResponse build(String code, RawProduct p, boolean en) {
         String ingredients = BarcodeIngredientChecker.cleanIngredients(p.ingredients());
-        BarcodeIngredientChecker.Result result = BarcodeIngredientChecker.check(ingredients, p.additiveTags());
+        BarcodeIngredientChecker.Result result = BarcodeIngredientChecker.check(ingredients, p.additiveTags(), en);
         return new BarcodeResponse(true, code, p.name(), p.brand(), p.store(), p.quantity(),
                 ingredients.isEmpty() ? null : ingredients, p.offUrl(), p.storeUrl(), result.verdict(), result.flags(),
                 result.matches(), result.verdict().equals("unknown") ? p.labelImage() : null);
@@ -572,7 +605,6 @@ public class BarcodeLookupController {
                 "https://images\\.openfoodfacts\\.org/images/products/([0-9/]+)/ingredients_[a-z]{2}\\.\\d+\\.(?:full|\\d+)\\.jpg");
         private final Properties storeIds;
         private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
-        private final ObjectMapper mapper = new ObjectMapper();
 
         HttpFetcher() {
             try {
@@ -584,18 +616,26 @@ public class BarcodeLookupController {
 
         @Override
         public Optional<RawProduct> fetch(String code) throws IOException, InterruptedException {
+            return fetch(code, false);
+        }
+
+        @Override
+        public Optional<RawProduct> fetch(String code, boolean en) throws IOException, InterruptedException {
             JsonNode off;
             try {
                 off = get("https://world.openfoodfacts.org/api/v2/product/" + code + ".json?fields=code,product_name,"
                         + "product_name_es,product_name_en,generic_name,brands,stores,quantity,ingredients_text_es,"
                         + "ingredients_text_en,ingredients_text,additives_tags,image_ingredients_url,link");
             } catch (IOException unavailable) {
-                Optional<RawProduct> store = fromMercadona(code, null, null);
-                if (store.isPresent()) return store;
+                if (!en || code.startsWith("8480000")) {
+                    Optional<RawProduct> store = fromMercadona(code, null, null);
+                    if (store.isPresent()) return store;
+                }
                 throw unavailable;
             }
-            RawProduct base = parseOff(code, off).orElse(null);
+            RawProduct base = parseOff(code, off, en).orElse(null);
             if (base != null && base.ingredients() != null) return Optional.of(base);
+            if (en && !code.startsWith("8480000")) return Optional.ofNullable(base);
             String link = base == null ? null : off.path("product").path("link").asText("");
             return fromMercadona(code, base, link).or(() -> Optional.ofNullable(base));
         }
@@ -610,10 +650,14 @@ public class BarcodeLookupController {
             if (response.statusCode() != 200) {
                 throw new IOException("HTTP " + response.statusCode() + " en " + url);
             }
-            return mapper.readTree(response.body());
+            return JSON.readTree(response.body());
         }
 
         static Optional<RawProduct> parseOff(String code, JsonNode root) {
+            return parseOff(code, root, false);
+        }
+
+        static Optional<RawProduct> parseOff(String code, JsonNode root, boolean en) {
             if (root == null || root.path("status").asInt(0) != 1) {
                 return Optional.empty();
             }
@@ -621,8 +665,12 @@ public class BarcodeLookupController {
             if (!code.replaceFirst("^0+", "").equals(p.path("code").asText("").replaceFirst("^0+", ""))) {
                 return Optional.empty();
             }
-            String name = firstText(p, "product_name_es", "product_name", "product_name_en", "generic_name");
-            String ingredients = firstText(p, "ingredients_text_es", "ingredients_text_en", "ingredients_text");
+            String name = en
+                    ? firstText(p, "product_name_en", "product_name", "product_name_es", "generic_name")
+                    : firstText(p, "product_name_es", "product_name", "product_name_en", "generic_name");
+            String ingredients = en
+                    ? firstText(p, "ingredients_text_en", "ingredients_text", "ingredients_text_es")
+                    : firstText(p, "ingredients_text_es", "ingredients_text_en", "ingredients_text");
             var image = LABEL.matcher(p.path("image_ingredients_url").asText(""));
             String label = image.matches() && image.group(1).replace("/", "").equals(p.path("code").asText())
                     ? image.group() : null;
@@ -631,9 +679,12 @@ public class BarcodeLookupController {
             String brands = p.path("brands").asText("");
             String brand = brands.isBlank() ? null : brands.split(",")[0].trim();
             String stores = p.path("stores").asText("");
+            String offUrl = en
+                    ? "https://us.openfoodfacts.org/product/" + code
+                    : "https://es.openfoodfacts.org/producto/" + code;
             return Optional.of(new RawProduct(name, brand, cleanStore(stores),
                     blankToNull(p.path("quantity").asText("")), ingredients, tags,
-                    "https://es.openfoodfacts.org/producto/" + code, null, label));
+                    offUrl, null, label));
         }
 
         String mercadonaId(String code, String link) {

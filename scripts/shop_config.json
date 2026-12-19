@@ -445,7 +445,7 @@
     {
       "id": "salsas",
       "name": "Salsas",
-      "discard_summary": "Descartamos salsas y tomates fritos con aceite de girasol, soja o colza, almidones modificados, glutamato (E-621), conservantes (sorbato, benzoato, sulfitos, EDTA) o edulcorantes. Solo en casos difíciles como mayonesa 100 % aceite de oliva incluimos una opción «Aceptable» con un estabilizante menor al final.",
+      "discard_summary": "El azúcar añadido no penaliza una salsa. Descartamos las que llevan aceite de girasol, soja o colza, almidones modificados, glutamato (E-621), conservantes (sorbato, benzoato, sulfitos, EDTA), edulcorantes o jarabe de glucosa y fructosa. En mayonesas de aceite de oliva admitimos como «Aceptable» alguna opción con un estabilizante al final de la lista.",
       "off_queries": [
         "categories:\"en:tomato-sauces\"",
         "categories:\"en:mustards\"",
@@ -1015,14 +1015,14 @@
         "upgrade_to_limpio_if": [
           {
             "matiz_match": "\\bdesnatad",
-            "matiz_unless": "\\b(polvo|prote[ií]n|lactasa|sin\\s+lactosa|vitamina|az[uú]car|b[ií]fid|fosfato|edulcorante)\\b",
-            "ingredients_unless": "\\b(en\\s+polvo|prote[ií]nas?\\s+(?:de\\s+la\\s+)?l[aáeé]c|lactasa|sin\\s+lactosa|vitamina|az[uú]car|fosfato|edulcorante)\\b"
+            "matiz_unless": "\\b(polvo|prote[ií]nas?|lactasa|sin\\s+lactosa|vitamina|b[ií]fid|fosfato|edulcorante)\\b",
+            "ingredients_unless": "\\b(en\\s+polvo|prote[ií]nas?\\s+(?:de\\s+(?:la\\s+)?leche|l[áa]cteas?)|lactasa|sin\\s+lactosa|vitamina|fosfato|edulcorante)\\b"
           }
         ],
         "force_con_matiz": [
           {
             "target": "ingredients",
-            "match": "\\bleche\\s+(?:desnatada\\s+)?en\\s+polvo|leche\\s+en\\s+polvo\\s+desnatada|prote[ií]nas?\\s+(?:de\\s+la\\s+)?l[aáeé]c",
+            "match": "\\bleche\\s+(?:desnatada\\s+)?en\\s+polvo|prote[ií]nas?\\s+(?:de\\s+(?:la\\s+)?leche|l[áa]cteas?)",
             "matiz": "Lleva leche en polvo o proteínas lácteas"
           },
           {
@@ -1180,7 +1180,7 @@
         ],
         "upgrade_to_limpio_if": [
           {
-            "matiz_match": "\\b(vinagre|ajo|aove|aceite\\s+de\\s+oliva\\s+virgen\\s+extra|az[uú]car)\\b",
+            "matiz_match": "^(?:(?:lleva |con |contiene )?(?:vinagre|ajo|aove|aceite\\s+de\\s+oliva\\s+virgen\\s+extra|az[uú]car(?: de ca[ñn]a)?(?: a[ñn]adid[oa])?)(?: \\(tolerable\\))?(?:(?:\\s*[,y]\\s*|\\s+y\\s+)(?:vinagre|ajo|aove|aceite\\s+de\\s+oliva\\s+virgen\\s+extra|az[uú]car(?: de ca[ñn]a)?(?: a[ñn]adid[oa])?)(?: \\(tolerable\\))?)*)\\.?$",
             "matiz_unless": "\\b(no\\s+virgen\\s+extra|trigo|gluten|pan|legumbre|quinoa|wakame|alga|integral|c[ií]trico|asc[oó]rbico|aroma|deshidratad)\\b",
             "ingredients_unless": "\\b(pan|harina\\s+de\\s+trigo|gluten|pasta|fideos|s[eé]mola|cusc[uú]s|lenteja|garbanzo|alubia|jud[ií]a|guisantes|arroz\\s+integral|quinoa|avena|wakame|kombu|c[ií]trico|asc[oó]rbico|e-?330|e-?300|aroma)\\b"
           }
@@ -1228,7 +1228,7 @@
         ],
         "upgrade_to_limpio_if": [
           {
-            "matiz_match": "\\baz[uú]car\\b",
+            "matiz_match": "^(?:lleva |con |contiene )?az[uú]car(?: de ca[ñn]a)?(?: a[ñn]adid[oa])?(?: \\(tolerable\\))?\\.?$",
             "matiz_unless": "\\b(no\\s+virgen\\s+extra|c[ií]trico|asc[oó]rbico|frutos\\s+secos|anacardo|pi[ñn][oó]n|aroma|jarabe|glucosa)\\b",
             "ingredients_unless": "\\b([áa]cido\\s+c[ií]trico|e-?330|[áa]cido\\s+asc[oó]rbico|e-?300|anacardo|pi[ñn][oó]n|nuez|almendra|aroma|jarabe|glucosa)\\b"
           }

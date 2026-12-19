@@ -2,15 +2,53 @@ package com.ragpeat.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.ragpeat.web.BarcodeIngredientChecker.Result;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 class BarcodeIngredientCheckerTest {
 
     private static Result check(String ingredients) {
         return BarcodeIngredientChecker.check(ingredients, List.of());
+    }
+
+    @Test
+    void usGuideDoesNotRecommendProductsRejectedByTheScanner() throws Exception {
+        var catalog = new ClassPathResource("static/productos/catalogo-us.json");
+        var categories = JsonMapper.builder().build().readTree(catalog.getContentAsByteArray()).required("categories");
+        Set<String> codes = new HashSet<>();
+        for (var category : categories) {
+            if ("libros".equals(category.required("id").asText())) continue;
+            for (var item : category.required("products")) {
+                var variants = item.path("variants");
+                if (variants.isEmpty()) {
+                    checkReference(item, codes);
+                } else {
+                    assertThat(variants.get(0).required("code")).isEqualTo(item.required("code"));
+                    Set<JsonNode> stores = new HashSet<>();
+                    for (var variant : variants) {
+                        checkReference(variant, codes);
+                        variant.required("stores").forEach(stores::add);
+                    }
+                    assertThat((Iterable<JsonNode>) item.required("stores"))
+                            .as("Stores for %s", item.path("name")).containsExactlyInAnyOrderElementsOf(stores);
+                }
+            }
+        }
+    }
+
+    private static void checkReference(JsonNode product, Set<String> codes) {
+        String code = product.required("code").asText();
+        String key = code.matches("[0-9]{12,14}") ? "0".repeat(14 - code.length()) + code : code;
+        assertThat(codes.add(key)).as("Duplicate scanner code %s", code).isTrue();
+        var result = check(product.required("ingredients").asText());
+        assertThat(result.verdict()).as("%s: %s", product.path("name"), result.matches()).isEqualTo("clean_candidate");
     }
 
     @Test
@@ -100,5 +138,38 @@ class BarcodeIngredientCheckerTest {
         Result clean = check("Whole milk, cream, salt. May contain soy. May contain traces of sesame and sunflower.");
         assertThat(clean.verdict()).isEqualTo("clean_candidate");
         assertThat(clean.flags()).isEmpty();
+    }
+
+    @Test
+    void englishNegationsLocalizationUnicodeAndCatalogImages() throws Exception {
+        assertThat(check("Whole milk. No seed oils, preservative-free, without carrageenan.").verdict())
+                .isEqualTo("clean_candidate");
+        assertThat(check("Sugar, sunflower oil").verdict()).isEqualTo("avoid");
+        assertThat(check("Cacao, sunflower lecithin").verdict()).isEqualTo("clean_candidate");
+
+        Result nfd = check("Agua, almido\u0301n modificado, aceite de colza.");
+        assertThat(nfd.verdict()).isEqualTo("avoid");
+        assertThat(nfd.flags()).containsExactlyInAnyOrder(
+                "Aceite de semillas o palma", "Almidón modificado o hierro añadido");
+
+        Result localized = BarcodeIngredientChecker.check("Water, canola oil, guar gum", List.of(), true);
+        assertThat(localized.flags()).containsExactly("Seed oil or palm oil", "Carrageenan or thickening gums");
+
+        var mapper = JsonMapper.builder().build();
+        for (String catalogName : List.of("catalogo-es.json", "catalogo-us.json")) {
+            var categories = mapper.readTree(new ClassPathResource("static/productos/" + catalogName).getContentAsByteArray())
+                    .required("categories");
+            for (var category : categories) {
+                for (var item : category.required("products")) {
+                    for (var node : item.path("variants").isEmpty() ? List.of(item) : item.path("variants")) {
+                        String img = node.path("image").asText("");
+                        if (img.startsWith("/productos/img/")) {
+                            assertThat(new ClassPathResource("static" + img).exists())
+                                    .as("%s image %s", catalogName, img).isTrue();
+                        }
+                    }
+                }
+            }
+        }
     }
 }

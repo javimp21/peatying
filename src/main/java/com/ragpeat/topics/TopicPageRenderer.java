@@ -339,7 +339,8 @@ public class TopicPageRenderer {
             String esUrl = t == ES ? url : SITE + otherPath;
             String enUrl = t == ES ? SITE + otherPath : url;
             alternates = "  <link rel=\"alternate\" hreflang=\"es\" href=\"" + esc(esUrl) + "\">\n"
-                    + "  <link rel=\"alternate\" hreflang=\"en\" href=\"" + esc(enUrl) + "\">\n";
+                    + "  <link rel=\"alternate\" hreflang=\"en\" href=\"" + esc(enUrl) + "\">\n"
+                    + "  <link rel=\"alternate\" hreflang=\"x-default\" href=\"" + esc(esUrl) + "\">\n";
             switcher = "        <a class=\"ghost\" href=\"" + esc(otherPath) + "\" hreflang=\"" + other + "\" lang=\"" + other
                     + "\">" + other.toUpperCase() + "</a>\n";
         }

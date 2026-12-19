@@ -12,9 +12,11 @@ import com.ragpeat.chat.DocumentReader;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,7 +37,7 @@ public class DocumentController {
     private final ConversationRepository conversations;
     private final ClientInfo clientInfo;
     /** Leer un documento cuesta más que una pregunta: límite propio, aparte del de preguntas. */
-    private final RateLimiter limiter = new RateLimiter(5, Duration.ofHours(1), 300, Clock.systemUTC());
+    private final RateLimiter limiter;
     /**
      * Documentos leyéndose a la vez como mucho. Cada uno ocupa un hilo del servidor mientras Claude lo lee (hasta
      * minutos): sin tope, muchos a la vez dejarían a la web sin hilos para las demás peticiones.
@@ -43,10 +45,24 @@ public class DocumentController {
     static final int MAX_CONCURRENT = 4;
     private final Semaphore reading = new Semaphore(MAX_CONCURRENT);
 
-    public DocumentController(DocumentReader reader, ConversationRepository conversations, ClientInfo clientInfo) {
+    @Autowired
+    public DocumentController(DocumentReader reader, ConversationRepository conversations, ClientInfo clientInfo,
+                              JdbcClient jdbc) {
+        this(reader, conversations, clientInfo,
+                new RateLimiter(5, Duration.ofHours(1), 15, 200, Clock.systemUTC(), jdbc, "document"));
+    }
+
+    DocumentController(DocumentReader reader, ConversationRepository conversations, ClientInfo clientInfo) {
+        this(reader, conversations, clientInfo,
+                new RateLimiter(5, Duration.ofHours(1), 15, 200, Clock.systemUTC()));
+    }
+
+    private DocumentController(DocumentReader reader, ConversationRepository conversations, ClientInfo clientInfo,
+                               RateLimiter limiter) {
         this.reader = reader;
         this.conversations = conversations;
         this.clientInfo = clientInfo;
+        this.limiter = limiter;
     }
 
     record DocumentResponse(UUID conversationId, String name) {}
@@ -58,6 +74,9 @@ public class DocumentController {
                                     @RequestParam(required = false) UUID conversationId,
                                     @RequestParam(defaultValue = "false") boolean internal,
                                     HttpServletRequest http) throws IOException {
+        if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         if (file.isEmpty() || file.getSize() > MAX_BYTES) {
             return ResponseEntity.badRequest().body(new ErrorResponse("El archivo tiene que pesar menos de 5 MB."));
         }
@@ -65,6 +84,10 @@ public class DocumentController {
         Optional<DocumentReader.Kind> kind = DocumentReader.detect(data);
         if (kind.isEmpty()) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Solo se pueden adjuntar PDF o fotos (JPG, PNG o WebP)."));
+        }
+        if (kind.get() == DocumentReader.Kind.PDF && DocumentReader.estimatePdfPages(data) > DocumentReader.MAX_PDF_PAGES) {
+            return ResponseEntity.badRequest().body(new ErrorResponse(
+                    "El PDF tiene demasiadas páginas (máximo " + DocumentReader.MAX_PDF_PAGES + ")."));
         }
         // Antes de leerlo: leer cuesta dinero, y no se le gasta un documento de su límite por IP.
         if (conversationId != null && conversations.documentCount(conversationId) >= ConversationRepository.MAX_DOCUMENTS) {

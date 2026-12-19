@@ -46,7 +46,7 @@ public class CompareCommand implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (!List.of(args).contains("compare")) {
+        if (args.length == 0 || !"compare".equals(args[0])) {
             return;
         }
         List<EvalQuestion> questions = json.readValue(Path.of("eval", "questions.json").toFile(),

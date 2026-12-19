@@ -45,7 +45,7 @@ public class TopicsCommand implements CommandLineRunner {
     private static final Path GENERATED = Path.of("topics", "generated");
     private static final Path GENERATED_EN = Path.of("topics", "generated-en");
     private static final int RESULTS_PER_SEARCH = 6;
-    private static final Pattern CITATION = Pattern.compile("\\[(\\d+)]");
+    private static final Pattern CITATION = Pattern.compile("\\[(\\d{1,4})]");
 
     private static final String SYSTEM = """
             Escribes una página web en español de España, clara y divulgativa, sobre lo que pensaba Ray Peat (1936-2022,
@@ -213,7 +213,7 @@ public class TopicsCommand implements CommandLineRunner {
             }
             m.appendTail(out);
             // "[2][2]" (dos fragmentos del mismo artículo) -> "[2]"
-            return out.toString().replaceAll("(\\[\\d+])\\1+", "$1");
+            return out.toString().replaceAll("(\\[\\d{1,4}])\\1+", "$1");
         };
         String intro = fix.apply(draft.intro());
         List<Section> sections = draft.sections().stream()

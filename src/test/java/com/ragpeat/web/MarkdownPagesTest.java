@@ -8,6 +8,9 @@ import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.mock.web.MockFilterChain;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
 class MarkdownPagesTest {
 
@@ -102,18 +105,63 @@ class MarkdownPagesTest {
     }
 
     @Test
+    void usGuideDoesNotAttributeEveryPackSizeToEveryStore() {
+        String md = MarkdownPages.shopCatalogMarkdown("""
+                {"country":{"code":"us"},"categories":[{"id":"leche-yogur","name":"Yogurt","products":[
+                  {"name":"Plain yogurt","tier":"limpio","quantity":"32 oz","stores":["Target","Harris Teeter"],
+                   "variants":[{"quantity":"32 oz","label":"32 oz","stores":["Target"]},
+                               {"quantity":"5.3 oz","label":"5.3 oz","stores":["Harris Teeter"],
+                                "store_observations":{"Harris Teeter":{"date":"2026-11-18"}}}]}
+                ]}]}
+                """);
+        assertThat(md).contains("Plain yogurt** (Target · 32 oz; Harris Teeter (seen 2026-11-18, current stock unknown) · 5.3 oz)")
+                .doesNotContain("Harris Teeter · 32 oz");
+    }
+
+    @Test
+    void spanishGuideFormatsStoreObservationsAndVariantsInSpanish() {
+        String md = MarkdownPages.shopCatalogMarkdown("""
+                {"country":{"code":"es"},"categories":[{"id":"lacteos","name":"Lácteos","products":[
+                  {"name":"Kéfir","tier":"limpio","quantity":"500 g","stores":["Mercadona","Consum"],
+                   "variants":[{"quantity":"500 g","label":"500 g","stores":["Mercadona"]},
+                               {"quantity":"250 g","label":"250 g","stores":["Consum"],
+                                "store_observations":{"Consum":{"date":"2026-12-01"}}}]}
+                ]}]}
+                """);
+        assertThat(md).contains("Kéfir** (Mercadona · 500 g; Consum (visto 2026-12-01, stock actual desconocido) · 250 g)");
+    }
+
+    @Test
+    void servesHeadRequestForLlmsTxt() throws Exception {
+        var pages = new MarkdownPages();
+        var request = new MockHttpServletRequest("HEAD", "/llms.txt");
+        var response = new MockHttpServletResponse();
+        pages.doFilter(request, response, new MockFilterChain());
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getContentAsString()).isEmpty();
+    }
+
+    @Test
     void realShopCatalogIsRenderedForAgents() throws Exception {
-        String json = new ClassPathResource("static/productos/catalogo-es.json").getContentAsString(StandardCharsets.UTF_8);
-        String md = MarkdownPages.shopCatalogMarkdown(json);
+        var pages = new MarkdownPages();
+        String md = guide(pages, "/productos");
         assertThat(md).contains("## Carnes bio y sin sulfitos", "## Yogur, kéfir, batidos y sin lactosa",
                 "Batido de chocolate 100 % Natural", "https://peatying.com/productos?cat=carnes",
                 "https://peatying.com/productos?cat=leche-yogur");
         assertThat(md).contains("https://peatying.com/productos?escanear=1");
-        String en = MarkdownPages.shopCatalogMarkdown(json,
-                new ClassPathResource("static/en/products.html").getContentAsString(StandardCharsets.UTF_8));
-        assertThat(en).contains("## Cream & butter", "We exclude creams", "https://peatying.com/en/products?scan=1",
+        String en = guide(pages, "/en/products");
+        assertThat(en).contains("United States", "Costco", "Target", "Walmart",
+                "## Cream & butter", "We exclude creams", "https://peatying.com/en/products?scan=1",
                 "https://peatying.com/en/products?cat=leche-yogur", "Minor caveat")
-                .doesNotContain("https://peatying.com/productos?", "Descartamos")
+                .doesNotContain("https://peatying.com/productos?", "Descartamos", "Mercadona", "Hacendado")
                 .endsWith("Web page: https://peatying.com/en/products\n");
+    }
+
+    private String guide(MarkdownPages pages, String path) throws Exception {
+        var request = new MockHttpServletRequest("GET", path);
+        request.addHeader("Accept", "text/markdown");
+        var response = new MockHttpServletResponse();
+        pages.doFilter(request, response, new MockFilterChain());
+        return response.getContentAsString(StandardCharsets.UTF_8);
     }
 }

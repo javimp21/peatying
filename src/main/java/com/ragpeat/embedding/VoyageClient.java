@@ -65,6 +65,9 @@ public class VoyageClient {
                 .body(new RerankRequest(query, texts, rerankModel))
                 .retrieve()
                 .body(RerankResponse.class);
+        if (response == null || response.data() == null) {
+            throw new IllegalStateException("Empty rerank response from Voyage");
+        }
         if (response.usage() != null) log.info("provider=voyage operation=rerank model={} tokens={}",
                 rerankModel, response.usage().totalTokens());
         if (response.data().size() != texts.size()) throw new IllegalStateException("Incomplete reranking");
@@ -90,6 +93,9 @@ public class VoyageClient {
 
                 // La API devuelve cada vector con su "index"; ordenamos por él para asegurar
                 // que el vector i corresponde al texto i.
+                if (response == null || response.data() == null) {
+                    throw new IllegalStateException("Empty embedding response from Voyage");
+                }
                 if (response.usage() != null) log.info("provider=voyage operation={} model={} tokens={}",
                         inputType, MODEL, response.usage().totalTokens());
                 return response.data().stream()

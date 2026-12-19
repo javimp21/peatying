@@ -19,9 +19,10 @@ RUN chmod +x mvnw && ./mvnw -q -B dependency:go-offline
 COPY src/ src/
 RUN ./mvnw -q -B package -DskipTests
 
-# Partimos el .jar en capas (de la que menos cambia a la que más): las librerías pesan casi todo y rara vez cambian,
-# así que Docker las reutiliza de la caché y solo se vuelve a subir al servidor la capa de nuestro código (unos 14 MB).
-RUN java -Djarmode=tools -jar target/rag-peat-0.0.1-SNAPSHOT.jar extract --layers --destination extracted
+# Partimos el .jar en capas (de la que menos cambia a la que más): librerías (~70 MB) y assets estáticos (~37 MB)
+# quedan cacheados en Docker y en deploys normales solo se sube la capa de aplicación (~5 MB).
+# --launcher es necesario en Spring Boot 4 para que layers.xml separe BOOT-INF/classes/static/... en static-assets.
+RUN java -Djarmode=tools -jar target/rag-peat-0.0.1-SNAPSHOT.jar extract --launcher --layers --destination extracted
 
 # --- Etapa 2: la imagen que se ejecuta ------------------------------------------
 FROM eclipse-temurin:21-jre
@@ -35,9 +36,10 @@ USER app
 COPY --from=build /app/extracted/dependencies/ ./
 COPY --from=build /app/extracted/spring-boot-loader/ ./
 COPY --from=build /app/extracted/snapshot-dependencies/ ./
+COPY --from=build /app/extracted/static-assets/ ./
 COPY --from=build /app/extracted/application/ ./
 
 EXPOSE 8080
 # MaxRAMPercentage: Java usa como máximo el 75 % de la memoria del contenedor, y deja el resto
 # al sistema. Sin esto, en un servidor pequeño la JVM podría pedir más memoria de la que hay.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "rag-peat-0.0.1-SNAPSHOT.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "org.springframework.boot.loader.launch.JarLauncher"]

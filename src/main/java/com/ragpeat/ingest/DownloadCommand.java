@@ -31,7 +31,7 @@ public class DownloadCommand implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (!List.of(args).contains("download")) {
+        if (args.length == 0 || !"download".equals(args[0])) {
             return;
         }
 

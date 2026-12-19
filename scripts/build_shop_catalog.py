@@ -104,10 +104,16 @@ def load_json(path, default):
     return default
 
 
-def save_json(path, data):
+def _atomic_write_json(path, data, **dump_kwargs):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, **dump_kwargs)
+    os.replace(tmp, path)
+
+
+def save_json(path, data):
+    _atomic_write_json(path, data, indent=2)
 
 
 # ---------------------------------------------------------------- Paso 1: Open Food Facts
@@ -368,7 +374,10 @@ def mercadona_product_id(cfg, p):
 
 
 def add_stores_to(cfg, product):
-    extra = (cfg.get("post_rules") or {}).get("add_stores", {}).get(product["code"])
+    post = cfg.get("post_rules") or {}
+    if product["code"] in (post.get("store_overrides") or {}):
+        return
+    extra = (post.get("add_stores") or {}).get(product["code"])
     if extra:
         product["stores"] = sorted(set(product.get("stores") or []) | set(extra), key=str.casefold)
 
@@ -379,45 +388,85 @@ def apply_add_stores(cfg, out_categories):
             add_stores_to(cfg, r)
 
 
+def strip_traces(cfg, html_text):
+    ing_clean = clean_html(html_text)
+    ing_no_traces = ing_clean
+    for pattern in cfg["global_hard_reject"]["strip_before_regex"]:
+        ing_no_traces = re.sub(pattern, "", ing_no_traces, flags=re.IGNORECASE)
+    return ing_clean, ing_no_traces
+
+
+def apply_overrides(post, code, p, set_name):
+    if code in (post.get("brand_overrides") or {}):
+        p["brands"] = list(post["brand_overrides"][code])
+    if code in (post.get("name_overrides") or {}):
+        set_name(post["name_overrides"][code])
+    if code in (post.get("quantity_overrides") or {}):
+        p["quantity"] = post["quantity_overrides"][code]
+    if code in (post.get("store_url_overrides") or {}):
+        p["store_url"] = post["store_url_overrides"][code]
+    if code in (post.get("store_overrides") or {}):
+        p["stores"] = list(post["store_overrides"][code])
+
+
+def apply_tier_post_rules(cat_post, target, ing_no_traces, display_name, stats):
+    """Apply upgrade_to_limpio_if and all matching force_con_matiz caveats without losing compound caveats."""
+    search = lambda pattern, text: re.search(pattern, text, flags=re.IGNORECASE)
+    matiz = target.get("matiz") or ""
+    if target["tier"] == "con_matiz":
+        for rule in cat_post.get("upgrade_to_limpio_if", []):
+            if (search(rule["matiz_match"], matiz)
+                    and not (rule.get("matiz_unless") and search(rule["matiz_unless"], matiz))
+                    and not (rule.get("ingredients_unless") and search(rule["ingredients_unless"], ing_no_traces))):
+                target["tier"], target["matiz"] = "limpio", None
+                stats["upgraded"] += 1
+                break
+    matched = []
+    replace_existing = False
+    for rule in cat_post.get("force_con_matiz", []):
+        text = ing_no_traces if rule["target"] == "ingredients" else f"{display_name} {ing_no_traces}"
+        if search(rule["match"], text) and not (rule.get("unless") and search(rule["unless"], text)):
+            if rule["matiz"] not in matched:
+                matched.append(rule["matiz"])
+            if rule.get("replace_matiz_if") and search(rule["replace_matiz_if"], target.get("matiz") or ""):
+                replace_existing = True
+    if not matched:
+        return
+    combined = " · ".join(matched)
+    if target["tier"] == "limpio":
+        target["tier"], target["matiz"] = "con_matiz", combined
+        stats["downgraded"] += 1
+    elif not target.get("matiz") or replace_existing:
+        target["matiz"] = combined
+    else:
+        existing = target["matiz"]
+        extras = [m for m in matched if m.lower() not in existing.lower()]
+        if extras:
+            target["matiz"] = " · ".join([existing, *extras])
+
+
 def apply_post_rules(cfg, category_id, approved, stats):
     """Reglas deterministas finales (post_rules del config): descartes, subidas a limpio y bajadas a con_matiz."""
     post = cfg.get("post_rules") or {}
     cat_post = (post.get("by_category") or {}).get(category_id) or {}
     discard_codes = set(post.get("discard_codes") or []) | set(cat_post.get("discard_codes") or [])
-    brand_overrides = post.get("brand_overrides") or {}
-    name_overrides = post.get("name_overrides") or {}
-    quantity_overrides = post.get("quantity_overrides") or {}
-    store_url_overrides = post.get("store_url_overrides") or {}
-    store_overrides = post.get("store_overrides") or {}
     search = lambda pattern, text: re.search(pattern, text, flags=re.IGNORECASE)
     for item in list(approved):
         p = item["product"]
-        if p["code"] in brand_overrides:
-            p["brands"] = list(brand_overrides[p["code"]])
         add_stores_to(cfg, p)
-        if p["code"] in name_overrides:
-            item["display_name"] = name_overrides[p["code"]]
-        if p["code"] in quantity_overrides:
-            p["quantity"] = quantity_overrides[p["code"]]
-        if p["code"] in store_url_overrides:
-            p["store_url"] = store_url_overrides[p["code"]]
-        if p["code"] in store_overrides:
-            p["stores"] = list(store_overrides[p["code"]])
-        ing_clean = clean_html(p["ingredients_text"])
-        ing_no_traces = ing_clean
-        for pattern in cfg["global_hard_reject"]["strip_before_regex"]:
-            ing_no_traces = re.sub(pattern, "", ing_no_traces, flags=re.IGNORECASE)
+        apply_overrides(post, p["code"], p, lambda name: item.__setitem__("display_name", name))
+        _, ing_no_traces = strip_traces(cfg, p["ingredients_text"])
         name_brand = f"{item['display_name']} {' '.join(p['brands'])}"
         matiz = item.get("matiz") or ""
         label = f"{p['code']} · {item['display_name']}"
         why = "código excluido" if p["code"] in discard_codes else None
         if not why:
             for pattern in post.get("discard_if_ingredients_match", []) + cat_post.get("discard_if_ingredients_match", []):
-                if search(pattern, ing_clean):
+                if search(pattern, ing_no_traces):
                     why = "ingredientes"
         if not why and any(search(pt, name_brand) for pt in post.get("discard_if_name_or_brand_match", [])):
             why = "nombre/marca"
-        if not why and any(search(pt, f"{item['display_name']} {ing_clean}")
+        if not why and any(search(pt, f"{item['display_name']} {ing_no_traces}")
                            for pt in cat_post.get("discard_if_name_or_ingredients_match", [])):
             why = "nombre/ingredientes"
         if not why and any(search(pt, matiz) for pt in post.get("discard_if_matiz_match", [])):
@@ -427,24 +476,7 @@ def apply_post_rules(cfg, category_id, approved, stats):
             stats["dropped"] += 1
             log(f"   post_rules DESCARTADO ({why}): {label}")
             continue
-        if item["tier"] == "con_matiz":
-            for rule in cat_post.get("upgrade_to_limpio_if", []):
-                if (search(rule["matiz_match"], matiz)
-                        and not (rule.get("matiz_unless") and search(rule["matiz_unless"], matiz))
-                        and not (rule.get("ingredients_unless") and search(rule["ingredients_unless"], ing_no_traces))):
-                    item["tier"], item["matiz"] = "limpio", None
-                    stats["upgraded"] += 1
-                    break
-        for rule in cat_post.get("force_con_matiz", []):
-            text = ing_no_traces if rule["target"] == "ingredients" else f"{item['display_name']} {ing_no_traces}"
-            if search(rule["match"], text) and not (rule.get("unless") and search(rule["unless"], text)):
-                if item["tier"] == "limpio":
-                    item["tier"], item["matiz"] = "con_matiz", rule["matiz"]
-                    stats["downgraded"] += 1
-                elif not item.get("matiz") or (rule.get("replace_matiz_if")
-                                               and search(rule["replace_matiz_if"], item.get("matiz") or "")):
-                    item["matiz"] = rule["matiz"]
-                break
+        apply_tier_post_rules(cat_post, item, ing_no_traces, item["display_name"], stats)
 
 
 def mercadona_check(cfg, system_prompt, category_entries, cache, refresh_llm, stats):
@@ -465,6 +497,11 @@ def mercadona_check(cfg, system_prompt, category_entries, cache, refresh_llm, st
                 continue
             if status == "error":
                 log(f"   AVISO Mercadona {product_id}: {data}; se mantiene la ficha de OFF")
+                stats["unreachable"] += 1
+                continue
+            live_ean = str(data.get("ean") or "").strip()
+            if live_ean and p["code"].isdigit() and live_ean != p["code"]:
+                log(f"   AVISO Mercadona {product_id}: EAN {live_ean} != {p['code']}; se mantiene la ficha de OFF")
                 stats["unreachable"] += 1
                 continue
             stats["checked"] += 1
@@ -555,6 +592,19 @@ def merge_curated(out_categories, curated, split_rules=None):
         moved = [p for p in source["products"] if p["code"] not in keep]
         source["products"] = [p for p in source["products"] if p["code"] in keep]
         target["products"].extend(p for p in moved if p["code"] not in present)
+    # La revisión vale para esta receta, no para cualquier reformulación con el mismo EAN.
+    reviews = curated.get("reviewed_notes", {})
+    for category in out_categories:
+        for rec in category["products"]:
+            ingredients = format_ingredients(rec.get("ingredients_text") or "")
+            note = reviews.get(ingredients_key(category["id"], rec["code"], ingredients))
+            if not note or rec["tier"] not in ("limpio", "con_matiz"):
+                continue
+            if "motivo" in note:
+                rec["motivo"] = note["motivo"]
+            if "matiz" in note:
+                rec["matiz"] = note["matiz"]
+                rec["tier"] = "con_matiz" if rec["matiz"] else "limpio"
     by_id = {c["id"]: c for c in out_categories}
     added = 0
     for item in curated.get("products", []):
@@ -714,9 +764,7 @@ def publish_catalog(cfg, catalog):
 
 
 def save_compact_json(path, data):
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    _atomic_write_json(path, data, separators=(",", ":"))
 
 
 class NetError(Exception):
@@ -822,11 +870,13 @@ def main_noun(text):
 
 
 def parse_quantity(text):
-    t = norm_words(text).replace("×", "x")
-    m = re.search(r"(\d+)\s*x\s*(\d+(?:[. ]\d+)?)\s*(kg|gr?|ml|cl|dl|l)\b", t)
+    t = unicodedata.normalize("NFD", (text or "").lower().replace("×", "x")).encode("ascii", "ignore").decode()
+    t = re.sub(r"(\d),(\d)", r"\1.\2", t)
+    t = re.sub(r"[^a-z0-9.%]+", " ", t).strip()
+    m = re.search(r"(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|gr?|ml|cl|dl|l)\b", t)
     count = 1
     if m:
-        count, value, unit = int(m.group(1)), float(m.group(2).replace(" ", ".")), m.group(3)
+        count, value, unit = int(m.group(1)), float(m.group(2)), m.group(3)
     else:
         m = re.search(r"(\d+(?:\.\d+)?)\s*(kg|gr?|ml|cl|dl|l)\b", t)
         if not m:
@@ -1211,6 +1261,9 @@ def apply_custom_images(out_categories, img_dir="src/main/resources/static/produ
     found = {}
     for name in os.listdir(img_dir):
         stem, ext = os.path.splitext(name)
+        # La carpeta se comparte con el catálogo de EE. UU., que usa otro espacio de códigos.
+        if stem.startswith("us-"):
+            continue
         ext = ext.lower()
         if ext in CUSTOM_IMAGE_EXTENSIONS and (stem not in found or CUSTOM_IMAGE_EXTENSIONS.index(ext) < found[stem][0]):
             found[stem] = (CUSTOM_IMAGE_EXTENSIONS.index(ext), name)
@@ -1476,6 +1529,12 @@ def finalize_catalog(cfg, args, out_categories, totals, merc, post_stats, llm_us
     """Ordena, cuenta y escribe el borrador, el resumen y el JSON publicado."""
     store_stats = defaultdict(lambda: {"limpio": 0, "con_matiz": 0, "aceptable": 0})
     for c in out_categories:
+        # Las fichas manuales y los borradores antiguos no pasan por apply_post_rules.
+        # Revisar un aviso mixto en vez de borrar automáticamente el resto del matiz.
+        if c["id"] in ("salsas", "platos-preparados", "conservas-vegetales", "leche-yogur"):
+            for r in c["products"]:
+                if re.search(r"\baz[uú]car(?:es)?\b", r.get("matiz") or "", re.IGNORECASE):
+                    raise ValueError(f"{r['code']}: revisar el matiz sin penalizar el azúcar: {r['matiz']}")
         c["products"].sort(key=lambda r: (TIER_ORDER.get(r["tier"], 2), -r["unique_scans_n"]))
         n_limpio, n_matiz, n_aceptable = (sum(1 for r in c["products"] if r["tier"] == t)
                                           for t in ("limpio", "con_matiz", "aceptable"))
@@ -1511,6 +1570,8 @@ def republish_draft(cfg, args):
     global_discard = set(post.get("discard_codes") or [])
     out_categories = draft["categories"]
     config_categories = {c["id"]: c for c in cfg["categories"]}
+    post_stats = dict(old.get("post_rules") or {"dropped": 0, "downgraded": 0, "upgraded": 0})
+    search = lambda pattern, text: re.search(pattern, text, flags=re.IGNORECASE)
     removed = 0
     for c in out_categories:
         if c["id"] in config_categories:
@@ -1518,26 +1579,25 @@ def republish_draft(cfg, args):
             c["discard_summary"] = config_categories[c["id"]]["discard_summary"]
         cat_post = (post.get("by_category") or {}).get(c["id"]) or {}
         discard = global_discard | set(cat_post.get("discard_codes") or [])
+        ing_patterns = post.get("discard_if_ingredients_match", []) + cat_post.get("discard_if_ingredients_match", [])
         name_patterns = cat_post.get("discard_if_name_or_ingredients_match") or []
+        kept = []
         for r in c["products"]:
-            text = f"{r['display_name']} {r.get('ingredients_text') or ''}"
-            if any(re.search(pt, text, flags=re.IGNORECASE) for pt in name_patterns):
-                discard.add(r["code"])
-        for r in c["products"]:
-            if r["code"] in (post.get("brand_overrides") or {}):
-                r["brands"] = list(post["brand_overrides"][r["code"]])
-            if r["code"] in (post.get("name_overrides") or {}):
-                r["display_name"] = post["name_overrides"][r["code"]]
-            if r["code"] in (post.get("quantity_overrides") or {}):
-                r["quantity"] = post["quantity_overrides"][r["code"]]
-            if r["code"] in (post.get("store_url_overrides") or {}):
-                r["store_url"] = post["store_url_overrides"][r["code"]]
-            if r["code"] in (post.get("store_overrides") or {}):
-                r["stores"] = list(post["store_overrides"][r["code"]])
-        kept = [r for r in c["products"] if r["code"] not in discard]
-        removed += len(c["products"]) - len(kept)
+            add_stores_to(cfg, r)
+            apply_overrides(post, r["code"], r, lambda name: r.__setitem__("display_name", name))
+            _, ing_no_traces = strip_traces(cfg, r.get("ingredients_text") or "")
+            name_brand = f"{r['display_name']} {' '.join(r.get('brands') or [])}"
+            if (r["code"] in discard
+                    or any(search(pt, ing_no_traces) for pt in ing_patterns)
+                    or any(search(pt, name_brand) for pt in post.get("discard_if_name_or_brand_match", []))
+                    or any(search(pt, f"{r['display_name']} {ing_no_traces}") for pt in name_patterns)
+                    or any(search(pt, r.get("matiz") or "") for pt in post.get("discard_if_matiz_match", []))):
+                removed += 1
+                continue
+            apply_tier_post_rules(cat_post, r, ing_no_traces, r["display_name"], post_stats)
+            kept.append(r)
         c["products"] = kept
-    log(f"== Republicando el borrador: {removed} producto(s) excluido(s) por código")
+    log(f"== Republicando el borrador: {removed} producto(s) excluido(s) por código o reglas")
     totals = {"off_unique": old.get("off_unique", 0), "prefilter_dropped": old.get("prefilter_dropped", 0),
               "sent_to_llm": old.get("sent_to_llm", 0), "approved": 0, "limpio": 0, "con_matiz": 0,
               "aceptable": 0, "with_image": 0, "curated": 0}
@@ -1548,7 +1608,6 @@ def republish_draft(cfg, args):
     apply_add_stores(cfg, out_categories)
     apply_cached_packshots(out_categories, args.cache_dir)
     apply_custom_images(out_categories)
-    post_stats = old.get("post_rules") or {"dropped": 0, "downgraded": 0, "upgraded": 0}
     finalize_catalog(cfg, args, out_categories, totals, old.get("mercadona_live"), post_stats,
                      old.get("llm_usage") or {})
 

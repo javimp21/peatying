@@ -4,7 +4,9 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,6 +15,8 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import com.ragpeat.chat.ConversationRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -58,10 +62,12 @@ public class ShareController {
             "Ask anything about Ray Peat →",
             "AI-generated answer based on Ray Peat's articles, books, newsletters and interviews. "
                     + "It may contain errors and is not medical advice.");
-    private static final Pattern CITATION = Pattern.compile("\\[(\\d+)]");
+    private static final Pattern CITATION = Pattern.compile("\\[(\\d{1,4})]");
+    private static final Pattern ORDERED_LIST = Pattern.compile("^\\d+[.)]\\s+(.*)$");
+    private static final Pattern UNORDERED_LIST = Pattern.compile("^[-*•]\\s+(.*)$");
     /** Enlace Markdown a una ruta interna ("/productos?cat=quesos"), ya sobre texto escapado (& llega como &amp;). */
     private static final Pattern INTERNAL_LINK =
-            Pattern.compile("\\[([^\\]\\n]+)]\\((/(?!/)[a-zA-Z0-9/?=%_-]+(?:&amp;[a-zA-Z0-9=%_-]+)*)\\)");
+            Pattern.compile("\\[([^\\]\\n]+)]\\((/(?!/)[a-zA-Z0-9/?=%_+-]+(?:&amp;[a-zA-Z0-9=%_+-]+)*)\\)");
     private static final char[] ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789".toCharArray();
 
     private final JdbcClient jdbc;
@@ -85,68 +91,137 @@ public class ShareController {
     record Source(int number, String title, String url, String type) {}
 
     @PostMapping("/api/share")
-    public ResponseEntity<?> share(@RequestBody ShareRequest request, HttpServletRequest http) {
-        if (request.conversationId() == null || request.messageId() == null) {
+    public ResponseEntity<?> share(@RequestBody(required = false) ShareRequest request, HttpServletRequest http) {
+        if ("cross-site".equalsIgnoreCase(http.getHeader("Sec-Fetch-Site"))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        if (request == null || request.conversationId() == null || request.messageId() == null) {
             return ResponseEntity.badRequest().build();
         }
         // Ya compartida: el mismo enlace (sin gastar el límite). También aquí hace falta el id secreto de la
         // conversación: los ids de los mensajes son correlativos y, sin comprobarlo, cualquiera podría ir probándolos
         // y sacar el enlace de las respuestas que otros compartieron.
-        Optional<String> existing = jdbc.sql("""
-                SELECT s.id FROM shared_answers s
-                JOIN chat_messages m ON m.id = s.message_id
-                WHERE s.message_id = :m AND m.conversation_id = :c AND m.role = 'assistant'
-                """).param("m", request.messageId()).param("c", request.conversationId()).query(String.class).optional();
+        Optional<String> existing = findExistingShare(request.messageId(), request.conversationId());
         if (existing.isPresent()) {
             return ResponseEntity.ok(new ShareResponse("/r/" + existing.get()));
         }
         if (!limiter.tryAcquire(clientInfo.ip(http))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
-        Optional<String> answer = jdbc.sql("""
-                SELECT content FROM chat_messages
+        List<Map<String, Object>> answerRows = jdbc.sql("""
+                SELECT content, cited_chunks FROM chat_messages
                 WHERE id = :m AND conversation_id = :c AND role = 'assistant'
-                """).param("m", request.messageId()).param("c", request.conversationId()).query(String.class).optional();
+                """).param("m", request.messageId()).param("c", request.conversationId()).query().listOfRows();
         Optional<String> question = jdbc.sql("""
                 SELECT content FROM chat_messages
                 WHERE conversation_id = :c AND role = 'user' AND id < :m
                 ORDER BY id DESC LIMIT 1
                 """).param("m", request.messageId()).param("c", request.conversationId()).query(String.class).optional();
-        if (answer.isEmpty() || question.isEmpty()) {
+        if (answerRows.isEmpty() || question.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
-        // Fuentes: solo las citadas en la respuesta y solo si existen en nuestra tabla de documentos.
-        List<Source> sources = new ArrayList<>();
-        Set<Integer> cited = new HashSet<>();
-        CITATION.matcher(answer.get()).results().forEach(m -> cited.add(Integer.parseInt(m.group(1))));
-        for (SourceRef ref : request.sources() == null ? List.<SourceRef>of() : request.sources()) {
-            if (ref == null || ref.url() == null || !cited.contains(ref.number())) continue;
-            jdbc.sql("SELECT title, source_type FROM documents WHERE url = :url LIMIT 1")
-                    .param("url", ref.url()).query().listOfRows().stream().findFirst()
-                    .ifPresent(row -> sources.add(new Source(ref.number(), (String) row.get("title"), ref.url(),
-                            (String) row.get("source_type"))));
-        }
+        String answerText = (String) answerRows.getFirst().get("content");
+        String citedChunks = (String) answerRows.getFirst().get("cited_chunks");
+        List<Source> sources = resolveSources(answerText, citedChunks, request.sources());
 
         String id = newId();
-        jdbc.sql("""
+        int inserted = jdbc.sql("""
                 INSERT INTO shared_answers (id, message_id, question, answer, sources, lang)
                 VALUES (:id, :m, :q, :a, CAST(:s AS jsonb), :lang)
+                ON CONFLICT (message_id) DO NOTHING
                 """)
                 .param("id", id).param("m", request.messageId())
                 .param("lang", "en".equals(request.lang()) ? "en" : "es")   // solo dos valores posibles
-                .param("q", withoutQuote(question.get())).param("a", answer.get())
+                .param("q", withoutQuote(question.get())).param("a", answerText)
                 .param("s", json.writeValueAsString(sources))
                 .update();
+        if (inserted == 0) {
+            id = findExistingShare(request.messageId(), request.conversationId()).orElse(id);
+        }
         return ResponseEntity.ok(new ShareResponse("/r/" + id));
     }
 
+    private Optional<String> findExistingShare(Long messageId, UUID conversationId) {
+        return jdbc.sql("""
+                SELECT s.id FROM shared_answers s
+                JOIN chat_messages m ON m.id = s.message_id
+                WHERE s.message_id = :m AND m.conversation_id = :c AND m.role = 'assistant'
+                """).param("m", messageId).param("c", conversationId).query(String.class).optional();
+    }
+
+    private List<Source> resolveSources(String answerText, String citedChunks, List<SourceRef> clientSources) {
+        Set<Integer> cited = new HashSet<>();
+        Matcher m = CITATION.matcher(answerText);
+        while (m.find()) {
+            cited.add(Integer.parseInt(m.group(1)));
+        }
+        List<Source> sources = new ArrayList<>();
+        if (citedChunks != null && !citedChunks.isBlank()) {
+            Map<Integer, Long> decoded = ConversationRepository.decodeCited(citedChunks);
+            List<Long> chunkIds = decoded.entrySet().stream()
+                    .filter(e -> cited.contains(e.getKey()))
+                    .map(Map.Entry::getValue)
+                    .distinct()
+                    .toList();
+            if (!chunkIds.isEmpty()) {
+                Map<Long, Map<String, Object>> byChunk = new HashMap<>();
+                jdbc.sql("""
+                        SELECT c.id AS chunk_id, d.title, d.url, d.source_type
+                        FROM chunks c JOIN documents d ON d.id = c.document_id
+                        WHERE c.id IN (:ids)
+                        """).param("ids", chunkIds).query().listOfRows()
+                        .forEach(row -> byChunk.put(((Number) row.get("chunk_id")).longValue(), row));
+                for (Map.Entry<Integer, Long> entry : decoded.entrySet()) {
+                    if (!cited.contains(entry.getKey())) continue;
+                    Map<String, Object> doc = byChunk.get(entry.getValue());
+                    if (doc != null) {
+                        sources.add(new Source(entry.getKey(), (String) doc.get("title"),
+                                (String) doc.get("url"), (String) doc.get("source_type")));
+                    }
+                }
+            }
+            return sources;
+        }
+        // Compatibilidad con mensajes antiguos sin cited_chunks: deduplicado y en una sola consulta.
+        if (clientSources == null || clientSources.isEmpty() || cited.isEmpty()) {
+            return sources;
+        }
+        Map<Integer, String> urlByNumber = new LinkedHashMap<>();
+        int cap = Math.min(cited.size(), 30);
+        for (SourceRef ref : clientSources) {
+            if (urlByNumber.size() >= cap) break;
+            if (ref != null && ref.url() != null && cited.contains(ref.number())) {
+                urlByNumber.putIfAbsent(ref.number(), ref.url());
+            }
+        }
+        if (urlByNumber.isEmpty()) {
+            return sources;
+        }
+        Map<String, Map<String, Object>> byUrl = new HashMap<>();
+        jdbc.sql("SELECT url, title, source_type FROM documents WHERE url IN (:urls)")
+                .param("urls", urlByNumber.values().stream().distinct().toList())
+                .query().listOfRows()
+                .forEach(row -> byUrl.putIfAbsent((String) row.get("url"), row));
+        for (Map.Entry<Integer, String> entry : urlByNumber.entrySet()) {
+            Map<String, Object> doc = byUrl.get(entry.getValue());
+            if (doc != null) {
+                sources.add(new Source(entry.getKey(), (String) doc.get("title"), entry.getValue(),
+                        (String) doc.get("source_type")));
+            }
+        }
+        return sources;
+    }
+
     @GetMapping("/r/{id:[a-zA-Z0-9]{10}}")
-    public ResponseEntity<String> page(@PathVariable String id) {
-        List<Map<String, Object>> rows = jdbc.sql("""
-                UPDATE shared_answers SET views = views + 1 WHERE id = :id
-                RETURNING question, answer, sources::text AS sources, lang
-                """).param("id", id).query().listOfRows();
+    public ResponseEntity<String> page(@PathVariable String id, HttpServletRequest http) {
+        String sql = "HEAD".equalsIgnoreCase(http.getMethod())
+                ? "SELECT question, answer, sources::text AS sources, lang FROM shared_answers WHERE id = :id"
+                : """
+                  UPDATE shared_answers SET views = views + 1 WHERE id = :id
+                  RETURNING question, answer, sources::text AS sources, lang
+                  """;
+        List<Map<String, Object>> rows = jdbc.sql(sql).param("id", id).query().listOfRows();
         if (rows.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).contentType(MediaType.TEXT_HTML)
                     .body(document("Respuesta no encontrada", "", SITE + "/r/" + id,
@@ -235,8 +310,8 @@ public class ShareController {
         // que hace que el último párrafo también se cierre.
         for (String raw : (text + "\n ").split("\n")) {
             String line = raw.strip();
-            Matcher ol = Pattern.compile("^\\d+[.)]\\s+(.*)$").matcher(line);
-            Matcher ul = Pattern.compile("^[-*•]\\s+(.*)$").matcher(line);
+            Matcher ol = ORDERED_LIST.matcher(line);
+            Matcher ul = UNORDERED_LIST.matcher(line);
             String item = ol.matches() ? ol.group(1) : ul.matches() ? ul.group(1) : null;
             String type = ol.matches() ? "ol" : ul.matches() ? "ul" : null;
             if (line.isEmpty() || item != null) {

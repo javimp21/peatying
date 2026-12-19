@@ -40,6 +40,8 @@ class ShareControllerTest {
     void rendersInternalLinks() {
         assertThat(ShareController.markdown("Mira la [guía de productos](/productos?cat=quesos&super=Dia).", sources))
                 .contains("<a class=\"chat-link\" href=\"/productos?cat=quesos&amp;super=Dia\">guía de productos</a>");
+        assertThat(ShareController.markdown("Busca [queso](/productos?q=queso+fresco).", sources))
+                .contains("<a class=\"chat-link\" href=\"/productos?q=queso+fresco\">queso</a>");
     }
 
     @Test

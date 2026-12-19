@@ -5,123 +5,188 @@ const PAGE_SIZE = 48;
 const MAX_STORES_ON_CARD = 2;
 const EN = document.documentElement.lang === "en";
 const BASE_PATH = EN ? "/en/products" : "/productos";
-const CAT_EN = {"natas-mantequilla": "Cream & butter", "leche-yogur": "Yogurt, kefir, shakes & lactose-free", "quesos": "Cheeses", "helados": "Ice cream & sorbets", "conservas-mar": "Canned fish & seafood", "jamon-embutidos": "Ham & cured meats", "carnes": "Organic & sulfite-free meats", "zumos": "Juices", "refrescos": "Soft drinks", "chocolate-miel-mermeladas": "Chocolate, honey & jams", "galletas-dulces": "Biscuits, sweets & snacks", "congelados": "Frozen foods", "platos-preparados": "Ready meals", "gazpachos-caldos": "Gazpachos, broths & sides", "salsas": "Sauces", "pan-tortillas": "Bread & tortillas", "despensa-amazon": "Pantry & supplements (Amazon)", "libros": "Books"};
-const CAT_DISCARD_EN = {"natas-mantequilla": "We exclude creams with carrageenan (E-407), gums, emulsifiers or starches, and any margarine or vegetable-oil blend.", "leche-yogur": "Plain milk is just milk almost anywhere; here we list yogurts, kefirs, shakes and lactose-free milks without gums, carrageenan (E-407), phosphates, sweeteners or modified starch (we exclude plant drinks and most commercial shakes).", "quesos": "We exclude cheeses with preservatives (sorbate E-202, natamycin, nitrates, lysozyme), anti-caking agents (starch/cellulose), melting salts (phosphates), gums or vegetable oils.", "helados": "We exclude ice creams with gums (guar, locust bean, xanthan, carrageenan), E-471, palm oil or seed oils. As a practical exception, \"Acceptable\" includes a classic flavour with soy lecithin at the end.", "conservas-mar": "Low in PUFA (fresh, frozen or canned): lean white fish (hake, cod, monkfish, sea bass, sea bream, sole) and shellfish/molluscs (oysters, mussels, clams, cockles, shrimp, octopus, squid). High in PUFA (limit heavily): fatty blue fish (salmon, sardines, mackerel, anchovies, herring). In cans: choose in brine/water or olive oil (drained), excluding sunflower, soy or unspecified vegetable oil, sauces with gums, MSG (E-621) or EDTA.", "jamon-embutidos": "Lower PUFA: cured beef (cecina) is the lowest; for pork, favour acorn-fed jamón (de bellota) or mangalica, and trim excess fat on conventional white pork. On the label: just meat and salt (plus natural spices); we exclude nitrites/nitrates (E-250, E-251, E-252), phosphates, carrageenan (E-407), dextrose/sugar, soy, starches and smoke flavourings.", "carnes": "Low in PUFA (favour): ruminants (beef, lamb and goat), ideally grass-fed, collagen-rich cuts (shank, cheek, oxtail, ossobuco, soup bones) and weekly liver. High in PUFA (limit or pick lean): pork, chicken, turkey and duck. On the label: any plain fresh cut works; here we list organic meats and burgers/mince without sulfites (E-221), avoiding \"burger meat\", marinades and roasts with sunflower oil, phosphates or nitrites.", "zumos": "For orange juice any 100 % freshly squeezed one will do, so we show one per chain and make room for mandarin, apple, grape, pear, pineapple and grapefruit. We exclude nectars with sugar or sweeteners, gums, preservatives and iron or oil enrichments.", "refrescos": "We exclude soft drinks with artificial sweeteners, glucose-fructose syrup, gums and preservatives such as benzoate or sorbate.", "chocolate-miel-mermeladas": "We exclude chocolates with palm or seed oils, soy lecithin, artificial flavours and jams with glucose-fructose syrup, gums or preservatives.", "galletas-dulces": "We exclude baked goods, biscuits and fried snacks with palm, sunflower (including high oleic) or rapeseed oil, glucose-fructose syrup, soy flour, emulsifiers (E-471/472/481), gums or preservatives. We favour pure-butter biscuits and snacks fried only in virgin olive oil.", "congelados": "Favour lean white fish, fruit and vegetables with no added ingredients. We exclude pre-fried or breaded frozen foods (almost all fries and croquettes use sunflower or rapeseed oil), sauces with gums or modified starch, phosphates (E-450/451/452) or sulfites (E-223) in fish and seafood, and preservatives.", "platos-preparados": "We exclude ready meals with sunflower, rapeseed or palm oil, modified starches, gums, glutamate (E-621), yeast extract, nitrites, preservatives, seaweed or fatty pork cuts with legumes.", "gazpachos-caldos": "We exclude gazpachos, salmorejos, broths and sides with sunflower, rapeseed or palm oil, yeast extract, glutamate (E-621), modified starches, gums or preservatives.", "salsas": "We exclude sauces with seed oils, modified starches, gums, added sugars or flavour enhancers.", "pan-tortillas": "We exclude tortillas, wraps, pizza doughs, pita breads and flatbreads with sunflower, rapeseed or palm oil, gums (guar, xanthan, cellulose), preservatives (E-202, E-282) or soy lecithin. In this very industrial category we include an \"Acceptable\" option without seed oils or preservatives.", "despensa-amazon": "", "libros": ""};
-const CAT_GUIDE = {"carnes": {"es": {"title": "Guía para comprar carne", "items": [["Bajas en PUFA (priorizar):", "rumiantes —ternera/vacuno, cordero y cabra— porque su rumen satura la grasa del pienso (mejor aún de pasto). Ideales los cortes ricos en colágeno (morcillo, carrillada, rabo, ossobuco, huesos de caldo) y una ración semanal de hígado."], ["Altas en PUFA (limitar o elegir magro):", "cerdo, pollo, pavo y pato; acumulan en su grasa los aceites de maíz y soja del pienso. Si los comes, mejor cortes magros (pechuga sin piel, lomo o solomillo)."], ["En etiqueta:", "cualquier corte fresco sin ingredientes sirve; aquí listamos carnes ecológicas y picadas/hamburguesas sin sulfitos (E-221), evitando «burger meat», marinados y asados con aceite de girasol, fosfatos o nitritos."]]}, "en": {"title": "How to buy meat", "items": [["Low in PUFA (favour):", "ruminants —beef, lamb and goat— as their rumen saturates feed fats (grass-fed is even better). Great picks are collagen-rich cuts (shank, cheek, oxtail, ossobuco, soup bones) plus a weekly serving of liver."], ["High in PUFA (limit or pick lean):", "pork, chicken, turkey and duck accumulate corn and soy oils from feed in their fat; stick to lean cuts (skinless breast, tenderloin/loin)."], ["On the label:", "any plain fresh cut works; here we list organic meats and burgers/mince without sulfites (E-221), avoiding \"burger meat\", marinades and pre-cooked roasts with seed oils, phosphates or nitrites."]]}}, "jamon-embutidos": {"es": {"title": "Guía para comprar jamón y embutidos", "items": [["Menos PUFA:", "la cecina de vacuno es la opción más baja. En cerdo, prioriza jamón de bellota o mangalica; si es cerdo blanco intensivo, mejor retirar el exceso de tocino."], ["En etiqueta:", "solo carne y sal (y especias naturales). Descartamos nitritos/nitratos (E-250, E-251, E-252), fosfatos, carragenanos (E-407), dextrosa/azúcar, soja, almidones y aromas de humo."]]}, "en": {"title": "How to buy ham & cured meats", "items": [["Lower PUFA:", "cured beef (cecina) is the lowest-PUFA choice. For pork, favour acorn-fed jamón (de bellota) or mangalica, and trim excess fat on conventional white pork."], ["On the label:", "just meat and salt (plus natural spices). We exclude nitrites/nitrates (E-250, E-251, E-252), phosphates, carrageenan (E-407), dextrose/sugar, soy, starches and smoke flavourings."]]}}, "conservas-mar": {"es": {"title": "Guía para comprar pescado y marisco", "items": [["Bajos en PUFA (también en fresco o congelado):", "pescado blanco magro (merluza, bacalao, rape, lubina, dorada, lenguado) y marisco/moluscos (ostras, mejillones, almejas, berberechos, gambas, pulpo, calamar), ricos en selenio, yodo, zinc y cobre."], ["Altos en PUFA (limitar mucho):", "pescado azul graso (salmón, sardinas, caballa, boquerón/anchoa, arenque), porque sus omega-3 se oxidan con mucha facilidad."], ["En lata:", "elige al natural o en aceite de oliva (escurrido) y evita aceite de girasol, soja o vegetal sin especificar, salsas con gomas, glutamato (E-621) o EDTA."]]}, "en": {"title": "How to buy fish & seafood", "items": [["Low in PUFA (fresh, frozen or canned):", "lean white fish (hake, cod, monkfish, sea bass, sea bream, sole) and shellfish (oysters, mussels, clams, cockles, shrimp, octopus, squid), rich in selenium, iodine, zinc and copper."], ["High in PUFA (limit heavily):", "fatty blue fish (salmon, sardines, mackerel, anchovies, herring), as their omega-3 fats oxidise very easily."], ["In cans:", "choose in brine/water or olive oil (drained), avoiding sunflower, soy or unspecified vegetable oil, sauces with gums, MSG (E-621) or EDTA."]]}}};
-const EN_TEXT = new Map(Object.entries({
-  "Limpio": "Clean", "Con matiz": "Minor caveat", "Aceptable": "Acceptable", "Matiz:": "Caveat:", "A tener en cuenta:": "Acceptable:",
-  "Ver en tienda ↗": "View in store ↗", "Ver en la tienda ↗": "View in store ↗", "Selección propia": "Our selection",
-  "Guardar": "Save", "Guardado": "Saved", "Quitar de mi lista": "Remove from my list", "Guardar en mi lista": "Save to my list",
-  "¿Por qué? →": "Why? →", "Avisar de un cambio": "Report a change", "Sigue igual": "Still the same", "Confirmado ✓": "Confirmed ✓",
-  "Por qué está aquí": "Why it's here", "Ingredientes": "Ingredients", "Sobre el libro": "About the book",
-  "Elige un país o escribe el tuyo.": "Pick a country or type yours.", "Enviando…": "Sending…",
-  "Ya registramos un voto desde tu conexión hoy.": "We already counted a vote from your connection today.",
-  "No se ha podido enviar. Inténtalo de nuevo.": "Could not send. Please try again.",
-  "Producto y marca *": "Product and brand *", "Producto *": "Product *", "Nombre del producto en la guía": "Product name in the guide",
-  "Ej.: Queso fresco batido, Hacendado": "e.g. Greek yogurt, Hacendado",
-  "Qué lleva en la etiqueta o por qué crees que encaja": "What the label says or why you think it fits",
-  "¿Otro supermercado? Escríbelo": "Another supermarket? Type it", "Ej.: Bonpreu, Caprabo, Gadis, Froiz, Hipercor…": "e.g. Bonpreu, Caprabo, Gadis, Froiz, Hipercor…",
-  "Zona o comentario (opcional)": "Area or comment (optional)", "Dónde lo usas o qué te gustaría encontrar": "Where you shop or what you would like to find",
-  "Detalle (opcional)": "Detail (optional)", "Detalle opcional (ej. ahora lleva aceite de girasol)": "Optional detail (e.g. now contains sunflower oil)",
-  "Ingredientes o nota (opcional)": "Ingredients or note (optional)",
-  "Enviar propuesta": "Send suggestion", "Pedir supermercado": "Request supermarket", "Enviar aviso": "Send report",
-  "Añadir enlace, ingredientes o contacto (opcional)": "Add link, ingredients or contact (optional)",
-  "Añadir zona, comentario o contacto (opcional)": "Add area, comment or contact (optional)", "Añadir contacto (opcional)": "Add contact (optional)",
-  "Escribe el supermercado.": "Type the supermarket.", "Escribe el producto y la marca.": "Type the product and brand.",
-  "Elige un motivo o cuéntame qué pasa con el producto.": "Pick a reason or tell me what is wrong with the product.",
-  "El enlace debe empezar por https://": "The link must start with https://",
-  "Has enviado varias propuestas seguidas. Prueba de nuevo dentro de un rato.": "You have sent several suggestions in a row. Try again in a while.",
-  "¡Gracias! He recibido tu aviso y lo revisaré.": "Thanks! I got your report and will review it.",
-  "¡Gracias! He recibido tu propuesta y la revisaré.": "Thanks! I got your suggestion and will review it.",
-  "Apunta al código de barras…": "Point the camera at the barcode…",
-  "No se pudo abrir la cámara. Puedes escribir el código de barras abajo.": "Couldn't open the camera. You can type the barcode below.",
-  "Ese código no parece un EAN (8 a 14 dígitos).": "That doesn't look like a barcode (8 to 14 digits).",
-  "Escribe el código (8–14 dígitos) o apunta la cámara.": "Type the barcode (8–14 digits) or point the camera.",
-  "No pasa el filtro": "Flagged ingredients found", "Pinta bien · no está aún en la guía": "No major red flags found · not in the guide yet",
-  "Código encontrado, pero sin ingredientes registrados.": "Barcode found, but no ingredient list available.",
-  "Escanear otro": "Scan another", "¿Cambió la etiqueta? Proponer": "Label changed? Suggest", "Proponer para la guía →": "Suggest this product →",
-  "Proponerlo a mano →": "Suggest it manually →",
-  "Has consultado muchos códigos seguidos. Prueba dentro de un rato o proponlo a mano.": "You have checked many barcodes in a row. Try again in a while or suggest it manually.",
-  "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.": "Could not check the barcode right now. Try again or suggest it manually.",
-  "Aceite de semillas o palma": "Seed oil or palm oil", "Carragenanos o gomas espesantes": "Carrageenan or thickening gums",
-  "Emulgentes industriales (E-471/472/481 o lecitina de soja)": "Industrial emulsifiers (E-471/472/481 or soy lecithin)",
-  "Edulcorantes artificiales o jarabe glucosa-fructosa": "Artificial sweeteners or high-fructose corn syrup",
-  "Conservantes, nitritos, fosfatos o glutamato": "Preservatives, nitrites, phosphates or MSG", "Almidón modificado o hierro añadido": "Modified starch or added iron",
-  "Copiar lista": "Copy list", "Copiada ✓": "Copied ✓", "Compartir enlace": "Share link", "Enlace copiado ✓": "Link copied ✓", "Vaciar": "Clear",
-  "¿Seguro? Pulsa otra vez": "Sure? Click again", "No se pudo copiar": "Couldn't copy", "Añadir a mi lista": "Add to my list", "Ver toda la guía": "See the whole guide",
-  "Aún no has guardado productos. Pulsa el marcador en cualquier ficha para montar tu lista de la compra.": "You have not saved any products yet. Tap the bookmark on any item to build your shopping list.",
-  "Ningún producto coincide con estos filtros. Prueba a quitar alguno.": "No product matches these filters. Try removing one.",
-  "No se ha podido cargar el catálogo. Recarga la página en un momento.": "Could not load the catalog. Reload the page in a moment.",
-  "Enlace de afiliado de Amazon.": "Amazon affiliate link.", "Todos los productos": "All products", "Todas": "All", "Cerrar": "Close",
-  "Proponer producto": "Suggest product", "+ Proponer producto": "+ Suggest product", "Retirar o corregir": "Remove or fix",
-  "Todavía no está en la guía.": "It's not in the guide yet.", "Escanear código": "Scan barcode",
-  "¿Echas en falta algún producto aquí?": "Missing a product here?",
-  "No se pudo leer esa imagen. Usa JPG, PNG o WebP.": "Couldn't read that image. Use JPG, PNG or WebP.", "Máximo 2 fotos.": "Up to 2 photos.",
-  "Quitar foto": "Remove photo",
-}));
-const EN_AGE = (s) => s.replace(/^hoy$/, "today").replace(/^hace 1 día$/, "1 day ago").replace(/^hace (\d+) días$/, "$1 days ago")
-  .replace(/^hace 1 mes$/, "1 month ago").replace(/^hace (\d+) meses$/, "$1 months ago").replace(/^hace 1 año$/, "1 year ago").replace(/^hace (\d+) años$/, "$1 years ago");
-const EN_RULES = [
-  [/^Ver en (.+) ↗$/, (m) => `View on ${m[1]} ↗`],
-  [/^Revisado (.+)$/, (m) => `Reviewed ${EN_AGE(m[1])}`],
-  [/^Fuente: (.+?)(?: · Revisado (.+?) \((.+)\))?$/, (m) => `Source: ${m[1].replace("Selección propia", "Our selection").replace("(verificado)", "(verified)")}${m[2] ? ` · Reviewed ${EN_AGE(m[2])} (${m[3]})` : ""}`],
-  [/^País pedido: (.+) ✓$/, (m) => `Country requested: ${m[1]} ✓`],
-  [/^Buscando código (\d+)…$/, (m) => `Checking barcode ${m[1]}…`],
-  [/^Código (\d+)$/, (m) => `Barcode ${m[1]}`],
-  [/^No encontramos los ingredientes de este código \((\d+)\) en Open Food Facts\.$/, (m) => `Not found: no ingredients for this barcode (${m[1]}) in Open Food Facts.`],
-  [/^Hemos identificado «(.+?)»(?: \((.+?)\))?, pero no tenemos sus ingredientes\. Hazle una foto a la etiqueta para proponerlo\.$/, (m) => `We identified “${m[1]}”${m[2] ? ` (${m[2]})` : ""}, but we don't have its ingredients yet. Take a photo of the label to suggest it.`],
-  [/^Mi lista \((\d+) (?:guardado|guardados)\)$/, (m) => `My list (${m[1]} saved)`],
-  [/^Lista compartida \((\d+) (?:producto|productos)\)$/, (m) => `Shared list (${m[1]} ${m[1] === "1" ? "product" : "products"})`],
-  [/^(\d+) productos?$/, (m) => `${m[1]} ${m[1] === "1" ? "product" : "products"}`],
-  [/^Mostrar más \(quedan (\d+)\)$/, (m) => `Show more (${m[1]} left)`],
-  [/^(?:\+ )?Proponer «(.+)»$/, (m) => `Suggest “${m[1]}”`],
-];
+const CAT_GUIDE = {
+  "carnes": {
+    "es": {"title": "Guía para comprar carne", "items": [["Bajas en PUFA (priorizar):", "rumiantes —ternera/vacuno, cordero y cabra— porque su rumen satura la grasa del pienso (mejor aún de pasto). Ideales los cortes ricos en colágeno (morcillo, carrillada, rabo, ossobuco, huesos de caldo) y una ración semanal de hígado."], ["Altas en PUFA (limitar o elegir magro):", "cerdo, pollo, pavo y pato; acumulan en su grasa los aceites de maíz y soja del pienso. Si los comes, mejor cortes magros (pechuga sin piel, lomo o solomillo)."], ["En etiqueta:", "cualquier corte fresco sin ingredientes sirve; aquí listamos carnes ecológicas y picadas/hamburguesas sin sulfitos (E-221), evitando «burger meat», marinados y asados con aceite de girasol, fosfatos o nitritos."]]},
+    "en": {"title": "How to buy meat", "items": [["Low in PUFA (favor):", "ruminants —beef, lamb and goat— because their rumen saturates feed fats (grass-fed is even better). Great picks are collagen-rich cuts (shank, cheek, oxtail, ossobuco, soup bones) plus a weekly serving of liver."], ["High in PUFA (limit or pick lean):", "pork, chicken, turkey and duck accumulate corn and soy oils from feed in their fat; stick to lean cuts (skinless breast, tenderloin/loin)."], ["On the label:", "any plain fresh cut works; here we list organic meats and ground beef/burgers without sulfites, marinades, seed oils, phosphates or nitrites."]]},
+  },
+  "jamon-embutidos": {
+    "es": {"title": "Guía para comprar jamón y embutidos", "items": [["Menos PUFA:", "la cecina de vacuno es la opción más baja. En cerdo, prioriza jamón de bellota o mangalica; si es cerdo blanco intensivo, mejor retirar el exceso de tocino."], ["En etiqueta:", "solo carne y sal (y especias naturales). Descartamos nitritos/nitratos (E-250, E-251, E-252), fosfatos, carragenanos (E-407), dextrosa/azúcar, soja, almidones y aromas de humo."]]},
+    "en": {"title": "How to buy ham & cured meats", "items": [["Lower PUFA:", "cured beef (bresaola/cecina) is the lowest-PUFA choice. For pork, favor pasture-raised or acorn-fed cured ham, and trim excess fat on conventional pork."], ["On the label:", "just meat and salt (plus natural spices). We exclude nitrites/nitrates, phosphates, carrageenan, dextrose/sugar, soy, starches and smoke flavorings."]]},
+  },
+  "conservas-mar": {
+    "es": {"title": "Guía para comprar pescado y marisco", "items": [["Bajos en PUFA (también en fresco o congelado):", "pescado blanco magro (merluza, bacalao, rape, lubina, dorada, lenguado) y marisco/moluscos (ostras, mejillones, almejas, berberechos, gambas, pulpo, calamar), ricos en selenio, yodo, zinc y cobre."], ["Altos en PUFA (limitar mucho):", "pescado azul graso (salmón, sardinas, caballa, boquerón/anchoa, arenque), porque sus omega-3 se oxidan con mucha facilidad."], ["En lata:", "elige al natural o en aceite de oliva (escurrido) y evita aceite de girasol, soja o vegetal sin especificar, salsas con gomas, glutamato (E-621) o EDTA."]]},
+    "en": {"title": "How to buy fish & seafood", "items": [["Low in PUFA (fresh, frozen or canned):", "lean white fish (cod, haddock, pollock, flounder, sole) and shellfish (oysters, mussels, clams, shrimp, octopus, squid), rich in selenium, iodine, zinc and copper."], ["High in PUFA (limit heavily):", "fatty cold-water fish (salmon, sardines, mackerel, anchovies, herring), as their omega-3 fats oxidize very easily."], ["In cans:", "choose packed in water/brine or olive oil (drained), avoiding soybean, sunflower or unspecified vegetable oil, gums, MSG or EDTA."]]},
+  },
+  "leche-yogur": {
+    "es": {"title": "Guía para comprar leche y yogur", "items": [["Lácteos limpios:", "leche, nata y fermentos lácticos sin gomas, carragenanos, almidones ni vitaminas A/D añadidas con aceites vegetales."], ["En yogur y kéfir:", "el natural entero o desnatado suele bastar; en versiones «0%» o «proteína» vigila espesantes como pectina modificada, almidón o edulcorantes."]]},
+    "en": {"title": "How to buy milk & yogurt", "items": [["Clean dairy:", "milk, cream and live cultures without gums (guar, xanthan, locust bean), carrageenan, starches or seed-oil vitamin carriers."], ["In yogurt & kefir:", "check labels on low-fat or strained varieties for added thickeners, natural flavors or gums."]]},
+  },
+};
 
-function tr(text) {
-  if (!EN || !text) return text;
-  const trimmed = text.trim();
-  if (!trimmed) return text;
-  let out = EN_TEXT.get(trimmed);
-  if (out === undefined) {
-    for (const [rule, fn] of EN_RULES) {
-      const m = rule.exec(trimmed);
-      if (m) { out = fn(m); break; }
-    }
-  }
-  return out === undefined ? text : text.replace(trimmed, out);
-}
-
-function translateTree(root) {
-  if (root.nodeType === Node.TEXT_NODE) {
-    const next = tr(root.nodeValue);
-    if (next !== root.nodeValue) root.nodeValue = next;
-    return;
-  }
-  if (root.nodeType !== Node.ELEMENT_NODE) return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const next = tr(node.nodeValue);
-    if (next !== node.nodeValue) node.nodeValue = next;
-  }
-  for (const target of [root, ...root.querySelectorAll("[placeholder],[aria-label],[title]")]) {
-    for (const name of ["placeholder", "aria-label", "title"]) {
-      const value = target.getAttribute && target.getAttribute(name);
-      if (value && tr(value) !== value) target.setAttribute(name, tr(value));
-    }
-  }
-}
-
-if (EN) {
-  new MutationObserver((records) => {
-    for (const record of records) {
-      if (record.type === "childList") record.addedNodes.forEach(translateTree);
-      else translateTree(record.target);
-    }
-  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
-}
+const T = EN ? {
+  clean: "Clean", caveat: "Minor caveat", acceptable: "Acceptable",
+  save: "Save", saved: "Saved", saveAdd: "Save to my list", saveRemove: "Remove from my list",
+  checkItem: "Mark as in cart", uncheckItem: "Unmark as in cart", uncheckAll: "Uncheck all",
+  whyLink: "Why? →", reportChange: "Report a change", stillSame: "Still the same", confirmed: "Confirmed ✓",
+  whyHere: "Why it's here", ingredients: "Ingredients", aboutBook: "About the book", variants: "Variants",
+  noPhoto: "No photo", viewAmazon: "View on Amazon ↗", viewStore: "View in store ↗", openPrices: "View on Open Prices ↗",
+  affNote: "Amazon affiliate link.", seen: "seen", receipt: "receipt", shelfLabel: "shelf label", stockUnknown: "Current stock unknown.",
+  allProducts: "All products", allCats: "All", showMore: (n) => `Show more (${n} left)`,
+  countProducts: (n) => `${n} ${n === 1 ? "product" : "products"}`,
+  myListTitle: (n) => `My list (${n} saved)`, sharedListTitle: (n) => `Shared list (${n} ${n === 1 ? "product" : "products"})`,
+  copyList: "Copy list", copied: "Copied ✓", shareLink: "Share link", linkCopied: "Link copied ✓", copyFail: "Couldn't copy",
+  clear: "Clear", clearConfirm: "Sure? Click again", addToMyList: "Add to my list", seeWholeGuide: "See the whole guide",
+  listEmpty: "You have not saved any products yet. Tap the bookmark on any item to build your shopping list.",
+  notInGuideYet: "It's not in the guide yet.", noMatches: "No product matches these filters. Try removing one.",
+  catalogError: "Could not load the catalog. Reload the page in a moment.",
+  missingHere: "Missing a product here?", suggestProduct: "Suggest product", suggestMissing: (q) => `Suggest “${q}”`, scanBarcode: "Scan barcode",
+  countryPickPrompt: "Pick a country or type yours.", sending: "Sending…",
+  countryVotedToday: "We already counted a vote from your connection today.",
+  quickVoteVotedToday: "✓ We already counted a vote from your connection today — thanks!",
+  sendFail: "Could not send. Please try again.",
+  countryRequested: (name) => `Country requested: ${name} ✓`,
+  voteThanksTitle: (name) => `✓ Vote counted for ${name} — thanks!`,
+  voteThanksSub: "The barcode scanner already works worldwide.",
+  supermarketsGroup: "Supermarkets", onlineGroup: "Online & brand direct", otherGroup: "Other",
+  suggestTitles: { add: "Suggest product", store: "Request supermarket", remove: "Remove or fix" },
+  suggestSummaries: { add: "Add link, ingredients or contact (optional)", store: "Add area, comment or contact (optional)", remove: "Add contact (optional)" },
+  suggestModes: {
+    add: { product: "Product and brand *", productHint: "e.g. Plain Greek yogurt, Chobani", store: true, url: true,
+      message: "Ingredients or note (optional)", messageHint: "What the label says or why you think it fits", send: "Send suggestion" },
+    store: { product: "Another supermarket? Type it", productHint: "e.g. WinCo Foods, Publix, Meijer…", store: false, url: false,
+      message: "Area or comment (optional)", messageHint: "Where you shop or what you would like to find", send: "Request supermarket" },
+    remove: { product: "Product *", productHint: "Product name in the guide", store: true, url: false,
+      message: "Detail (optional)", messageHint: "Optional detail (e.g. now contains sunflower oil)", send: "Send report" },
+  },
+  errStoreMissing: "Type the supermarket.", errProductMissing: "Type the product and brand.",
+  errRemoveMissing: "Pick a reason or tell me what is wrong with the product.",
+  errHttps: "The link must start with https://",
+  errSuggestTooMany: "You have sent several suggestions in a row. Try again in a while.",
+  okRemove: "Thanks! I got your report and will review it.", okAdd: "Thanks! I got your suggestion and will review it.",
+  photoRemove: "Remove photo", photoMax: "Up to 2 photos.", photoBad: "Couldn't read that image. Use JPG, PNG or WebP.",
+  scanTitle: "Scan barcode", scanResultTitle: "Peatying · Scan result", scanIngTitle: "Peatying · Ingredients",
+  scanPoint: "Point the camera at the barcode…",
+  scanNoCamera: "Couldn't open the camera. You can type the barcode below.",
+  scanBadCode: "That doesn't look like a barcode (8 to 14 digits).",
+  scanNeedCode: "Type the barcode (8–14 digits) or point the camera.",
+  scanChecking: (c) => `Checking barcode ${c}…`,
+  scanTooMany: "You have checked many barcodes in a row. Try again in a while or suggest it manually.",
+  scanError: "Could not check the barcode right now. Try again or suggest it manually.",
+  scanCouldNotCheck: "Could not check", scanNotEnough: "Not enough information",
+  scanEditCode: (c) => `Edit barcode ${c}`, scanProposeManual: "Suggest it manually →",
+  scanAvoidTitle: "Doesn't pass the filter", scanAvoidSub: "Flagged by Peatying:",
+  scanReviewedTitle: "No matches", scanReviewedSub: "No flagged ingredients in the text you checked. This is not a verified product.",
+  scanCleanTitle: "Looks good", scanCleanSub: "No flags in the available ingredients. Not yet reviewed for the guide.",
+  scanYourLabel: "Your label", scanCodeTitle: (c) => `Barcode ${c}`,
+  scanEditIng: "Edit ingredients", scanFullIng: "Full ingredient list",
+  scanChangedPropose: "Label changed? Suggest", scanProposeGuide: "Suggest this product →",
+  scanMissingIng: (n) => `No ingredients available for ${n}. Check the label instead.`,
+  scanLabelHeading: "Read ingredients", scanLabelDesc: "Frame the entire list in good light. The photo stays on your device.",
+  scanReadOff: "Read Open Food Facts photo", scanPhotoBtn: "Photograph ingredients", scanTypeBtn: "Type or paste ingredients",
+  scanPhotoAlt: "Ingredient photo", scanTextareaPh: "Type or paste the ingredient list",
+  scanCheckFull: "Check the full list", scanConfirmLabel: "The text matches the entire ingredient list.",
+  scanCheckBtn: "Check ingredients", scanRetryBtn: "Change photo or input",
+  scanPrivacy: "Your photo stays here. Only the reviewed text is sent to Peatying, without saving it.",
+  scanCheckingIng: "Checking…", scanCheckFail: "Could not check. Please try again later.",
+  scanLoadingReader: "Loading the reader on your device…", scanTimedOut: "Reader timed out. Enter the text manually.",
+  scanReading: (p) => `Reading… ${p}%`, scanMaxLen: "Keep only the ingredients (3,000 characters max).",
+  scanUnclear: "Unclear photo. Correct the text or retake it.", scanCorrect: "Correct any mistakes before checking.",
+  scanReadFail: "Couldn't read the photo. Try another or enter the text.",
+  scanAgain: "Scan another",
+  msgCodeLabel: "UPC/EAN:", msgIngLabel: "Ingredients:",
+  sourceText: (src, age, date) => `Source: ${src}${age && date ? ` · Reviewed ${age} (${date})` : ""}`,
+  reviewedCard: (age) => `Reviewed ${age}`,
+  listHeader: "My shopping list · peatying.com/en/products",
+  ageToday: "today", ageDays: (n) => n === 1 ? "1 day ago" : `${n} days ago`,
+  ageMonths: (n) => n === 1 ? "1 month ago" : `${n} months ago`, ageYears: (n) => n === 1 ? "1 year ago" : `${n} years ago`,
+} : {
+  clean: "Limpio", caveat: "Con matiz", acceptable: "Aceptable",
+  save: "Guardar", saved: "Guardado", saveAdd: "Guardar en mi lista", saveRemove: "Quitar de mi lista",
+  checkItem: "Marcar como cogido", uncheckItem: "Desmarcar", uncheckAll: "Desmarcar todo",
+  whyLink: "¿Por qué? →", reportChange: "Avisar de un cambio", stillSame: "Sigue igual", confirmed: "Confirmado ✓",
+  whyHere: "Por qué está aquí", ingredients: "Ingredientes", aboutBook: "Sobre el libro", variants: "Variantes",
+  noPhoto: "Sin foto", viewAmazon: "Ver en Amazon ↗", viewStore: "Ver en tienda ↗", openPrices: "Ver en Open Prices ↗",
+  affNote: "Enlace de afiliado de Amazon.", seen: "visto", receipt: "ticket", shelfLabel: "cartel", stockUnknown: "Stock actual desconocido.",
+  allProducts: "Todos los productos", allCats: "Todas", showMore: (n) => `Mostrar más (quedan ${n})`,
+  countProducts: (n) => n === 1 ? "1 producto" : `${n} productos`,
+  myListTitle: (n) => `Mi lista (${n} ${n === 1 ? "guardado" : "guardados"})`,
+  sharedListTitle: (n) => `Lista compartida (${n} ${n === 1 ? "producto" : "productos"})`,
+  copyList: "Copiar lista", copied: "Copiada ✓", shareLink: "Compartir enlace", linkCopied: "Enlace copiado ✓", copyFail: "No se pudo copiar",
+  clear: "Vaciar", clearConfirm: "¿Seguro? Pulsa otra vez", addToMyList: "Añadir a mi lista", seeWholeGuide: "Ver toda la guía",
+  listEmpty: "Aún no has guardado productos. Pulsa el marcador en cualquier ficha para montar tu lista de la compra.",
+  notInGuideYet: "Todavía no está en la guía.", noMatches: "Ningún producto coincide con estos filtros. Prueba a quitar alguno.",
+  catalogError: "No se ha podido cargar el catálogo. Recarga la página en un momento.",
+  missingHere: "¿Echas en falta algún producto aquí?", suggestProduct: "Proponer producto", suggestMissing: (q) => `Proponer «${q}»`, scanBarcode: "Escanear código",
+  countryPickPrompt: "Elige un país o escribe el tuyo.", sending: "Enviando…",
+  countryVotedToday: "Ya registramos un voto desde tu conexión hoy.",
+  quickVoteVotedToday: "✓ Ya registramos un voto desde tu conexión hoy.",
+  sendFail: "No se ha podido enviar. Inténtalo de nuevo.",
+  countryRequested: (name) => `País pedido: ${name} ✓`,
+  voteThanksTitle: (name) => `✓ Vote counted for ${name} — thanks!`,
+  voteThanksSub: "The barcode scanner already works worldwide.",
+  supermarketsGroup: "Supermercados", onlineGroup: "Online y marcas", otherGroup: "Otros",
+  suggestTitles: { add: "Proponer producto", store: "Pedir supermercado", remove: "Retirar o corregir" },
+  suggestSummaries: { add: "Añadir enlace, ingredientes o contacto (opcional)", store: "Añadir zona, comentario o contacto (opcional)", remove: "Añadir contacto (opcional)" },
+  suggestModes: {
+    add: { product: "Producto y marca *", productHint: "Ej.: Queso fresco batido, Hacendado", store: true, url: true,
+      message: "Ingredientes o nota (opcional)", messageHint: "Qué lleva en la etiqueta o por qué crees que encaja", send: "Enviar propuesta" },
+    store: { product: "¿Otro supermercado? Escríbelo", productHint: "Ej.: Bonpreu, Caprabo, Gadis, Froiz, Hipercor…", store: false, url: false,
+      message: "Zona o comentario (opcional)", messageHint: "Dónde lo usas o qué te gustaría encontrar", send: "Pedir supermercado" },
+    remove: { product: "Producto *", productHint: "Nombre del producto en la guía", store: true, url: false,
+      message: "Detalle (opcional)", messageHint: "Detalle opcional (ej. ahora lleva aceite de girasol)", send: "Enviar aviso" },
+  },
+  errStoreMissing: "Escribe el supermercado.", errProductMissing: "Escribe el producto y la marca.",
+  errRemoveMissing: "Elige un motivo o cuéntame qué pasa con el producto.",
+  errHttps: "El enlace debe empezar por https://",
+  errSuggestTooMany: "Has enviado varias propuestas seguidas. Prueba de nuevo dentro de un rato.",
+  okRemove: "¡Gracias! He recibido tu aviso y lo revisaré.", okAdd: "¡Gracias! He recibido tu propuesta y la revisaré.",
+  photoRemove: "Quitar foto", photoMax: "Máximo 2 fotos.", photoBad: "No se pudo leer esa imagen. Usa JPG, PNG o WebP.",
+  scanTitle: "Escanear código de barras", scanResultTitle: "Peatying · Resultado", scanIngTitle: "Peatying · Ingredientes",
+  scanPoint: "Apunta al código de barras…",
+  scanNoCamera: "No se pudo abrir la cámara. Puedes escribir el código de barras abajo.",
+  scanBadCode: "Ese código no parece un EAN (8 a 14 dígitos).",
+  scanNeedCode: "Escribe el código (8–14 dígitos) o apunta la cámara.",
+  scanChecking: (c) => `Buscando código ${c}…`,
+  scanTooMany: "Has consultado muchos códigos seguidos. Prueba dentro de un rato o proponlo a mano.",
+  scanError: "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.",
+  scanCouldNotCheck: "No se pudo comprobar", scanNotEnough: "Faltan datos",
+  scanEditCode: (c) => `Editar código ${c}`, scanProposeManual: "Proponerlo a mano →",
+  scanAvoidTitle: "No pasa el filtro", scanAvoidSub: "Peatying ha detectado:",
+  scanReviewedTitle: "Sin coincidencias", scanReviewedSub: "No hay alertas en el texto que has revisado. No es una ficha verificada.",
+  scanCleanTitle: "Pinta bien", scanCleanSub: "Sin alertas en los ingredientes disponibles. Aún no lo hemos revisado para la guía.",
+  scanYourLabel: "Tu etiqueta", scanCodeTitle: (c) => `Código ${c}`,
+  scanEditIng: "Editar ingredientes", scanFullIng: "Todos los ingredientes",
+  scanChangedPropose: "¿Cambió la etiqueta? Proponer", scanProposeGuide: "Proponer para la guía →",
+  scanMissingIng: (n) => `No tenemos los ingredientes de ${n}. Puedes comprobar la etiqueta.`,
+  scanLabelHeading: "Leer ingredientes", scanLabelDesc: "Encuadra toda la lista con buena luz. La foto se queda en tu dispositivo.",
+  scanReadOff: "Leer foto de Open Food Facts", scanPhotoBtn: "Fotografiar ingredientes", scanTypeBtn: "Escribir o pegar ingredientes",
+  scanPhotoAlt: "Foto de los ingredientes", scanTextareaPh: "Escribe o pega los ingredientes",
+  scanCheckFull: "Revisa la lista completa", scanConfirmLabel: "El texto coincide con todos los ingredientes de la etiqueta.",
+  scanCheckBtn: "Comprobar ingredientes", scanRetryBtn: "Cambiar foto o método",
+  scanPrivacy: "La foto se queda en tu dispositivo. Solo se envía el texto revisado a Peatying, sin guardarlo.",
+  scanCheckingIng: "Comprobando…", scanCheckFail: "No se ha podido comprobar. Prueba de nuevo en un rato.",
+  scanLoadingReader: "Cargando el lector en tu dispositivo…", scanTimedOut: "La lectura ha tardado demasiado. Escribe los ingredientes.",
+  scanReading: (p) => `Leyendo… ${p}%`, scanMaxLen: "Deja solo los ingredientes (máximo 3000 caracteres).",
+  scanUnclear: "Foto poco clara. Corrige el texto o repite la foto.", scanCorrect: "Corrige los errores antes de comprobar.",
+  scanReadFail: "No se ha podido leer la foto. Prueba con otra o escribe el texto.",
+  scanAgain: "Escanear otro",
+  msgCodeLabel: "EAN:", msgIngLabel: "Ingredientes:",
+  sourceText: (src, age, date) => `Fuente: ${src}${age && date ? ` · Revisado ${age} (${date})` : ""}`,
+  reviewedCard: (age) => `Revisado ${age}`,
+  listHeader: "Mi lista de la compra · peatying.com/productos",
+  ageToday: "hoy", ageDays: (n) => n === 1 ? "hace 1 día" : `hace ${n} días`,
+  ageMonths: (n) => n === 1 ? "hace 1 mes" : `hace ${n} meses`, ageYears: (n) => n === 1 ? "hace 1 año" : `hace ${n} años`,
+};
 
 const AMAZON_TAG = "peatying-21";
-const SOURCES = { off: "Open Food Facts", mercadona_live: "Mercadona (verificado)", curated: "Selección propia" };
+const SOURCES = {
+  off: "Open Food Facts",
+  mercadona_live: EN ? "Mercadona (verified)" : "Mercadona (verificado)",
+  curated: EN ? "Our selection" : "Selección propia",
+  retailer: "Retailer listing",
+  brand: "Manufacturer",
+};
 
 const els = {
   suggestBar: document.getElementById("shop-suggest-bar"),
@@ -173,49 +238,67 @@ function el(tag, className, text) {
 
 function formatDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  if (!m) return "";
+  return EN ? `${m[2]}/${m[3]}/${m[1]}` : `${m[3]}/${m[2]}/${m[1]}`;
 }
 
 // --- search:start (la lógica del buscador se prueba aparte con Node: no toca el DOM)
 const TIERS = {
-  limpio: { label: "Limpio", order: 0 },
-  con_matiz: { label: "Con matiz", order: 1, noteCls: "shop-matiz--matiz" },
-  aceptable: { label: "Aceptable", order: 2, noteCls: "shop-matiz--aceptable" },
+  limpio: { label: T.clean, order: 0 },
+  con_matiz: { label: T.caveat, order: 1, noteCls: "shop-matiz--matiz" },
+  aceptable: { label: T.acceptable, order: 2, noteCls: "shop-matiz--aceptable" },
 };
 const tierOf = (p) => TIERS[p.tier] || TIERS.con_matiz;
 const tierOrder = (p) => tierOf(p).order;
 
 const tokenize = (text) => normalize(text).split(/[^a-z0-9%]+/).filter(Boolean);
 
-// Plurales españoles sencillos: yogures -> yogur, helados -> helado.
+// Plurales españoles sencillos + inglés cuando EN: yogures -> yogur, berries -> berry, tomatoes -> tomato.
 function stem(word) {
+  if (EN) {
+    if (word.length >= 5 && word.endsWith("ies")) return word.slice(0, -3) + "y";
+    if (word.length >= 5 && /(?:ch|sh|x|s|z|o)es$/.test(word)) return word.slice(0, -2);
+    if (word.length >= 4 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
+    return word;
+  }
   if (word.length >= 6 && /[lnrdz]es$/.test(word)) return word.slice(0, -2);
   if (word.length >= 4 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
   return word;
 }
 
-const stemmedTokens = (text) => tokenize(text).map(stem);
+function indexTokens(text) {
+  const raw = tokenize(text);
+  const out = new Set(raw);
+  for (const w of raw) out.add(stem(w));
+  return [...out];
+}
 
 function buildSearchIndex(p) {
   return {
     nameN: normalize(p.name),
     bodyN: normalize([p.ingredients, p.matiz].join(" ")),
-    name: stemmedTokens(p.name),
-    brand: stemmedTokens((p.brands || []).join(" ")),
-    store: stemmedTokens((p.stores || []).join(" ")),
-    cat: stemmedTokens(p.category.name),
-    body: stemmedTokens([p.ingredients, p.matiz].join(" ")),
+    name: indexTokens(p.name),
+    brand: indexTokens((p.brands || []).join(" ")),
+    store: indexTokens((p.stores || []).join(" ")),
+    cat: indexTokens(p.category.name),
+    body: indexTokens([p.ingredients, p.matiz].join(" ")),
   };
 }
 
 // Cada palabra de la búsqueda puede valer por sí misma o por un sinónimo (token o frase).
 function termAlternatives(raw) {
   const t = stem(raw);
-  if (raw === "aove") return [{ token: "aove" }, { phrase: "aceite de oliva virgen extra" }];
+  if (raw === "aove" || raw === "evoo") return [{ token: "aove" }, { token: "evoo" }, { phrase: "aceite de oliva virgen extra" }, { phrase: "extra virgin olive oil" }];
   if (raw === "hacendado") return [{ token: "hacendado" }, { token: "mercadona" }];
-  if (["bio", "eco", "ecologico", "ecologica"].includes(raw)) return [{ token: "bio" }, { token: "ecologic" }];
-  if (raw === "0%") return [{ token: "0%" }, { token: "desnatad" }];
-  return [{ token: t }];
+  if (["bio", "eco", "ecologico", "ecologica", "organic"].includes(raw)) return [{ token: "bio" }, { token: "ecologic" }, { token: "organic" }];
+  if (["0%", "nonfat", "skim", "skimmed"].includes(raw)) return [{ token: "0%" }, { token: "nonfat" }, { token: "skim" }, { phrase: "fat free" }, { token: "desnatad" }];
+  if (raw === "whole") return [{ token: "whole" }, { phrase: "full fat" }];
+  if (raw === "unsweetened") return [{ token: "unsweetened" }, { phrase: "no sugar added" }];
+  const alts = [{ token: t }];
+  if (EN && raw.length >= 6 && raw.endsWith("oe")) alts.push({ token: raw.slice(0, -1) });
+  if (EN && raw.length >= 5 && raw.endsWith("i")) alts.push({ token: `${raw.slice(0, -1)}y` });
+  if (!EN && raw.length >= 5 && /[lnrdz]e$/.test(raw)) alts.push({ token: raw.slice(0, -1) });
+  return alts;
 }
 
 // Una letra solo vale como palabra entera; dos o más, igual o como inicio de palabra.
@@ -262,6 +345,18 @@ function verdictPanel(kind, label, detail) {
 const storePill = (name) => el("span", name === "Amazon" ? "shop-store shop-store--amazon" : "shop-store", name);
 
 const STORE_BY_HOST = {
+  "www.wegmans.com": "View on Wegmans ↗",
+  "www.target.com": "View on Target ↗",
+  "www.hy-vee.com": "View on Hy-Vee ↗",
+  "www.heb.com": "View on H-E-B ↗",
+  "www.traderjoes.com": "View on Trader Joe's ↗",
+  "www.walmart.com": "View on Walmart ↗",
+  "www.samsclub.com": "View on Sam's Club ↗",
+  "www.wholefoodsmarket.com": "View on Whole Foods ↗",
+  "www.aldi.us": "View on Aldi ↗",
+  "www.kroger.com": "View on Kroger ↗",
+  "www.costcobusinessdelivery.com": "View on Costco Business Delivery ↗",
+  "tienda.com": "View on La Tienda ↗",
   "tienda.mercadona.es": "Ver en Mercadona ↗",
   "www.aldi.es": "Ver en Aldi ↗",
   "www.compraonline.alcampo.es": "Ver en Alcampo ↗",
@@ -272,22 +367,33 @@ const STORE_BY_HOST = {
   "supermercado.eroski.es": "Ver en Eroski ↗",
   "www.capraboacasa.com": "Ver en Caprabo ↗",
   "www.compraonline.bonpreuesclat.cat": "Ver en Bonpreu ↗",
-  "raypeat.com": "Ver en raypeat.com ↗",
-  "www.raypeat.com": "Ver en raypeat.com ↗",
+  "raypeat.com": EN ? "View on raypeat.com ↗" : "Ver en raypeat.com ↗",
+  "www.raypeat.com": EN ? "View on raypeat.com ↗" : "Ver en raypeat.com ↗",
+  "greenvalleylactosefree.com": "View on Green Valley ↗",
+  "sierranevadacheese.com": "View on Sierra Nevada Cheese ↗",
+  "www.alexandrefamilyfarm.com": "View on Alexandre Family Farm ↗",
+  "www.bulksupplements.com": "View on BulkSupplements ↗",
+  "www.donostiafoods.com": "View on Donostia Foods ↗",
+  "www.greatlakeswellness.com": "View on Great Lakes Wellness ↗",
+  "www.strausfamilycreamery.com": "View on Straus Family Creamery ↗",
+  "www.supermarketitaly.com": "View on Supermarket Italy ↗",
+  "www.thorne.com": "View on Thorne ↗",
+  "www.yummybazaar.com": "View on Yummy Bazaar ↗",
+  "www.caldoaneto.com": EN ? "View on Aneto ↗" : "Ver en Aneto ↗",
   "www.dia.es": "Ver en Dia ↗",
   "www.carrefour.es": "Ver en Carrefour ↗",
   "www.elcorteingles.es": "Ver en El Corte Inglés ↗",
   "www.montenevado.com": "Ver en Monte Nevado ↗",
   "www.naturitas.es": "Ver en Naturitas ↗",
-  "ybarra.es": "Web oficial ↗",
-  "www.ybarra.es": "Web oficial ↗",
+  "ybarra.es": EN ? "Official site ↗" : "Web oficial ↗",
+  "www.ybarra.es": EN ? "Official site ↗" : "Web oficial ↗",
 };
 
 function storeLinkText(url) {
   try {
-    return STORE_BY_HOST[new URL(url).hostname] || "Ver en tienda ↗";
+    return STORE_BY_HOST[new URL(url).hostname] || T.viewStore;
   } catch (error) {
-    return "Ver en tienda ↗";
+    return T.viewStore;
   }
 }
 
@@ -303,8 +409,12 @@ function amazonAffiliateUrl(url) {
 }
 
 function externalLink(p) {
-  const amazon = safeUrl(p.amazon_url), store = safeUrl(p.store_url), off = safeUrl(p.off_url);
-  if (amazon) return { text: "Ver en Amazon ↗", href: amazonAffiliateUrl(amazon), rel: "noopener sponsored", cls: "shop-btn shop-btn--accent", isOff: false, isAffiliate: true };
+  const observation = p.store_observations?.[filters.super];
+  const evidence = safeUrl(observation?.url);
+  if (evidence) return { text: T.openPrices, href: evidence, rel: "noopener", cls: "shop-btn shop-btn--solid" };
+  const amazon = safeUrl(p.amazon_url), off = safeUrl(p.off_url);
+  const store = safeUrl(p.store_urls?.[filters.super]) || safeUrl(p.store_url);
+  if (amazon) return { text: T.viewAmazon, href: amazonAffiliateUrl(amazon), rel: "noopener sponsored", cls: "shop-btn shop-btn--accent", isOff: false, isAffiliate: true };
   if (store) return { text: storeLinkText(store), href: store, rel: "noopener", cls: "shop-btn shop-btn--solid", isOff: false };
   if (off) return { text: "Open Food Facts ↗", href: off, rel: "noopener", cls: "shop-btn shop-btn--solid", isOff: true };
   return null;
@@ -312,7 +422,7 @@ function externalLink(p) {
 
 // Ficha sin foto (o con la foto rota): solo texto, la marca principal o la categoría.
 function fallbackContent(p) {
-  return [el("span", "shop-mono", (p.brands || [])[0] || p.category.name), el("span", "shop-mono-label", "Sin foto")];
+  return [el("span", "shop-mono", (p.brands || [])[0] || p.category.name), el("span", "shop-mono-label", T.noPhoto)];
 }
 
 const COMPANY_FORM = /(?:^|[\s,])s\.?\s?[al]\.?\s?u?\.?(?:$|[\s,])/i;
@@ -332,8 +442,15 @@ function withVariantText(p) {
   return { ...p, name: `${p.name} ${extra}`, ingredients: [p.ingredients, ...p.variants.map((v) => v.ingredients)].join(" ") };
 }
 
-function buildCard(p) {
+function buildCard(group) {
+  const variants = group.variants || [];
+  const store = EN && filters.super;
+  const index = store ? variants.findIndex((v) => v.stores.includes(store)) : -1;
+  const p = index >= 0 ? { category: group.category, ...variants[index] } : group;
   const item = el("li", "shop-item");
+  const inMyList = filters.lista && !filters.sharedList;
+  const isChecked = inMyList && checkedCodes.has(group.code);
+  if (isChecked) item.classList.add("shop-item--checked");
   const card = el("button", `shop-card shop-card--${p.tier === "con_matiz" ? "matiz" : p.tier}`);
   card.type = "button";
   card.setAttribute("aria-haspopup", "dialog");
@@ -365,31 +482,48 @@ function buildCard(p) {
   body.append(top, el("span", "shop-name", p.name));
 
   const stores = p.stores || [];
-  const shownStores = stores.slice(0, MAX_STORES_ON_CARD);
+  const shownStores = EN && filters.super
+    ? [filters.super, ...stores.filter((s) => s !== filters.super)].slice(0, MAX_STORES_ON_CARD)
+    : stores.slice(0, MAX_STORES_ON_CARD);
   const meta = el("span", "shop-card-meta");
   const brand = cardBrand(p);
   const description = [p.quantity, brand].filter(Boolean).join(" · ");
-  if (description) meta.append(document.createTextNode(description + (shownStores.length ? " · " : "")));
-  shownStores.forEach((name, i) => {
+  if (EN && description) body.append(el("span", "shop-card-meta", description));
+  else if (description) meta.append(document.createTextNode(description + (shownStores.length ? " · " : "")));
+  shownStores.forEach((rawName, i) => {
     if (i) meta.append(document.createTextNode(" · "));
-    meta.append(name === "Amazon" ? el("span", "shop-card-meta--amazon", name) : document.createTextNode(name));
+    const observed = p.store_observations?.[rawName];
+    const displayName = EN && rawName === "BJ's Wholesale Club" ? "BJ's"
+      : EN && rawName === "Whole Foods Market" ? "Whole Foods" : rawName;
+    const storeText = observed ? `${displayName} (${T.seen} ${observed.date.slice(0, 7)})` : displayName;
+    meta.append(rawName === "Amazon" ? el("span", "shop-card-meta--amazon", displayName) : document.createTextNode(storeText));
   });
   if (stores.length > MAX_STORES_ON_CARD) meta.append(document.createTextNode(` · +${stores.length - MAX_STORES_ON_CARD}`));
   if (meta.childNodes.length) body.append(meta);
-  if ((p.variants || []).length > 1) body.append(el("span", "shop-variants-hint", p.variants.map((v) => v.label).join(" · ")));
+  const options = store ? variants.filter((v) => v.stores.includes(store)) : variants;
+  if (options.length > 1) body.append(el("span", "shop-variants-hint", options.map((v) => v.label).join(" · ")));
   if (tierOf(p).noteCls && p.matiz) body.append(el("span", `shop-matiz ${tierOf(p).noteCls}`, p.matiz));
   const reviewed = filters.orden && p.category.id !== "libros" ? productTimestamp(p, filters.orden) : "";
-  if (reviewed) body.append(el("span", "shop-age", `Revisado ${formatAge(reviewed)}`));
+  if (reviewed) body.append(el("span", "shop-age", T.reviewedCard(formatAge(reviewed))));
 
   card.append(media, body);
-  card.addEventListener("click", () => openDialog(p));
+  card.addEventListener("click", () => openDialog(group, Math.max(index, 0)));
   const save = el("button", "shop-save");
   save.type = "button";
-  save.dataset.saveCode = p.code;
+  save.dataset.saveCode = group.code;
   save.append(bookmarkIcon());
-  save.setAttribute("aria-pressed", String(savedCodes.has(p.code)));
-  save.setAttribute("aria-label", savedCodes.has(p.code) ? "Quitar de mi lista" : "Guardar en mi lista");
-  save.addEventListener("click", () => toggleSaved(p.code));
+  save.setAttribute("aria-pressed", String(savedCodes.has(group.code)));
+  save.setAttribute("aria-label", savedCodes.has(group.code) ? T.saveRemove : T.saveAdd);
+  save.addEventListener("click", () => toggleSaved(group.code));
+  if (inMyList) {
+    const check = el("button", "shop-check", isChecked ? "✓" : "");
+    check.type = "button";
+    check.dataset.checkCode = group.code;
+    check.setAttribute("aria-pressed", String(isChecked));
+    check.setAttribute("aria-label", isChecked ? T.uncheckItem : T.checkItem);
+    check.addEventListener("click", () => toggleChecked(group.code, item, check));
+    item.append(check);
+  }
   item.append(card, save);
   return item;
 }
@@ -509,24 +643,29 @@ function buildCleanWhyPrompt(p) {
 
 // --- Ficha de detalle -----------------------------------------------------------------------------------------
 
-const SAVED_KEY = "rp-shop-list";
+const SAVED_KEY = EN ? "rp-shop-list-us" : "rp-shop-list";
+const CHECKED_KEY = EN ? "rp-shop-checked-us" : "rp-shop-checked";
 const confirmedCodes = new Set();
-let savedCodes = new Set(readSaved());
 
-function readSaved() {
+function readSet(key) {
   try {
-    const list = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
-    return Array.isArray(list) ? list.filter((code) => typeof code === "string") : [];
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    return new Set(Array.isArray(list) ? list.filter((code) => typeof code === "string") : []);
   } catch (e) {
-    return [];
+    return new Set();
   }
 }
 
-function writeSaved() {
+function writeSet(key, set) {
   try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify([...savedCodes]));
+    localStorage.setItem(key, JSON.stringify([...set]));
   } catch (e) { /* sin almacenamiento: la lista dura mientras la página está abierta */ }
 }
+
+let savedCodes = readSet(SAVED_KEY);
+let checkedCodes = readSet(CHECKED_KEY);
+const writeSaved = () => writeSet(SAVED_KEY, savedCodes);
+const writeChecked = () => writeSet(CHECKED_KEY, checkedCodes);
 
 const codesOf = (p) => [p.code, ...(p.variants || []).map((v) => v.code)];
 
@@ -540,14 +679,10 @@ function formatAge(iso) {
   const date = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(date.getTime())) return "";
   const days = Math.floor((Date.now() - date.getTime()) / 86400000);
-  if (days < 1) return "hoy";
-  if (days < 30) return days === 1 ? "hace 1 día" : `hace ${days} días`;
-  if (days < 365) {
-    const months = Math.floor(days / 30);
-    return months === 1 ? "hace 1 mes" : `hace ${months} meses`;
-  }
-  const years = Math.floor(days / 365);
-  return years === 1 ? "hace 1 año" : `hace ${years} años`;
+  if (days < 1) return T.ageToday;
+  if (days < 30) return T.ageDays(days);
+  if (days < 365) return T.ageMonths(Math.floor(days / 30));
+  return T.ageYears(Math.floor(days / 365));
 }
 
 function bookmarkIcon() {
@@ -578,8 +713,8 @@ function syncSaveUI() {
   for (const button of document.querySelectorAll("[data-save-code]")) {
     const on = savedCodes.has(button.dataset.saveCode);
     button.setAttribute("aria-pressed", String(on));
-    if (button.classList.contains("shop-save")) button.setAttribute("aria-label", on ? "Quitar de mi lista" : "Guardar en mi lista");
-    else button.querySelector("span").textContent = on ? "Guardado" : "Guardar";
+    if (button.classList.contains("shop-save")) button.setAttribute("aria-label", on ? T.saveRemove : T.saveAdd);
+    else button.querySelector("span").textContent = on ? T.saved : T.save;
   }
   els.listCount.textContent = savedCodes.size ? String(savedCodes.size) : "";
 }
@@ -599,11 +734,28 @@ function markShopUsed(event = "used") {
 
 function toggleSaved(code) {
   markShopUsed();
-  if (savedCodes.has(code)) savedCodes.delete(code);
-  else savedCodes.add(code);
+  if (savedCodes.has(code)) {
+    savedCodes.delete(code);
+    if (checkedCodes.delete(code)) writeChecked();
+  } else {
+    savedCodes.add(code);
+  }
   writeSaved();
   syncSaveUI();
   if (filters.lista) applyFilters();
+}
+
+function toggleChecked(code, item, button) {
+  if (!savedCodes.has(code)) return;
+  const checked = !checkedCodes.has(code);
+  if (checked) checkedCodes.add(code);
+  else checkedCodes.delete(code);
+  writeChecked();
+  item.classList.toggle("shop-item--checked", checked);
+  button.textContent = checked ? "✓" : "";
+  button.setAttribute("aria-pressed", String(checked));
+  button.setAttribute("aria-label", checked ? T.uncheckItem : T.checkItem);
+  renderListBar();
 }
 
 function saveButton(code) {
@@ -617,7 +769,7 @@ function saveButton(code) {
 
 function confirmButton(p) {
   const done = confirmedCodes.has(p.code);
-  const button = el("button", "shop-dialog-confirm", done ? "Confirmado ✓" : "Sigue igual");
+  const button = el("button", "shop-dialog-confirm", done ? T.confirmed : T.stillSame);
   button.type = "button";
   button.disabled = done;
   button.addEventListener("click", async () => {
@@ -633,7 +785,7 @@ function confirmButton(p) {
       });
       if (response.ok) {
         confirmedCodes.add(p.code);
-        button.textContent = "Confirmado ✓";
+        button.textContent = T.confirmed;
         return;
       }
     } catch (e) { /* se puede reintentar */ }
@@ -642,12 +794,29 @@ function confirmButton(p) {
   return button;
 }
 
+let dialogReturnFocus = null;
+function lockForDialog(dialog) {
+  if (!document.querySelector("dialog[open]") && document.activeElement instanceof HTMLElement) {
+    dialogReturnFocus = document.activeElement;
+  }
+  document.body.classList.add("shop-locked");
+  dialog.showModal();
+}
+function unlockAfterDialog() {
+  queueMicrotask(() => {
+    if (document.querySelector("dialog[open]")) return;
+    document.body.classList.remove("shop-locked");
+    const target = dialogReturnFocus;
+    dialogReturnFocus = null;
+    if (target?.isConnected && !target.disabled) target.focus({ preventScroll: true });
+  });
+}
+
 function openDialog(group, initialVariantIndex = 0, fromScanner = false) {
   markShopUsed();
   els.dialogCat.textContent = group.category.name;
   renderDialogVariant(group, initialVariantIndex, fromScanner);
-  document.body.classList.add("shop-locked");
-  els.dialog.showModal();
+  lockForDialog(els.dialog);
 }
 
 function renderDialogVariant(group, variantIndex, fromScanner) {
@@ -656,10 +825,10 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
   const body = [];
   const book = p.category.id === "libros";
   if (!book) {
-    const verdict = verdictPanel(p.tier, tr(tierOf(p).label), p.matiz || p.motivo);
+    const verdict = verdictPanel(p.tier, tierOf(p).label, p.matiz || p.motivo);
     const prompt = p.tier === "limpio" ? buildCleanWhyPrompt(p) : buildWhyPrompt(p);
     if (prompt) {
-      const why = el("a", "shop-why-link", "¿Por qué? →");
+      const why = el("a", "shop-why-link", T.whyLink);
       why.href = `${EN ? "/en" : "/"}?q=${encodeURIComponent(prompt)}`;
       why.rel = "nofollow";
       verdict.append(why);
@@ -688,13 +857,25 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
     const row = el("div", "shop-stores");
     for (const s of p.stores) row.append(storePill(s));
     info.append(row);
+    for (const [store, observation] of Object.entries(p.store_observations || {})) {
+      const url = safeUrl(observation.url);
+      if (!url) continue;
+      const note = el("p", "shop-dialog-by");
+      const proof = observation.type === "RECEIPT" ? T.receipt : T.shelfLabel;
+      const link = el("a", "shop-off-link", `${store} ${proof}, ${formatDate(observation.date)} ↗`);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      note.append(link, document.createTextNode(` · ${T.stockUnknown}`));
+      info.append(note);
+    }
   }
   identity.append(info);
   body.push(identity);
   if (hasVariants) {
     const tabs = el("div", "shop-toggle shop-variant-tabs");
     tabs.setAttribute("role", "group");
-    tabs.setAttribute("aria-label", "Variantes");
+    tabs.setAttribute("aria-label", T.variants);
     group.variants.forEach((v, index) => {
       const tab = el("button", null, v.label);
       tab.type = "button";
@@ -708,13 +889,22 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
     body.push(tabs);
   }
   if (p.motivo && (book || p.matiz)) {
-    body.push(el("h3", null, "Por qué está aquí"), el("p", null, p.motivo));
+    body.push(el("h3", null, T.whyHere), el("p", null, p.motivo));
   }
   const link = externalLink(p);
   const box = el("div", "shop-dialog-ing");
   if (p.ingredients) {
     const date = formatDate(p.updated);
-    const source = el("small", null, `Fuente: ${SOURCES[p.source] || "Open Food Facts"}${date ? ` · Revisado ${formatAge(p.updated)} (${date})` : ""}`);
+    const srcName = SOURCES[p.source] || "Open Food Facts";
+    const source = el("small", null, T.sourceText(srcName, date ? formatAge(p.updated) : "", date));
+    const label = safeUrl(p.label_url);
+    if (label) {
+      const labelLink = el("a", "shop-off-link", "Package label ↗");
+      labelLink.href = label;
+      labelLink.target = "_blank";
+      labelLink.rel = "noopener";
+      source.append(document.createTextNode(" · "), labelLink);
+    }
     const off = safeUrl(p.off_url);
     if (off && !link?.isOff) {
       const offLink = el("a", "shop-off-link", "Open Food Facts ↗");
@@ -724,10 +914,10 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
       source.append(document.createTextNode(" · "), offLink);
     }
     box.append(el("p", null, p.ingredients), source);
-    body.push(el("h3", null, book ? "Sobre el libro" : "Ingredientes"));
+    body.push(el("h3", null, book ? T.aboutBook : T.ingredients));
   }
   const review = el("div", "shop-dialog-review");
-  const report = actionButton("Avisar de un cambio", "shop-dialog-report", () => {
+  const report = actionButton(T.reportChange, "shop-dialog-report", () => {
     els.dialog.addEventListener("close", () => openSuggest("remove", { product: p.name, store: (p.stores || []).join(", ") }), { once: true });
     els.dialog.close();
   });
@@ -735,7 +925,7 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
   if (!book) review.append(confirmButton(p));
   box.append(review);
   body.push(box);
-  if (link?.isAffiliate) body.push(el("p", "shop-aff-note", "Enlace de afiliado de Amazon."));
+  if (link?.isAffiliate) body.push(el("p", "shop-aff-note", T.affNote));
 
   // Keep just two persistent actions. A scan takes priority over the store link.
   els.dialogFoot.replaceChildren(saveButton(group.code));
@@ -748,7 +938,7 @@ function renderDialogVariant(group, variantIndex, fromScanner) {
     else els.dialogFoot.append(a);
   }
   if (fromScanner) {
-    const next = actionButton("Escanear otro", "shop-btn shop-btn--accent shop-scan-next", () => {
+    const next = actionButton(T.scanAgain, "shop-btn shop-btn--accent shop-scan-next", () => {
       els.dialog.addEventListener("close", openScanner, { once: true });
       els.dialog.close();
     });
@@ -781,17 +971,18 @@ function markCountryRequested(name) {
   const text = document.getElementById("shop-intl-text");
   if (text) {
     document.getElementById("shop-intl-banner").classList.add("shop-intl-banner--voted");
-    document.getElementById("shop-intl-title").textContent = `✓ Vote counted for ${name} — thanks!`;
-    text.textContent = "The barcode scanner already works worldwide.";
+    document.getElementById("shop-intl-title").textContent = T.voteThanksTitle(name);
+    text.textContent = T.voteThanksSub;
     document.getElementById("shop-intl-actions").hidden = true;
   }
-  country.open.textContent = `País pedido: ${name} ✓`;
+  country.open.textContent = T.countryRequested(name);
   country.open.disabled = true;
 }
 
 function rememberedCountry() {
   try {
-    return localStorage.getItem(COUNTRY_KEY);
+    const saved = localStorage.getItem(COUNTRY_KEY);
+    return /^(United States|Estados Unidos|USA|US)$/i.test(saved) ? null : saved;
   } catch (e) {
     return null;
   }
@@ -826,13 +1017,13 @@ async function quickVote(chosen, buttons) {
       return;
     }
     if (response.status === 429) {
-      text.textContent = "✓ We already counted a vote from your connection today — thanks!";
+      text.textContent = T.quickVoteVotedToday;
       document.getElementById("shop-intl-actions").hidden = true;
       return;
     }
   } catch (e) { /* se muestra el error abajo */ }
   for (const b of buttons) b.disabled = false;
-  text.textContent = "Couldn't send your vote. Please try again.";
+  text.textContent = T.sendFail;
 }
 const quickButtons = [...document.querySelectorAll("#shop-intl-banner [data-quick-country]")];
 for (const button of quickButtons) button.addEventListener("click", () => quickVote(button.dataset.quickCountry, quickButtons));
@@ -859,20 +1050,19 @@ country.open.addEventListener("click", () => {
   selectPick(null);
   country.other.value = "";
   countryStatus("");
-  document.body.classList.add("shop-locked");
-  country.dialog.showModal();
+  lockForDialog(country.dialog);
 });
 for (const id of ["shop-country-close", "shop-country-cancel"]) document.getElementById(id).addEventListener("click", () => country.dialog.close());
 country.dialog.addEventListener("click", (e) => { if (e.target === country.dialog) country.dialog.close(); });
-country.dialog.addEventListener("close", () => document.body.classList.remove("shop-locked"));
+country.dialog.addEventListener("close", unlockAfterDialog);
 country.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const typed = country.other.value.trim();
   const pick = selectedPick();
   const chosen = typed || (pick ? pick.dataset.country : "");
-  if (chosen.length < 2) return countryStatus("Elige un país o escribe el tuyo.");
+  if (chosen.length < 2) return countryStatus(T.countryPickPrompt);
   country.send.disabled = true;
-  countryStatus("Enviando…");
+  countryStatus(T.sending);
   try {
     const response = await fetch("/api/country-votes", {
       method: "POST",
@@ -884,12 +1074,12 @@ country.form.addEventListener("submit", async (event) => {
       markCountryRequested(chosen);
       country.dialog.close();
     } else if (response.status === 429) {
-      countryStatus("Ya registramos un voto desde tu conexión hoy.");
+      countryStatus(T.countryVotedToday);
     } else {
-      countryStatus("No se ha podido enviar. Inténtalo de nuevo.");
+      countryStatus(T.sendFail);
     }
   } catch (e) {
-    countryStatus("No se ha podido enviar. Inténtalo de nuevo.");
+    countryStatus(T.sendFail);
   } finally {
     country.send.disabled = false;
   }
@@ -909,20 +1099,7 @@ function suggestStatus(message) {
   suggest.status.hidden = !message;
 }
 
-const SUGGEST_MODES = {
-  add: {
-    product: "Producto y marca *", productHint: "Ej.: Queso fresco batido, Hacendado", store: true, url: true,
-    message: "Ingredientes o nota (opcional)", messageHint: "Qué lleva en la etiqueta o por qué crees que encaja", send: "Enviar propuesta",
-  },
-  store: {
-    product: "¿Otro supermercado? Escríbelo", productHint: "Ej.: Bonpreu, Caprabo, Gadis, Froiz, Hipercor…", store: false, url: false,
-    message: "Zona o comentario (opcional)", messageHint: "Dónde lo usas o qué te gustaría encontrar", send: "Pedir supermercado",
-  },
-  remove: {
-    product: "Producto *", productHint: "Nombre del producto en la guía", store: true, url: false,
-    message: "Detalle (opcional)", messageHint: "Detalle opcional (ej. ahora lleva aceite de girasol)", send: "Enviar aviso",
-  },
-};
+const SUGGEST_MODES = T.suggestModes;
 let suggestMode = "add";
 const suggestTabs = [...document.querySelectorAll("#sg-tabs button")];
 
@@ -953,13 +1130,8 @@ wirePicks("sg-known-stores", (value) => { if (value) sgEl("sg-store").value = ""
 sgEl("sg-product").addEventListener("input", () => { if (suggestMode === "store") clearPicks("sg-store-picks"); });
 sgEl("sg-store").addEventListener("input", () => clearPicks("sg-known-stores"));
 
-const SUGGEST_TITLES = { add: "Proponer producto", store: "Pedir supermercado", remove: "Retirar o corregir" };
-
-const SUGGEST_SUMMARIES = {
-  add: "Añadir enlace, ingredientes o contacto (opcional)",
-  store: "Añadir zona, comentario o contacto (opcional)",
-  remove: "Añadir contacto (opcional)",
-};
+const SUGGEST_TITLES = T.suggestTitles;
+const SUGGEST_SUMMARIES = T.suggestSummaries;
 
 const MAX_SUGGEST_PHOTOS = 2;
 const PHOTO_MAX_SIDE = 1200;
@@ -975,7 +1147,7 @@ function renderSuggestPhotos() {
     img.alt = "";
     const remove = el("button", "sg-photo-remove", "×");
     remove.type = "button";
-    remove.setAttribute("aria-label", "Quitar foto");
+    remove.setAttribute("aria-label", T.photoRemove);
     remove.addEventListener("click", () => {
       suggestPhotos.splice(index, 1);
       renderSuggestPhotos();
@@ -1023,13 +1195,13 @@ sgEl("sg-photos").addEventListener("change", async () => {
   suggestStatus("");
   for (const file of files) {
     if (suggestPhotos.length >= MAX_SUGGEST_PHOTOS) {
-      suggestStatus("Máximo 2 fotos.");
+      suggestStatus(T.photoMax);
       break;
     }
     try {
       suggestPhotos.push(await readSuggestPhoto(file));
     } catch (e) {
-      suggestStatus("No se pudo leer esa imagen. Usa JPG, PNG o WebP.");
+      suggestStatus(T.photoBad);
     }
   }
   renderSuggestPhotos();
@@ -1071,7 +1243,7 @@ function openSuggest(mode = "add", prefill = null) {
   sgEl("sg-extra").open = false;
   setSuggestMode(typeof mode === "string" ? mode : "add");
   if (prefill) {
-    document.getElementById("sg-product").value = prefill.product;
+    document.getElementById("sg-product").value = prefill.product || "";
     const knownChip = [...sgEl("sg-known-stores").children].find((chip) => chip.dataset.value === prefill.store);
     if (knownChip) knownChip.setAttribute("aria-pressed", "true");
     else document.getElementById("sg-store").value = prefill.store || "";
@@ -1079,15 +1251,15 @@ function openSuggest(mode = "add", prefill = null) {
     document.getElementById("sg-message").value = prefill.message || "";
     if (prefill.url || prefill.message) sgEl("sg-extra").open = true;
   }
-  document.body.classList.add("shop-locked");
-  suggest.dialog.showModal();
-  sgEl(suggestMode === "remove" || (prefill && prefill.message) ? "sg-message" : "sg-product").focus();
+  lockForDialog(suggest.dialog);
+  const focusTarget = (suggestMode === "remove" || (prefill?.product && prefill?.message)) ? "sg-message" : "sg-product";
+  sgEl(focusTarget).focus();
 }
 
 document.getElementById("shop-suggest-open").addEventListener("click", () => openSuggest());
 for (const id of ["shop-suggest-close", "shop-suggest-cancel"]) document.getElementById(id).addEventListener("click", () => suggest.dialog.close());
 suggest.dialog.addEventListener("click", (e) => { if (e.target === suggest.dialog) suggest.dialog.close(); });
-suggest.dialog.addEventListener("close", () => document.body.classList.remove("shop-locked"));
+suggest.dialog.addEventListener("close", unlockAfterDialog);
 suggest.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const value = (id) => document.getElementById(id).value.trim();
@@ -1098,20 +1270,20 @@ suggest.form.addEventListener("submit", async (event) => {
   let product = productValue;
   let store = SUGGEST_MODES[suggestMode].store ? value("sg-store") || pickedValue("sg-known-stores") : "";
   const hasPhotos = suggestMode !== "store" && suggestPhotos.length > 0;
-  if (productValue.length < 2 && !hasPhotos) return suggestStatus(suggestMode === "store" ? "Escribe el supermercado." : "Escribe el producto y la marca.");
+  if (productValue.length < 2 && !hasPhotos) return suggestStatus(suggestMode === "store" ? T.errStoreMissing : T.errProductMissing);
   if (suggestMode === "store") {
     product = `[Supermercado] ${productValue}`;
     store = productValue;
   } else if (suggestMode === "remove") {
     const reason = pickedValue("sg-remove-picks");
-    if (!reason && message.length < 3 && !hasPhotos) return suggestStatus("Elige un motivo o cuéntame qué pasa con el producto.");
+    if (!reason && message.length < 3 && !hasPhotos) return suggestStatus(T.errRemoveMissing);
     if (reason) message = message ? `${reason}: ${message}` : reason;
     product = `[Retirar/corregir] ${productValue || "[Foto]"}`;
   }
   product = product.slice(0, 200);
-  if (url && !/^https?:\/\//i.test(url)) return suggestStatus("El enlace debe empezar por https://");
+  if (url && !/^https?:\/\//i.test(url)) return suggestStatus(T.errHttps);
   suggest.send.disabled = true;
-  suggestStatus("Enviando…");
+  suggestStatus(T.sending);
   try {
     const fields = {
       kind: "product", page: BASE_PATH, product, store, url,
@@ -1127,16 +1299,16 @@ suggest.form.addEventListener("submit", async (event) => {
       request = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields) };
     }
     const response = await fetch("/api/suggestions", request);
-    if (response.status === 429) suggestStatus("Has enviado varias propuestas seguidas. Prueba de nuevo dentro de un rato.");
-    else if (!response.ok) suggestStatus("No se ha podido enviar. Inténtalo de nuevo.");
+    if (response.status === 429) suggestStatus(T.errSuggestTooMany);
+    else if (!response.ok) suggestStatus(T.sendFail);
     else {
       suggest.form.reset();
       for (const id of ["sg-store-picks", "sg-remove-picks", "sg-known-stores"]) clearPicks(id);
       resetSuggestPhotos();
-      suggestStatus(suggestMode === "remove" ? "¡Gracias! He recibido tu aviso y lo revisaré." : "¡Gracias! He recibido tu propuesta y la revisaré.");
+      suggestStatus(suggestMode === "remove" ? T.okRemove : T.okAdd);
     }
   } catch (e) {
-    suggestStatus("No se ha podido enviar. Inténtalo de nuevo.");
+    suggestStatus(T.sendFail);
   } finally {
     suggest.send.disabled = false;
   }
@@ -1217,8 +1389,23 @@ function resetCameraConsensus() {
   cameraHits = 0;
 }
 
+// Expand 8-digit UPC-E (number system 0/1) to 12-digit UPC-A when check digit matches.
+function expandUpceToUpca(code) {
+  if (!/^[01]\d{7}$/.test(code)) return null;
+  const ns = code[0], m1 = code[1], m2 = code[2], m3 = code[3], m4 = code[4], m5 = code[5], m6 = code[6], check = Number(code[7]);
+  let upc11;
+  if (m6 === "0" || m6 === "1" || m6 === "2") upc11 = `${ns}${m1}${m2}${m6}0000${m3}${m4}${m5}`;
+  else if (m6 === "3") upc11 = `${ns}${m1}${m2}${m3}00000${m4}${m5}`;
+  else if (m6 === "4") upc11 = `${ns}${m1}${m2}${m3}${m4}00000${m5}`;
+  else upc11 = `${ns}${m1}${m2}${m3}${m4}${m5}0000${m6}`;
+  const digits = upc11.split("").map(Number).reverse();
+  const sum = digits.reduce((total, d, i) => total + d * (i % 2 === 0 ? 3 : 1), 0);
+  const expected = (10 - (sum % 10)) % 10;
+  return expected === check ? upc11 + String(expected) : null;
+}
+
 // Dígito de control GS1 (módulo 10, pesos 3 y 1 desde el penúltimo dígito): descarta lecturas borrosas de la cámara.
-function validGtin(code) {
+function gs1Valid(code) {
   if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false;
   const digits = code.split("").map(Number);
   const check = digits.pop();
@@ -1226,10 +1413,24 @@ function validGtin(code) {
   return (10 - (sum % 10)) % 10 === check;
 }
 
+function validGtin(code) {
+  return gs1Valid(code) || Boolean(expandUpceToUpca(code));
+}
+
+function normalizeBarcode(raw) {
+  const code = String(raw || "").replace(/[\s-]/g, "");
+  if (/^\d{8}$/.test(code)) {
+    const expanded = expandUpceToUpca(code);
+    if (expanded && (EN || !gs1Valid(code))) return expanded;
+  }
+  return code;
+}
+
 // Una lectura de cámara solo vale si es un GTIN válido y se repite dos veces seguidas (en menos de 1,5 s).
 async function acceptCameraRead(raw) {
-  const code = String(raw || "").replace(/[\s-]/g, "");
-  if (!validGtin(code)) return false;
+  const rawClean = String(raw || "").replace(/[\s-]/g, "");
+  if (!validGtin(rawClean)) return false;
+  const code = normalizeBarcode(rawClean);
   if (code === previousCameraCode && Date.now() < ignorePreviousUntil) return false;
   if (code === lastCameraCode && Date.now() - lastCameraAt < 1500) cameraHits += 1;
   else {
@@ -1251,7 +1452,7 @@ function clearScanResult() {
   pendingLabel = null;
   scan.form.hidden = false;
   scan.label.hidden = false;
-  document.getElementById("shop-scan-title").textContent = EN ? "Scan barcode" : "Escanear código de barras";
+  document.getElementById("shop-scan-title").textContent = T.scanTitle;
   scan.result.replaceChildren();
   scan.result.hidden = true;
   scan.foot.hidden = true;
@@ -1304,7 +1505,7 @@ function cameraFailed() {
   markShopUsed("camera_failed");
   stopScannerCamera();
   scan.stage.hidden = true;
-  scanStatus("No se pudo abrir la cámara. Puedes escribir el código de barras abajo.");
+  scanStatus(T.scanNoCamera);
   scan.code.focus();
 }
 
@@ -1352,13 +1553,17 @@ function detectWithNative(detector, generation) {
   const tick = async () => {
     if (!scanLoop || generation !== cameraGeneration) return;
     try {
-      const canvas = captureScanCanvas();
-      let found = canvas ? await detector.detect(canvas) : [];
-      if (!found.length && generation === cameraGeneration) found = await detector.detect(scan.video);
-      if (found.length && generation === cameraGeneration && (await acceptCameraRead(found[0].rawValue))) return;
+      let found = await detector.detect(scan.video);
+      if (!found.length && scanLoop && generation === cameraGeneration) {
+        const canvas = captureScanCanvas();
+        if (canvas) found = await detector.detect(canvas);
+      }
+      if (found.length && scanLoop && generation === cameraGeneration && (await acceptCameraRead(found[0].rawValue))) return;
     } catch (e) { /* fotograma sin código: seguimos */ }
-    if (generation !== cameraGeneration) return;
-    scanTimer = setTimeout(() => { scanFrame = requestAnimationFrame(tick); }, 150);
+    if (!scanLoop || generation !== cameraGeneration) return;
+    scanTimer = setTimeout(() => {
+      if (scanLoop && generation === cameraGeneration) scanFrame = requestAnimationFrame(tick);
+    }, 150);
   };
   scanFrame = requestAnimationFrame(tick);
 }
@@ -1366,7 +1571,7 @@ function detectWithNative(detector, generation) {
 async function detectWithZxing(generation) {
   try {
     const ZXing = await loadZxing();
-    if (generation !== cameraGeneration) return;
+    if (!scanLoop || generation !== cameraGeneration) return;
     const formats = [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E];
     const hints = new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS, formats], [ZXing.DecodeHintType.TRY_HARDER, true]]);
     const reader = new ZXing.MultiFormatReader();
@@ -1379,12 +1584,15 @@ async function detectWithZxing(generation) {
         if (canvas) {
           const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)));
           const result = reader.decodeWithState(bitmap);
-          if (result && (await acceptCameraRead(result.getText()))) return;
+          if (result && scanLoop && generation === cameraGeneration && (await acceptCameraRead(result.getText()))) return;
         }
       } catch (e) { /* sin código en este fotograma */ } finally {
         reader.reset();
       }
-      scanTimer = setTimeout(() => { scanFrame = requestAnimationFrame(tick); }, 150);
+      if (!scanLoop || generation !== cameraGeneration) return;
+      scanTimer = setTimeout(() => {
+        if (scanLoop && generation === cameraGeneration) scanFrame = requestAnimationFrame(tick);
+      }, 150);
     };
     scanFrame = requestAnimationFrame(tick);
   } catch (e) {
@@ -1395,7 +1603,7 @@ async function detectWithZxing(generation) {
 async function startScannerCamera() {
   const generation = ++cameraGeneration;
   scan.stage.hidden = false;
-  scanStatus("Apunta al código de barras…");
+  scanStatus(T.scanPoint);
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return cameraFailed();
   let stream;
   try {
@@ -1434,9 +1642,8 @@ function openScanner() {
   markShopUsed("opened");
   // A manual Home Screen shortcut saves the current URL, not necessarily the manifest's start_url.
   history.replaceState(null, "", scanPath);
-  document.body.classList.add("shop-locked");
   clearScanResult();
-  scan.dialog.showModal();
+  lockForDialog(scan.dialog);
   scanAgain();
 }
 
@@ -1446,9 +1653,12 @@ function closeScannerThen(next) {
 }
 
 function findLocalProduct(code) {
+  // The same UPC-A may be scanned as an EAN-13 or a zero-padded GTIN-14.
+  const matches = (candidate) => candidate === code ||
+    (/^\d{12,14}$/.test(candidate) && /^\d{12,14}$/.test(code) && candidate.padStart(14, "0") === code.padStart(14, "0"));
   for (const p of products) {
-    if (p.code === code) return { product: p, index: 0 };
-    const index = (p.variants || []).findIndex((v) => v.code === code);
+    if (matches(p.code)) return { product: p, index: 0 };
+    const index = (p.variants || []).findIndex((v) => matches(v.code));
     if (index >= 0) return { product: p, index };
   }
   return null;
@@ -1472,7 +1682,7 @@ function scanAgain() {
 
 function proposeFromScan(code, data) {
   const product = [data && data.name, data && data.brand ? `(${data.brand})` : ""].filter(Boolean).join(" ").slice(0, 200);
-  const message = [`EAN: ${code}`, data && data.ingredients ? `Ingredientes: ${data.ingredients}` : ""].filter(Boolean).join("\n");
+  const message = [`${T.msgCodeLabel} ${code}`, data && data.ingredients ? `${T.msgIngLabel} ${data.ingredients}` : ""].filter(Boolean).join("\n");
   const url = data ? safeUrl(data.storeUrl) || safeUrl(data.offUrl) || "" : "";
   closeScannerThen(() => openSuggest("add", { product, store: (data && data.store) || "", url, message }));
 }
@@ -1482,7 +1692,7 @@ function showScanResult(nodes) {
   scan.stage.hidden = true;
   scan.form.hidden = true;
   scan.label.hidden = true;
-  document.getElementById("shop-scan-title").textContent = EN ? "Peatying · Scan result" : "Peatying · Resultado";
+  document.getElementById("shop-scan-title").textContent = T.scanResultTitle;
   scan.result.replaceChildren(...nodes);
   scan.result.hidden = false;
   scan.foot.hidden = false;
@@ -1494,8 +1704,7 @@ function labelOptions(code, data) {
   const actions = el("div", "label-options");
   const off = data?.labelImage;
   if (off) {
-    actions.append(actionButton(EN ? "Read Open Food Facts photo" : "Leer foto de Open Food Facts",
-      "shop-btn shop-btn--solid", () => reviewLabel(code, data, off)));
+    actions.append(actionButton(T.scanReadOff, "shop-btn shop-btn--solid", () => reviewLabel(code, data, off)));
   }
   const input = el("input");
   input.type = "file";
@@ -1505,10 +1714,8 @@ function labelOptions(code, data) {
   input.onchange = () => {
     if (input.files[0]) reviewLabel(code, data, input.files[0]);
   };
-  actions.append(input, actionButton(EN ? "Photograph ingredients" : "Fotografiar ingredientes",
-    `shop-btn label-camera${off ? "" : " shop-btn--solid"}`, () => input.click()),
-    actionButton(EN ? "Type or paste ingredients" : "Escribir o pegar ingredientes",
-      "shop-clear", () => reviewLabel(code, data)));
+  actions.append(input, actionButton(T.scanPhotoBtn, `shop-btn label-camera${off ? "" : " shop-btn--solid"}`, () => input.click()),
+    actionButton(T.scanTypeBtn, "shop-clear", () => reviewLabel(code, data)));
   return actions;
 }
 
@@ -1516,7 +1723,7 @@ function reviewLabel(code, data, source = null, initial = "") {
   const form = el("form", "label-review");
   const preview = el("canvas");
   preview.hidden = true;
-  preview.setAttribute("aria-label", EN ? "Ingredient photo" : "Foto de los ingredientes");
+  preview.setAttribute("aria-label", T.scanPhotoAlt);
   const status = el("p", "label-status");
   status.setAttribute("role", "status");
   const text = el("textarea");
@@ -1524,28 +1731,24 @@ function reviewLabel(code, data, source = null, initial = "") {
   text.maxLength = 3000;
   text.rows = 4;
   text.value = initial;
-  text.placeholder = EN ? "Type or paste the ingredient list" : "Escribe o pega los ingredientes";
-  const heading = el("label", "label-heading", EN ? "Check the full list" : "Revisa la lista completa");
+  text.placeholder = T.scanTextareaPh;
+  const heading = el("label", "label-heading", T.scanCheckFull);
   heading.htmlFor = text.id;
   const confirm = el("input");
   confirm.type = "checkbox";
   const review = el("label", "label-confirm");
-  review.append(confirm, EN ? "The text matches the entire ingredient list." : "El texto coincide con todos los ingredientes de la etiqueta.");
-  const submit = el("button", "shop-btn shop-btn--solid", EN ? "Check ingredients" : "Comprobar ingredientes");
+  review.append(confirm, T.scanConfirmLabel);
+  const submit = el("button", "shop-btn shop-btn--solid", T.scanCheckBtn);
   submit.type = "submit";
   const update = () => {
     submit.disabled = !confirm.checked || text.disabled || text.value.length > text.maxLength || (text.value.match(/\p{L}/gu) || []).length < 3;
   };
   confirm.onchange = update;
   text.oninput = () => { confirm.checked = false; update(); };
-  const retry = actionButton(EN ? "Change photo or input" : "Cambiar foto o método", "shop-clear",
-    () => startLabel(code, data));
-  form.append(heading, preview, status, text, review, submit,
-    el("p", "label-privacy", EN
-      ? "Your photo stays here. Only the reviewed text is sent to Peatying, without saving it."
-      : "La foto se queda en tu dispositivo. Solo se envía el texto revisado a Peatying, sin guardarlo."), retry);
+  const retry = actionButton(T.scanRetryBtn, "shop-clear", () => startLabel(code, data));
+  form.append(heading, preview, status, text, review, submit, el("p", "label-privacy", T.scanPrivacy), retry);
   showScanResult([form]);
-  document.getElementById("shop-scan-title").textContent = EN ? "Peatying · Ingredients" : "Peatying · Ingredientes";
+  document.getElementById("shop-scan-title").textContent = T.scanIngTitle;
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
   const task = new AbortController();
@@ -1556,9 +1759,9 @@ function reviewLabel(code, data, source = null, initial = "") {
     if (submit.disabled || signal.aborted) return;
     const ingredients = text.value.trim();
     submit.disabled = text.disabled = confirm.disabled = true;
-    status.textContent = EN ? "Checking…" : "Comprobando…";
+    status.textContent = T.scanCheckingIng;
     try {
-      const response = await fetch("/api/barcode/label", {
+      const response = await fetch(`/api/barcode/label?lang=${EN ? "en" : "es"}`, {
         method: "POST", signal, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ingredients }),
       });
@@ -1572,7 +1775,7 @@ function reviewLabel(code, data, source = null, initial = "") {
       if (signal.aborted) return;
       text.disabled = confirm.disabled = false;
       update();
-      status.textContent = EN ? "Could not check. Please try again later." : "No se ha podido comprobar. Prueba de nuevo en un rato.";
+      status.textContent = T.scanCheckFail;
       markShopUsed("error");
     }
   };
@@ -1582,30 +1785,26 @@ function reviewLabel(code, data, source = null, initial = "") {
     return;
   }
   text.disabled = confirm.disabled = true;
-  status.textContent = EN ? "Loading the reader on your device…" : "Cargando el lector en tu dispositivo…";
+  status.textContent = T.scanLoadingReader;
   const timer = setTimeout(() => {
     task.abort();
     reviewLabel(code, data);
-    scan.result.querySelector(".label-status").textContent = EN ? "Reader timed out. Enter the text manually." : "La lectura ha tardado demasiado. Escribe los ingredientes.";
+    scan.result.querySelector(".label-status").textContent = T.scanTimedOut;
   }, 45000);
   signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
   import("/label-reader.js").then(({ readPhoto }) => {
     if (signal.aborted) return;
     const lang = typeof source === "string" ? source.match(/ingredients_(en|es)\./)?.[1] : null;
     return readPhoto(source, preview, (lang || document.documentElement.lang) === "en" ? "eng" : "spa", signal,
-      (progress) => { status.textContent = `${EN ? "Reading" : "Leyendo"}… ${progress}%`; });
+      (progress) => { status.textContent = T.scanReading(progress); });
   }).then((result) => {
     if (signal.aborted) return;
     if (!result?.text) throw new Error("Empty label");
     text.value = result.text;
-    status.textContent = result.text.length > text.maxLength
-      ? (EN ? "Keep only the ingredients (3,000 characters max)." : "Deja solo los ingredientes (máximo 3000 caracteres).")
-      : result.confidence < 75
-        ? (EN ? "Unclear photo. Correct the text or retake it." : "Foto poco clara. Corrige el texto o repite la foto.")
-        : (EN ? "Correct any mistakes before checking." : "Corrige los errores antes de comprobar.");
+    status.textContent = result.text.length > text.maxLength ? T.scanMaxLen
+      : result.confidence < 75 ? T.scanUnclear : T.scanCorrect;
   }).catch(() => {
-    if (!signal.aborted) status.textContent = EN ? "Couldn't read the photo. Try another or enter the text."
-      : "No se ha podido leer la foto. Prueba con otra o escribe el texto.";
+    if (!signal.aborted) status.textContent = T.scanReadFail;
   }).finally(() => {
     clearTimeout(timer);
     if (!signal.aborted) text.disabled = confirm.disabled = false;
@@ -1617,44 +1816,35 @@ function startLabel(code, data) {
   stopScannerCamera();
   markShopUsed("attempted");
   showScanResult([
-    el("strong", "label-heading", EN ? "Read ingredients" : "Leer ingredientes"),
-    el("p", null, EN ? "Frame the entire list in good light. The photo stays on your device."
-      : "Encuadra toda la lista con buena luz. La foto se queda en tu dispositivo."),
+    el("strong", "label-heading", T.scanLabelHeading),
+    el("p", null, T.scanLabelDesc),
     labelOptions(code, data),
   ]);
 }
 
 function renderScanMessage(code, message, data, error = true) {
-  const title = error ? (EN ? "Could not check" : "No se pudo comprobar")
-    : (EN ? "Not enough information" : "Faltan datos");
+  const title = error ? T.scanCouldNotCheck : T.scanNotEnough;
   showScanResult([
-    verdictPanel(error ? "error" : "unknown", title, tr(message)),
+    verdictPanel(error ? "error" : "unknown", title, message),
     labelOptions(code, data),
-    actionButton(EN ? `Edit barcode ${code}` : `Editar código ${code}`, "shop-clear", () => {
+    actionButton(T.scanEditCode(code), "shop-clear", () => {
       clearScanResult();
       scan.code.focus();
       scan.code.select();
     }),
-    actionButton("Proponerlo a mano →", "shop-clear", () => proposeFromScan(code, data)),
+    actionButton(T.scanProposeManual, "shop-clear", () => proposeFromScan(code, data)),
   ]);
 }
 
 function renderScanResult(code, data, reviewed = false) {
   if (!data.found || !["avoid", "clean_candidate"].includes(data.verdict)) {
-    const name = data.name || code;
-    const text = EN ? `No ingredients available for ${name}. Check the label instead.`
-      : `No tenemos los ingredientes de ${name}. Puedes comprobar la etiqueta.`;
-    return renderScanMessage(code, text, data.found ? data : null, false);
+    return renderScanMessage(code, T.scanMissingIng(data.name || code), data.found ? data : null, false);
   }
   const avoid = data.verdict === "avoid";
   const panel = avoid
-    ? verdictPanel("avoid", EN ? "Doesn't pass the filter" : "No pasa el filtro", EN ? "Flagged by Peatying:" : "Peatying ha detectado:")
-    : reviewed ? verdictPanel("reviewed", EN ? "No matches" : "Sin coincidencias", EN
-      ? "No flagged ingredients in the text you checked. This is not a verified product."
-      : "No hay alertas en el texto que has revisado. No es una ficha verificada.")
-    : verdictPanel("limpio", EN ? "Looks good" : "Pinta bien", EN
-      ? "No flags in the available ingredients. Not yet reviewed for the guide."
-      : "Sin alertas en los ingredientes disponibles. Aún no lo hemos revisado para la guía.");
+    ? verdictPanel("avoid", T.scanAvoidTitle, T.scanAvoidSub)
+    : reviewed ? verdictPanel("reviewed", T.scanReviewedTitle, T.scanReviewedSub)
+    : verdictPanel("limpio", T.scanCleanTitle, T.scanCleanSub);
   if (avoid) {
     const list = el("ul", "shop-scan-flags");
     const reasons = data.matches?.length ? data.matches : data.flags;
@@ -1662,43 +1852,47 @@ function renderScanResult(code, data, reviewed = false) {
     panel.append(list);
   }
   const nodes = [panel];
-  nodes.push(el("h3", "shop-scan-title", data.name || (reviewed
-    ? (EN ? "Your label" : "Tu etiqueta") : `Código ${code}`)));
+  nodes.push(el("h3", "shop-scan-title", data.name || (reviewed ? T.scanYourLabel : T.scanCodeTitle(code))));
   if (reviewed) {
     nodes.push(el("p", "shop-dialog-ing", data.ingredients),
-      actionButton(EN ? "Edit ingredients" : "Editar ingredientes", "shop-clear",
-        () => reviewLabel(code, data, null, data.ingredients)));
+      actionButton(T.scanEditIng, "shop-clear", () => reviewLabel(code, data, null, data.ingredients)));
     return showScanResult(nodes);
   }
   const byline = [data.brand, data.quantity, data.store].filter(Boolean).join(" · ");
   if (byline) nodes.push(el("p", "shop-dialog-by", byline));
   if (data.ingredients) {
     const box = el("details", "shop-dialog-ing");
-    box.append(el("summary", null, EN ? "Full ingredient list" : "Todos los ingredientes"), el("p", null, data.ingredients));
+    box.append(el("summary", null, T.scanFullIng), el("p", null, data.ingredients));
     nodes.push(box);
   }
   const link = safeUrl(data.storeUrl) || safeUrl(data.offUrl);
   if (link) {
-    const a = el("a", "shop-off-link", safeUrl(data.storeUrl) ? "Ver en la tienda ↗" : "Open Food Facts ↗");
+    const a = el("a", "shop-off-link", safeUrl(data.storeUrl) ? storeLinkText(link) : "Open Food Facts ↗");
     a.href = link;
     a.target = "_blank";
     a.rel = "noopener";
     nodes.push(a);
   }
-  nodes.push(actionButton(avoid ? "¿Cambió la etiqueta? Proponer" : "Proponer para la guía →",
-    "shop-clear", () => proposeFromScan(code, data)));
+  nodes.push(actionButton(avoid ? T.scanChangedPropose : T.scanProposeGuide, "shop-clear", () => proposeFromScan(code, data)));
   showScanResult(nodes);
+}
+
+function setManualScanBusy(busy) {
+  scan.code.disabled = busy;
+  const submit = scan.form.querySelector("button[type=submit], button");
+  if (submit) submit.disabled = busy;
 }
 
 async function handleScannedCode(raw, method = "manual") {
   if (scanBusy) return false;
-  const code = String(raw || "").replace(/[\s-]/g, "");
+  const code = normalizeBarcode(raw);
   scan.code.value = code;
   if (!/^\d{8,14}$/.test(code)) {
-    scanStatus("Ese código no parece un EAN (8 a 14 dígitos).");
+    scanStatus(T.scanBadCode);
     return false;
   }
   scanBusy = true;
+  setManualScanBusy(true);
   if (method === "camera") previousCameraCode = code;
   markShopUsed("attempted");
   if (firstScannedCode === null) firstScannedCode = code;
@@ -1707,18 +1901,25 @@ async function handleScannedCode(raw, method = "manual") {
   scan.stage.hidden = true;
   clearScanResult();
   scan.label.hidden = true;
-  scanStatus(`Buscando código ${code}…`);
+  scanStatus(T.scanChecking(code));
   const generation = cameraGeneration;
   await catalogReady;
-  if (generation !== cameraGeneration || !scan.dialog.open) return true;
+  if (generation !== cameraGeneration || !scan.dialog.open) {
+    setManualScanBusy(false);
+    scanBusy = false;
+    return true;
+  }
   const local = findLocalProduct(code);
   if (local) {
+    setManualScanBusy(false);
     scanBusy = false;
     const hit = local.product.variants && local.product.variants[local.index] ? local.product.variants[local.index] : local.product;
+    const stores = hit.stores || local.product.stores || [];
+    const store = stores.includes(filters.super) ? filters.super : stores[0] || "";
     fetch("/api/barcode/hit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, name: hit.name || local.product.name, brand: (local.product.brands || [])[0] || "", store: (local.product.stores || [])[0] || "" }),
+      body: JSON.stringify({ code, name: hit.name || local.product.name, brand: (hit.brands || local.product.brands || [])[0] || "", store }),
       keepalive: true,
     }).catch(() => {});
     closeScannerThen(() => {
@@ -1730,11 +1931,11 @@ async function handleScannedCode(raw, method = "manual") {
   const request = new AbortController();
   pendingLookup = request;
   try {
-    const response = await fetch(`/api/barcode/${code}`, { signal: request.signal });
+    const response = await fetch(`/api/barcode/${code}?lang=${EN ? "en" : "es"}`, { signal: request.signal });
     if (request.signal.aborted || !scan.dialog.open) return true;
     if (!response.ok) markShopUsed("error");
-    if (response.status === 429) renderScanMessage(code, "Has consultado muchos códigos seguidos. Prueba dentro de un rato o proponlo a mano.", null);
-    else if (!response.ok) renderScanMessage(code, "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.", null);
+    if (response.status === 429) renderScanMessage(code, T.scanTooMany, null);
+    else if (!response.ok) renderScanMessage(code, T.scanError, null);
     else {
       const data = await response.json();
       if (request.signal.aborted || !scan.dialog.open) return true;
@@ -1744,11 +1945,12 @@ async function handleScannedCode(raw, method = "manual") {
   } catch (e) {
     if (request.signal.aborted || !scan.dialog.open) return true;
     markShopUsed("error");
-    renderScanMessage(code, "No se ha podido consultar el código ahora mismo. Inténtalo de nuevo o proponlo a mano.", null);
+    renderScanMessage(code, T.scanError, null);
   } finally {
     if (pendingLookup === request) {
       pendingLookup = null;
       scanBusy = false;
+      setManualScanBusy(false);
     }
   }
   return true;
@@ -1766,15 +1968,17 @@ scan.dialog.addEventListener("click", (e) => { if (e.target === scan.dialog) sca
 scan.dialog.addEventListener("close", () => {
   pendingLookup?.abort();
   pendingLookup = null;
+  scanBusy = false;
+  setManualScanBusy(false);
   stopScannerCamera();
   clearScanResult();
   updateUrl();
-  document.body.classList.remove("shop-locked");
+  unlockAfterDialog();
 });
 scan.form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!scan.code.value.trim()) {
-    scanStatus("Escribe el código (8–14 dígitos) o apunta la cámara.");
+    scanStatus(T.scanNeedCode);
     scan.code.focus();
     return;
   }
@@ -1783,7 +1987,7 @@ scan.form.addEventListener("submit", (event) => {
 
 els.dialogClose.addEventListener("click", () => els.dialog.close());
 els.dialog.addEventListener("click", (e) => { if (e.target === els.dialog) els.dialog.close(); });
-els.dialog.addEventListener("close", () => document.body.classList.remove("shop-locked"));
+els.dialog.addEventListener("close", unlockAfterDialog);
 
 // --- Filtros y lista ------------------------------------------------------------------------------------------
 
@@ -1813,10 +2017,10 @@ function renderChunk() {
   shown += next.length;
   const left = filtered.length - shown;
   els.more.hidden = left <= 0;
-  els.more.textContent = `Mostrar más (quedan ${left})`;
+  els.more.textContent = T.showMore(left);
 }
 
-const ANTI_PEAT = /\b(margarina|girasol|colza|nabina|canola|aceite de soja|aceite de maiz|aceite de semillas|semillas|palma|palmiste|leche de soja|bebida de soja|soja|tofu|seitan|tempeh|edamame|leche de avena|bebida de avena|leche de almendra|bebida vegetal|avena|sardina|sardinas|salmon|caballa|boqueron|boquerones|anchoa|anchoas|omega ?3|aceite de pescado|coca ?cola zero|zero|edulcorante|aspartamo|sucralosa|sacarina|stevia|estevia|eritritol|maltitol|monster|sugarfree|nuez|nueces|pipas|chia|lino|sesamo|cacahuete|crema de cacahuete|frutos secos|almendras|pistachos|donut|donuts|bollycao|oreo|nutella|nocilla|doritos|pringles|cheetos|phoskito|pantera rosa|galletas maria|lenteja|lentejas|garbanzo|garbanzos|alubia|alubias|hummus|legumbre|legumbres|fabada|cocido)\b/;
+const ANTI_PEAT = /\b(margarina|margarine|girasol|sunflower|colza|nabina|canola|rapeseed|aceite de soja|soybean oil|aceite de maiz|corn oil|aceite de semillas|seed oil|semillas|palma|palmiste|palm oil|leche de soja|soy milk|bebida de soja|soja|tofu|seitan|tempeh|edamame|leche de avena|oat milk|bebida de avena|leche de almendra|almond milk|bebida vegetal|plant milk|avena|oatmeal|sardina|sardinas|sardines|salmon|caballa|mackerel|boqueron|boquerones|anchoa|anchoas|anchovies|omega ?3|aceite de pescado|fish oil|coca ?cola zero|diet coke|coke zero|zero|edulcorante|sweetener|aspartamo|aspartame|sucralosa|sucralose|sacarina|stevia|estevia|eritritol|erythritol|maltitol|monster|sugarfree|nuez|nueces|walnuts|pipas|chia|lino|flax|sesamo|sesame|cacahuete|crema de cacahuete|peanut butter|peanuts|frutos secos|almendras|almonds|pistachos|pistachios|donut|donuts|bollycao|oreo|nutella|nocilla|doritos|pringles|cheetos|phoskito|pantera rosa|galletas maria|lenteja|lentejas|lentils|garbanzo|garbanzos|chickpeas|alubia|alubias|beans|hummus|legumbre|legumbres|fabada|cocido)\b/;
 
 function renderBro(show) {
   if (!show) {
@@ -1840,9 +2044,13 @@ function listAction(label, onClick) {
 }
 
 function flash(button, text) {
-  const label = button.textContent;
+  button._flashLabel ??= button.textContent;
+  clearTimeout(button._flashTimer);
   button.textContent = text;
-  setTimeout(() => { button.textContent = label; }, 2000);
+  button._flashTimer = setTimeout(() => {
+    button.textContent = button._flashLabel;
+    button._flashTimer = 0;
+  }, 2000);
 }
 
 async function copyText(text) {
@@ -1865,11 +2073,15 @@ function listText() {
   const groups = new Map();
   for (const p of products) {
     if (!savedCodes.has(p.code)) continue;
-    const store = (p.stores || [])[0] || (EN ? "Other" : "Otros");
+    const stores = p.stores || [];
+    const store = filters.super && stores.includes(filters.super) ? filters.super : stores[0] || (EN ? "Other" : "Otros");
+    const extraStores = stores.filter((s) => s !== store);
+    const note = extraStores.length ? ` [${stores.join(", ")}]` : "";
+    const mark = checkedCodes.has(p.code) ? "[x]" : "[ ]";
     if (!groups.has(store)) groups.set(store, []);
-    groups.get(store).push(`- ${p.name}${p.quantity ? ` (${p.quantity})` : ""}`);
+    groups.get(store).push(`- ${mark} ${p.name}${p.quantity ? ` (${p.quantity})` : ""}${note}`);
   }
-  return [EN ? "My shopping list · peatying.com/en/products" : "Mi lista de la compra · peatying.com/productos", ...[...groups].map(([store, lines]) => `\n${store}:\n${lines.join("\n")}`)].join("\n");
+  return [T.listHeader, ...[...groups].map(([store, lines]) => `\n${store}:\n${lines.join("\n")}`)].join("\n");
 }
 
 function renderListBar() {
@@ -1884,37 +2096,51 @@ function renderListBar() {
   if (filters.sharedList) {
     const shared = new Set(filters.sharedList);
     const matches = products.filter((p) => codesOf(p).some((code) => shared.has(code)));
-    bar.append(el("span", "shop-list-title", `Lista compartida (${matches.length} ${matches.length === 1 ? "producto" : "productos"})`),
-      listAction("Añadir a mi lista", () => {
+    bar.append(el("span", "shop-list-title", T.sharedListTitle(matches.length)),
+      listAction(T.addToMyList, () => {
         for (const p of matches) savedCodes.add(p.code);
         writeSaved();
         Object.assign(filters, { sharedList: null, lista: true });
         applyFilters();
       }),
-      listAction("Ver toda la guía", () => {
+      listAction(T.seeWholeGuide, () => {
         Object.assign(filters, { sharedList: null, lista: false });
         applyFilters();
       }));
     return;
   }
   let armed = 0;
-  bar.append(el("span", "shop-list-title", `Mi lista (${savedCodes.size} ${savedCodes.size === 1 ? "guardado" : "guardados"})`),
-    listAction("Copiar lista", async (button) => flash(button, (await copyText(listText())) ? "Copiada ✓" : "No se pudo copiar")),
-    listAction("Compartir enlace", async (button) => {
+  const actions = [
+    el("span", "shop-list-title", T.myListTitle(savedCodes.size)),
+    listAction(T.copyList, async (button) => flash(button, (await copyText(listText())) ? T.copied : T.copyFail)),
+    listAction(T.shareLink, async (button) => {
       const link = `${location.origin}${BASE_PATH}?lista=${[...savedCodes].join(",")}`;
-      flash(button, (await copyText(link)) ? "Enlace copiado ✓" : "No se pudo copiar");
+      flash(button, (await copyText(link)) ? T.linkCopied : T.copyFail);
     }),
-    listAction("Vaciar", (button) => {
-      if (!armed) {
-        button.textContent = "¿Seguro? Pulsa otra vez";
-        armed = setTimeout(() => { armed = 0; button.textContent = "Vaciar"; }, 4000);
-        return;
-      }
-      clearTimeout(armed);
-      savedCodes.clear();
-      writeSaved();
+  ];
+  if ([...savedCodes].some((code) => checkedCodes.has(code))) {
+    const uncheck = listAction(T.uncheckAll, () => {
+      checkedCodes.clear();
+      writeChecked();
       applyFilters();
-    }));
+    });
+    uncheck.classList.add("shop-list-uncheck");
+    actions.push(uncheck);
+  }
+  actions.push(listAction(T.clear, (button) => {
+    if (!armed) {
+      button.textContent = T.clearConfirm;
+      armed = setTimeout(() => { armed = 0; button.textContent = T.clear; }, 4000);
+      return;
+    }
+    clearTimeout(armed);
+    savedCodes.clear();
+    checkedCodes.clear();
+    writeSaved();
+    writeChecked();
+    applyFilters();
+  }));
+  bar.append(...actions);
 }
 
 function renderEmptyAction(show) {
@@ -1922,10 +2148,10 @@ function renderEmptyAction(show) {
   els.emptyAction.hidden = !show;
   if (!show) return;
   const button = el("button", "shop-btn shop-btn--small shop-btn--solid shop-btn--icon");
-  button.append(cameraIcon(), el("span", null, `Proponer «${filters.q}»`));
+  button.append(cameraIcon(), el("span", null, T.suggestMissing(filters.q)));
   button.type = "button";
   button.addEventListener("click", () => openSuggest("add", { product: filters.q, store: filters.super }));
-  const scanButton = el("button", "shop-btn shop-btn--small", "Escanear código");
+  const scanButton = el("button", "shop-btn shop-btn--small", T.scanBarcode);
   scanButton.type = "button";
   scanButton.addEventListener("click", () => openScanner());
   els.emptyAction.append(button, scanButton);
@@ -1936,10 +2162,10 @@ function renderSuggestBar(show) {
   els.suggestBar.replaceChildren();
   if (!show) return;
   const button = el("button", "shop-btn shop-btn--small shop-btn--icon");
-  button.append(cameraIcon(), el("span", null, "Proponer producto"));
+  button.append(cameraIcon(), el("span", null, T.suggestProduct));
   button.type = "button";
   button.addEventListener("click", () => openSuggest("add", { product: filters.q || "", store: filters.super || "" }));
-  els.suggestBar.append(el("span", null, "¿Echas en falta algún producto aquí?"), button);
+  els.suggestBar.append(el("span", null, T.missingHere), button);
 }
 
 function renderCategoryGuide(category) {
@@ -1990,7 +2216,7 @@ function applyFilters() {
   shown = 0;
   renderChunk();
 
-  els.count.textContent = filtered.length === 1 ? "1 producto" : `${filtered.length} productos`;
+  els.count.textContent = T.countProducts(filtered.length);
   els.clear.hidden = !hasFilters();
   const listActive = filters.lista || Boolean(filters.sharedList);
   const bro = !filtered.length && Boolean(filters.q) && !listActive && ANTI_PEAT.test(normalize(filters.q));
@@ -1998,10 +2224,8 @@ function applyFilters() {
   renderEmptyAction(!filtered.length && Boolean(filters.q) && !bro && !listActive);
   els.status.hidden = filtered.length > 0 || bro;
   if (!filtered.length) {
-    els.status.textContent = filters.lista && !savedCodes.size
-      ? "Aún no has guardado productos. Pulsa el marcador en cualquier ficha para montar tu lista de la compra."
-      : filters.q && !listActive ? "Todavía no está en la guía."
-      : "Ningún producto coincide con estos filtros. Prueba a quitar alguno.";
+    els.status.textContent = filters.lista && !savedCodes.size ? T.listEmpty
+      : filters.q && !listActive ? T.notInGuideYet : T.noMatches;
   }
   renderListBar();
   renderSuggestBar(filtered.length > 0 && !listActive && filters.cat !== "libros");
@@ -2013,7 +2237,7 @@ function applyFilters() {
   for (const button of els.cats.children) button.setAttribute("aria-pressed", String(button.dataset.cat === filters.cat));
   els.tierLimpio.setAttribute("aria-pressed", String(Boolean(filters.nivel)));
   if (els.store.value !== filters.super) els.store.value = filters.super;
-  if (els.q.value !== filters.q) els.q.value = filters.q;
+  if (document.activeElement !== els.q && els.q.value !== filters.q) els.q.value = filters.q;
   els.sort.value = filters.orden;
   els.listToggle.setAttribute("aria-pressed", String(listActive));
   syncSaveUI();
@@ -2028,8 +2252,15 @@ function catButton(label, count, id) {
   return b;
 }
 
+const US_ONLINE_STORES = new Set([
+  "Supermarket Italy", "Donostia Foods", "Yummy Bazaar", "La Tienda",
+  "Straus Family Creamery", "Alexandre Family Farm", "BulkSupplements",
+  "Great Lakes Wellness", "Green Valley Creamery", "Sierra Nevada Cheese Company", "Thorne",
+  "Amazon", "Varios supermercados",
+]);
+
 function buildControls() {
-  els.cats.append(catButton("Todas", products.length, ""));
+  els.cats.append(catButton(T.allCats, products.length, ""));
   for (const c of catalog.categories) els.cats.append(catButton(c.name, c.products.length, c.id));
   els.cats.addEventListener("click", (e) => {
     const button = e.target.closest("button");
@@ -2041,19 +2272,40 @@ function buildControls() {
 
   const counts = new Map();
   for (const p of products) for (const s of p.stores || []) counts.set(s, (counts.get(s) || 0) + 1);
-  for (const s of catalog.stores) {
-    if (s === "raypeat.com") continue;
+  const storeOption = (s) => {
     const option = document.createElement("option");
     option.value = s;
     option.textContent = `${s} (${counts.get(s) || 0})`;
-    els.store.append(option);
+    return option;
+  };
+  if (EN) {
+    const supermarkets = document.createElement("optgroup");
+    supermarkets.label = T.supermarketsGroup;
+    const online = document.createElement("optgroup");
+    online.label = T.onlineGroup;
+    for (const s of catalog.stores) {
+      if (s === "raypeat.com") continue;
+      (US_ONLINE_STORES.has(s) ? online : supermarkets).append(storeOption(s));
+    }
+    if (supermarkets.children.length) els.store.append(supermarkets);
+    if (online.children.length) els.store.append(online);
+  } else {
+    for (const s of catalog.stores) {
+      if (s === "raypeat.com") continue;
+      els.store.append(storeOption(s));
+    }
   }
   els.store.addEventListener("change", () => { markShopUsed(); filters.super = els.store.value; applyFilters(); });
   els.tierLimpio.addEventListener("click", () => { markShopUsed(); filters.nivel = filters.nivel ? "" : "limpio"; applyFilters(); });
+  let qTimer = 0;
   els.q.addEventListener("input", () => {
-    filters.q = els.q.value.trim();
-    if (filters.q.length >= 2) markShopUsed();
-    applyFilters();
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => {
+      qTimer = 0;
+      filters.q = els.q.value.trim();
+      if (filters.q.length >= 2) markShopUsed();
+      applyFilters();
+    }, 100);
   });
   els.sort.addEventListener("change", () => { markShopUsed(); filters.orden = els.sort.value; applyFilters(); });
   els.listToggle.addEventListener("click", () => {
@@ -2063,6 +2315,8 @@ function buildControls() {
     applyFilters();
   });
   els.clear.addEventListener("click", () => {
+    clearTimeout(qTimer);
+    qTimer = 0;
     Object.assign(filters, { cat: "", super: "", nivel: "", q: "", orden: "", lista: false, sharedList: null });
     applyFilters();
   });
@@ -2089,26 +2343,33 @@ function readInitialFilters(params) {
 
 async function init(query) {
   try {
-    const response = await fetch("/productos/catalogo-es.json", { signal: AbortSignal.timeout?.(10000) });
+    const response = await fetch(EN ? "/productos/catalogo-us.json" : "/productos/catalogo-es.json",
+      { signal: AbortSignal.timeout?.(10000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     catalog = await response.json();
-    if (EN) {
-      for (const category of catalog.categories) {
-        category.name = CAT_EN[category.id] || category.name;
-        category.discard_summary = CAT_DISCARD_EN[category.id] || "";
-      }
-    }
   } catch (error) {
-    els.status.textContent = "No se ha podido cargar el catálogo. Recarga la página en un momento.";
+    els.status.textContent = T.catalogError;
     return;
   }
+  const validCodes = new Set();
   for (const category of catalog.categories) {
     for (const p of category.products) {
       const item = { ...p, category };
       item.idx = buildSearchIndex(withVariantText(item));
       products.push(item);
+      validCodes.add(p.code);
     }
   }
+  let prunedSaved = false;
+  for (const code of [...savedCodes]) {
+    if (!validCodes.has(code)) { savedCodes.delete(code); prunedSaved = true; }
+  }
+  if (prunedSaved) writeSaved();
+  let prunedChecked = false;
+  for (const code of [...checkedCodes]) {
+    if (!savedCodes.has(code)) { checkedCodes.delete(code); prunedChecked = true; }
+  }
+  if (prunedChecked) writeChecked();
   const knownStores = catalog.stores.filter((s) => !["raypeat.com", "Varios supermercados", "Amazon"].includes(s));
   if (catalog.stores.includes("Amazon")) knownStores.push("Amazon");
   for (const name of knownStores) {

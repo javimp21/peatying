@@ -3,6 +3,8 @@ package com.ragpeat.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -56,5 +58,12 @@ class SecurityHeadersFilterTest {
             new SecurityHeadersFilter().doFilter(new MockHttpServletRequest("POST", uri), response, new MockFilterChain());
             assertThat(response.getHeader("Cache-Control")).as(uri).isEqualTo("no-store");
         }
+    }
+
+    @Test
+    void filterRunsAtHighestPrecedence() {
+        Order order = SecurityHeadersFilter.class.getAnnotation(Order.class);
+        assertThat(order).isNotNull();
+        assertThat(order.value()).isEqualTo(Ordered.HIGHEST_PRECEDENCE);
     }
 }

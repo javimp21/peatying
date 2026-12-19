@@ -37,8 +37,12 @@ class TopicPageRendererTest {
     @Test
     void rerenderPreservesShoppingGuideDiscovery() {
         var renderer = new TopicPageRenderer(json);
-        assertThat(renderer.index(List.of(), TopicPageRenderer.ES, "/en/topics")).contains("href=\"/productos\"");
-        assertThat(renderer.index(List.of(), TopicPageRenderer.EN, "/temas")).contains("href=\"/en/products\"");
+        assertThat(renderer.index(List.of(), TopicPageRenderer.ES, "/en/topics"))
+                .contains("href=\"/productos\"", "hreflang=\"x-default\" href=\"https://peatying.com/temas\"");
+        assertThat(renderer.index(List.of(), TopicPageRenderer.EN, "/temas"))
+                .contains("href=\"/en/products\"", "hreflang=\"x-default\" href=\"https://peatying.com/temas\"");
+        assertThat(renderer.page(page("sal", "Sal"), TopicPageRenderer.EN, "/temas/sal", List.of()))
+                .contains("hreflang=\"x-default\" href=\"https://peatying.com/temas/sal\"");
         assertThat(renderer.sitemap(List.of(), List.of()))
                 .contains("https://peatying.com/en/products</loc>", "https://peatying.com/productos</loc>");
     }

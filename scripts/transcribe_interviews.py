@@ -56,15 +56,26 @@ def http_json(req, timeout=600, retries=5):
     """Hace la petición y, si el proveedor dice que vayamos más despacio (429/529), espera y reintenta."""
     for attempt in range(retries):
         try:
-            return json.loads(urllib.request.urlopen(req, timeout=timeout).read())
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read())
         except urllib.error.HTTPError as e:
             body = e.read()[:500]
             if e.code in (429, 500, 502, 503, 529) and attempt < retries - 1:
-                wait = float(e.headers.get("retry-after") or 20 * (attempt + 1))
+                try:
+                    wait = float(e.headers.get("retry-after") or 20 * (attempt + 1))
+                except ValueError:
+                    wait = 20 * (attempt + 1)
                 print(f"   {e.code}, espero {wait:.0f} s…", flush=True)
                 time.sleep(min(wait, 300))
                 continue
             raise RuntimeError(f"HTTP {e.code}: {body!r}") from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if attempt < retries - 1:
+                wait = 20 * (attempt + 1)
+                print(f"   Red ({e}), espero {wait:.0f} s…", flush=True)
+                time.sleep(min(wait, 300))
+                continue
+            raise RuntimeError(f"Red: {e}") from None
 
 
 def multipart(fields, file=None):
@@ -89,15 +100,19 @@ def compressed(url, name):
     os.makedirs(TMP_DIR, exist_ok=True)
     source, target = os.path.join(TMP_DIR, name + ".mp3"), os.path.join(TMP_DIR, name + ".ogg")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=900) as resp, open(source, "wb") as f:
-        while chunk := resp.read(1 << 20):
-            f.write(chunk)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-ac", "1", "-ar", "16000",
-                    "-c:a", "libopus", "-b:a", "16k", target], check=True)
-    with open(target, "rb") as f:
-        data = f.read()
-    os.remove(source)
-    os.remove(target)
+    try:
+        with urllib.request.urlopen(req, timeout=900) as resp, open(source, "wb") as f:
+            while chunk := resp.read(1 << 20):
+                f.write(chunk)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", source, "-ac", "1", "-ar", "16000",
+                        "-c:a", "libopus", "-b:a", "16k", target], check=True)
+        with open(target, "rb") as f:
+            data = f.read()
+        return data
+    finally:
+        for temp_path in (source, target):
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
     return data
 
 
@@ -153,7 +168,10 @@ Reply ONLY with a JSON list of consecutive ranges covering every sentence from 0
         costs["input_tokens"] += resp["usage"]["input_tokens"]
         costs["output_tokens"] += resp["usage"]["output_tokens"]
     text = "".join(b.get("text", "") for b in resp["content"])
-    ranges = json.loads(re.search(r"\[.*\]", text, re.S).group(0))
+    start = text.find("[")
+    if start < 0:
+        raise ValueError("sin array JSON en la respuesta")
+    ranges, _ = json.JSONDecoder().raw_decode(text, start)
     covered = sorted(i for r in ranges for i in range(r["from"], r["to"] + 1))
     if covered != list(range(last + 1)) or any(r.get("speaker") not in ("PEAT", "HOST", "CALLER") for r in ranges):
         raise ValueError("rangos incompletos o hablante desconocido")
@@ -207,7 +225,7 @@ def main():
     jobs = []
     for line in open(sys.argv[1], encoding="utf-8"):
         if "\t" in line:                     # "id<TAB>tema<TAB>url": episodios de fuera de toxinless.com
-            name, topic, url = line.rstrip("\n").split("\t")
+            name, topic, url = line.rstrip("\r\n").split("\t")
             jobs.append((url, name, topic))
         elif "toxinless.com" in line:        # "estado tamaño url" o solo "url"
             jobs.append((line.split()[-1], None, None))

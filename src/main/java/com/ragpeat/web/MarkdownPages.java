@@ -1,11 +1,10 @@
 package com.ragpeat.web;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -60,7 +59,6 @@ public class MarkdownPages extends OncePerRequestFilter {
             Map.entry("/temas", "static/temas/index.html"),
             Map.entry("/en/topics", "static/en/topics/index.html"));
 
-    private static final String SHOP_CATALOG = "static/productos/catalogo-es.json";
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Ya convertidas: las páginas no cambian mientras la aplicación está en marcha. */
@@ -70,12 +68,12 @@ public class MarkdownPages extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String path = normalize(request.getRequestURI());
-        if (path.equals("/llms.txt") && "GET".equals(request.getMethod())) {
+        if (path.equals("/llms.txt") && ("GET".equals(request.getMethod()) || "HEAD".equals(request.getMethod()))) {
             // Servido aquí para decir que es UTF-8 (lleva rayas y tildes); como archivo estático saldría sin charset.
             byte[] body = new ClassPathResource("static/llms.txt").getContentAsByteArray();
             response.setContentType("text/plain;charset=UTF-8");
             response.setContentLength(body.length);
-            response.getOutputStream().write(body);
+            if ("GET".equals(request.getMethod())) response.getOutputStream().write(body);
             return;
         }
         String source = source(path);
@@ -142,20 +140,15 @@ public class MarkdownPages extends OncePerRequestFilter {
     private String markdown(String path, String source) throws IOException {
         String cached = cache.get(path);
         if (cached != null) return cached;
-        ClassPathResource resource = new ClassPathResource(source);
-        if (!resource.exists()) return null;            // un tema que no existe
-        String text;
-        try (InputStream in = resource.getInputStream()) {
-            text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
         String markdown;
-        ClassPathResource catalog = new ClassPathResource(SHOP_CATALOG);
-        if ((path.equals("/productos") || path.equals("/en/products")) && catalog.exists()) {
-            try (InputStream in = catalog.getInputStream()) {
-                markdown = shopCatalogMarkdown(new String(in.readAllBytes(), StandardCharsets.UTF_8),
-                        path.equals("/en/products") ? text : null);
-            }
+        if (path.equals("/productos") || path.equals("/en/products")) {
+            String country = path.equals("/en/products") ? "us" : "es";
+            ClassPathResource catalog = new ClassPathResource("static/productos/catalogo-" + country + ".json");
+            markdown = shopCatalogMarkdown(catalog.getContentAsString(StandardCharsets.UTF_8));
         } else {
+            ClassPathResource resource = new ClassPathResource(source);
+            if (!resource.exists()) return null;        // un tema que no existe
+            String text = resource.getContentAsString(StandardCharsets.UTF_8);
             markdown = source.endsWith(".md") ? text : fromHtml(text, path);
         }
         cache.put(path, markdown);
@@ -164,33 +157,19 @@ public class MarkdownPages extends OncePerRequestFilter {
 
     /** La guía de compra completa en Markdown, sacada del catálogo que carga la página (que en HTML se pinta con JavaScript). */
     static String shopCatalogMarkdown(String catalogJson) {
-        return shopCatalogMarkdown(catalogJson, null);
-    }
-
-    static String shopCatalogMarkdown(String catalogJson, String englishPage) {
-        boolean en = englishPage != null;
-        String guide = SITE + (en ? "/en/products" : "/productos");
-        // Reuse the English labels and exclusion criteria already published in the guide.
-        Map<String, JsonNode> translations = new HashMap<>();
-        if (en) {
-            for (Element script : Jsoup.parse(englishPage).select("script[type=application/ld+json]")) {
-                for (JsonNode item : JSON.readTree(script.data()).path("mainEntity").path("itemListElement")) {
-                    translations.put(item.path("url").asText(""), item);
-                }
-            }
-        }
         JsonNode root = JSON.readTree(catalogJson);
+        boolean en = root.path("country").path("code").asText("").equals("us");
+        String guide = SITE + (en ? "/en/products" : "/productos");
         JsonNode categories = root.path("categories");
         int products = 0;
         for (JsonNode category : categories) products += category.path("products").size();
         StringBuilder out = new StringBuilder();
         if (en) {
-            out.append("# Shopping guide: supermarkets in Spain\n\n")
+            out.append("# Shopping guide: supermarkets in the United States\n\n")
                     .append("[Scan a barcode or type its number](").append(guide).append("?scan=1). ")
                     .append("Peatying checks the guide or screens available ingredients for seed oils, gums, nitrites and other additives. ")
                     .append("An unknown result is not a pass. Check the package for changes.\n\n")
                     .append(products).append(" products in ").append(categories.size()).append(" categories. ")
-                    .append("Product names and label notes are in the original Spanish. ")
                     .append("Ratings: Clean, Minor caveat or Acceptable.\n\n");
         } else {
             out.append("# Guía de compra: supermercados de España\n\n")
@@ -205,16 +184,21 @@ public class MarkdownPages extends OncePerRequestFilter {
             String id = category.path("id").asText("");
             boolean books = id.equals("libros");
             String url = guide + "?cat=" + id;
-            JsonNode labels = translations.getOrDefault(url, category);
-            out.append("## ").append(labels.path("name").asText("")).append(" (").append(category.path("products").size()).append(")\n\n")
+            out.append("## ").append(category.path("name").asText("")).append(" (").append(category.path("products").size()).append(")\n\n")
                     .append(url).append("\n\n");
-            String summary = labels.path(en ? "description" : "discard_summary").asText("");
+            String summary = category.path("discard_summary").asText("");
             if (!summary.isBlank()) out.append(summary).append("\n\n");
             for (JsonNode p : category.path("products")) {
-                List<String> where = new java.util.ArrayList<>();
-                for (JsonNode store : p.path("stores")) where.add(store.asText(""));
-                String quantity = p.path("quantity").asText("");
-                String place = String.join(", ", where) + (quantity.isBlank() ? "" : (where.isEmpty() ? "" : " · ") + quantity);
+                String place;
+                if (p.path("variants").size() > 1) {
+                    var options = new StringJoiner("; ");
+                    for (JsonNode variant : p.path("variants")) {
+                        options.add(productPlace(variant, en));
+                    }
+                    place = options.toString();
+                } else {
+                    place = productPlace(p, en);
+                }
                 out.append("- **").append(p.path("name").asText("")).append("**");
                 if (!place.isBlank()) out.append(" (").append(place).append(')');
                 if (!books) out.append(" — ").append(level(p.path("tier").asText(""), p.path("matiz").asText(""), en));
@@ -223,6 +207,24 @@ public class MarkdownPages extends OncePerRequestFilter {
             out.append('\n');
         }
         return out.toString().strip() + "\n\n---\nWeb page: " + guide + "\n";
+    }
+
+    private static String productPlace(JsonNode p, boolean en) {
+        var where = new StringJoiner(", ");
+        for (JsonNode store : p.path("stores")) {
+            String name = store.asText("");
+            String date = p.path("store_observations").path(name).path("date").asText("");
+            where.add(date.isBlank() ? name : name + (en
+                    ? " (seen " + date + ", current stock unknown)"
+                    : " (visto " + date + ", stock actual desconocido)"));
+        }
+        var parts = new StringJoiner(" · ");
+        if (where.length() > 0) parts.add(where.toString());
+        String quantity = p.path("quantity").asText("");
+        String label = p.path("label").asText("");
+        if (!quantity.isBlank()) parts.add(quantity);
+        if (!label.isBlank() && !quantity.equals(label)) parts.add(label);
+        return parts.toString();
     }
 
     private static String level(String tier, String note, boolean en) {
@@ -301,10 +303,15 @@ public class MarkdownPages extends OncePerRequestFilter {
                 String text = inline(child).strip();
                 switch (child.tagName()) {
                     case "a" -> out.append(link(child, text));
-                    case "strong", "b" -> out.append("**").append(text).append("**");
+                    case "strong", "b" -> { if (!text.isEmpty()) out.append("**").append(text).append("**"); }
                     case "em", "i" -> { if (!text.isEmpty()) out.append('*').append(text).append('*'); }
                     case "br" -> out.append("\n");
-                    default -> out.append(inline(child));
+                    default -> {
+                        if (!text.isEmpty()) {
+                            if (out.length() > 0 && !Character.isWhitespace(out.charAt(out.length() - 1))) out.append(' ');
+                            out.append(text);
+                        }
+                    }
                 }
             }
         }

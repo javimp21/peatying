@@ -59,7 +59,7 @@ public final class PersonalData {
      */
     private static final Pattern LABEL = Pattern.compile(
             // (?:\s*\(...\))?: un paréntesis corto antes de los dos puntos, como "Fecha de nacimiento (edad):".
-            "(?:^[ \\t]*(?:" + WEAK_LABELS + ")|(?<![\\p{L}\\d])(?:" + STRONG_LABELS + "))(?:\\s*\\([^)\\n]{0,20}\\))?\\.?\\s*:(?!\\*)\\s*",
+            "(?:^[ \\t]*(?:" + WEAK_LABELS + ")|(?<![\\p{L}\\d])(?:" + STRONG_LABELS + "))(?:\\s*\\([^)\\n]{0,20}\\))?\\.?\\s*:(?!\\*)[ \\t]*",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.MULTILINE);
 
     /** Datos que se reconocen solos, sin etiqueta delante. */
@@ -97,9 +97,11 @@ public final class PersonalData {
                 valueEnd = end.start();
             }
             // Si en la misma columna empieza otra etiqueta ("HC: 123 Fecha Nac.: ..."), el valor acaba ahí.
-            Matcher next = LABEL.matcher(text).region(valueStart + 1, valueEnd).useAnchoringBounds(false);
-            if (valueStart + 1 < valueEnd && next.find()) {
-                valueEnd = next.start();
+            if (valueStart + 1 < valueEnd) {
+                Matcher next = LABEL.matcher(text).region(valueStart + 1, valueEnd).useAnchoringBounds(false);
+                if (next.find()) {
+                    valueEnd = next.start();
+                }
             }
             out.append(text, copied, valueStart);
             if (!text.substring(valueStart, valueEnd).isBlank()) {

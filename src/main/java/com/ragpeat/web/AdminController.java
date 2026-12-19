@@ -47,7 +47,7 @@ public class AdminController {
     private final JdbcClient jdbc;
     private final ClientInfo clientInfo;
     private final byte[] token;
-    private final RateLimiter failures = new RateLimiter(10, Duration.ofHours(1), 1000, Clock.systemUTC());
+    private final RateLimiter failures = new RateLimiter(10, Duration.ofHours(1), Integer.MAX_VALUE, Integer.MAX_VALUE, Clock.systemUTC());
     private final AdminSessions sessions = new AdminSessions(Clock.systemUTC());
 
     public AdminController(JdbcClient jdbc, ClientInfo clientInfo, @Value("${admin.token:}") String token) {
@@ -146,13 +146,13 @@ public class AdminController {
         result.put("visits", jdbc.sql("""
                 SELECT v.day::text AS day, count(*) AS visitors,
                        (SELECT count(DISTINCT c.visitor_hash) FROM conversations c
-                         WHERE c.created_at::date = v.day AND NOT c.internal
+                         WHERE (c.created_at AT TIME ZONE 'UTC')::date = v.day AND NOT c.internal
                            AND EXISTS (SELECT 1 FROM chat_messages m WHERE m.conversation_id = c.id AND m.role = 'assistant')) AS askers
                 FROM page_views v
                 GROUP BY v.day ORDER BY v.day
                 """).query().listOfRows());
         List<Map<String, Object>> daily = jdbc.sql("""
-                SELECT c.created_at::date::text AS day,
+                SELECT (c.created_at AT TIME ZONE 'UTC')::date::text AS day,
                        count(DISTINCT c.id) AS conversations,
                        count(*) FILTER (WHERE m.role = 'user') AS questions,
                        round(avg(m.latency_ms) / 1000.0, 1) AS seconds,
@@ -205,7 +205,7 @@ public class AdminController {
                            EXISTS (
                                SELECT 1 FROM conversations c
                                WHERE c.visitor_hash = v.visitor_hash
-                                 AND c.created_at::date = v.day
+                                 AND (c.created_at AT TIME ZONE 'UTC')::date = v.day
                                  AND NOT c.internal
                                  AND EXISTS (SELECT 1 FROM chat_messages m WHERE m.conversation_id = c.id AND m.role = 'assistant')
                            ) AS asked
@@ -257,7 +257,7 @@ public class AdminController {
                        count(*) FILTER (WHERE scanner_error) AS errors,
                        count(*) FILTER (WHERE scanner_repeated) AS repeated
                 FROM page_views
-                WHERE scanner_opened IS NOT NULL AND day >= CURRENT_DATE - 29
+                WHERE scanner_opened IS NOT NULL AND day >= (now() AT TIME ZONE 'UTC')::date - 29
                 GROUP BY day, entry_section, device, channel ORDER BY day DESC
                 """).query().listOfRows());
         result.put("scannerGaps", jdbc.sql("""
@@ -267,6 +267,25 @@ public class AdminController {
                 GROUP BY code HAVING bool_and(verdict IN ('unknown','not_found'))
                 ORDER BY days DESC, attempts DESC, code LIMIT 30
                 """).query().listOfRows());
+        result.put("scannerCleanCandidates", jdbc.sql("""
+                SELECT code,
+                       max(product_name) AS name,
+                       max(brand) AS brand,
+                       max(store) AS store,
+                       max(country) AS country,
+                       count(*) AS scans,
+                       max(scanned_at) AS last_at
+                FROM barcode_scans
+                GROUP BY code
+                HAVING (array_agg(verdict ORDER BY scanned_at DESC))[1] = 'clean_candidate'
+                ORDER BY scans DESC, last_at DESC
+                LIMIT 30
+                """).query().listOfRows());
+        result.put("voiceTranscriptionsTotal", jdbc.sql(
+                "SELECT coalesce(sum(transcriptions), 0) FROM voice_usage").query(Long.class).single());
+        result.put("voiceTranscriptionsLast30d", jdbc.sql(
+                "SELECT coalesce(sum(transcriptions), 0) FROM voice_usage WHERE day >= (now() AT TIME ZONE 'UTC')::date - 29")
+                .query(Long.class).single());
         result.put("barcodeScansTotal", jdbc.sql("SELECT count(*) FROM barcode_scans").query(Long.class).single());
         result.put("barcodeScansByVerdict", jdbc.sql(
                 "SELECT verdict, count(*) AS scans FROM barcode_scans GROUP BY verdict ORDER BY scans DESC").query().listOfRows());

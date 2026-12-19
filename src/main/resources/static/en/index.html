@@ -119,10 +119,11 @@
             <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor"/></svg>
           </button>
           <button type="submit" id="send" class="send" aria-label="Ask">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <svg class="icon-send" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
+            <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor"/></svg>
           </button>
         </div>
         <!-- El aviso va aquí, fijo y una sola vez, en vez de repetirlo el bot en cada respuesta. -->
@@ -143,13 +144,13 @@
       <aside id="intl-guide-banner" class="intl-guide-banner" aria-label="Supermarket guide country vote">
         <span class="intl-guide-tag">Supermarket guide</span>
         <p class="intl-guide-title" id="intl-guide-title">Which country should the shopping guide cover next?</p>
-        <p class="intl-guide-sub" id="intl-guide-sub">The guide covers Spain. You can scan barcodes elsewhere too, but ingredient data varies by country.</p>
+        <p class="intl-guide-sub" id="intl-guide-sub">The guide covers the United States and Spain. You can scan barcodes elsewhere too, but ingredient data varies by country.</p>
         <div class="intl-guide-actions" id="intl-guide-actions">
-          <button type="button" class="intl-vote-btn" data-quick-country="United States">Vote: United States</button>
+          <button type="button" class="intl-vote-btn" data-quick-country="Canada">Vote: Canada</button>
           <button type="button" class="intl-vote-btn" data-quick-country="United Kingdom">Vote: United Kingdom</button>
           <a class="intl-vote-other" href="/en/products?vote=1">Other country →</a>
         </div>
-        <p class="intl-guide-foot" id="intl-guide-foot"><a href="/en/products">Browse the shopping guide for Spain →</a></p>
+        <p class="intl-guide-foot" id="intl-guide-foot">Shopping guides: <a href="/en/products">United States</a> · <a href="/productos" hreflang="es">Spain</a></p>
       </aside>
 
       <aside class="support-card">
@@ -178,7 +179,7 @@
 
   <footer class="footer">
     AI-generated answers based on Ray Peat's articles from
-    <a href="https://raypeat.com/articles/" target="_blank" rel="noopener">raypeat.com</a>, his books and his radio interviews.
+    <a href="https://raypeat.com/articles/" target="_blank" rel="noopener">raypeat.com</a>, his books, his newsletter and his radio interviews.
     They may contain errors and are not medical advice.
     Questions are stored anonymously to improve the service.
     Independent project, not affiliated with Ray Peat or raypeat.com.

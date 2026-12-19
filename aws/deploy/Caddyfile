@@ -3,6 +3,8 @@
 # caduque y redirige http:// a https:// sin que tengamos que hacer nada más.
 
 peatying.com {
+	@compressible not path /api/chat
+	encode @compressible zstd gzip
 	# Las peticiones a la API son una pregunta de 3000 caracteres como mucho: cualquier cosa más grande
 	# es un abuso (subir megas para agotar la memoria). Se corta aquí, antes de llegar a la app.
 	# Las excepciones: adjuntar un documento (PDF o foto de hasta 5 MB) y una pregunta por voz (hasta 3 MB);

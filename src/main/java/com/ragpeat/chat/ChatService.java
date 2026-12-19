@@ -59,7 +59,7 @@ public class ChatService {
     // marcadores sin mirar: con 3, el bot acababa diciendo "Peat no habla de X" sin haberlo buscado.
     private static final int MAX_SEARCHES_WITH_DOCUMENT = 6;
     private static final int MAX_TURNS = 9;         // red de seguridad contra un bucle infinito
-    private static final Pattern CITATION = Pattern.compile("\\[(\\d+)]"); // "[3]" -> captura "3"
+    private static final Pattern CITATION = Pattern.compile("\\[(\\d{1,4})]"); // "[3]" -> captura "3"
 
     /** La herramienta tal como la ve Claude: nombre, para qué sirve y qué datos necesita (JSON Schema). */
     private static Tool searchTool(int resultsPerSearch) {
@@ -261,7 +261,12 @@ public class ChatService {
                     response.stopReason().map(Object::toString).orElse("ninguno"));
 
             if (response.stopReason().filter(StopReason.REFUSAL::equals).isPresent()) {
-                return new ChatAnswer("Lo siento, no puedo responder a esa pregunta.", new TreeMap<>(), searches,
+                listener.onDiscardText();
+                listener.finish();
+                String refusal = "en".equals(pageLang)
+                        ? "Sorry, I can't answer that question."
+                        : "Lo siento, no puedo responder a esa pregunta.";
+                return new ChatAnswer(refusal, new TreeMap<>(), searches,
                         usage, List.of(), List.of());
             }
 
@@ -496,7 +501,7 @@ public class ChatService {
 
     /** La respuesta anterior con sus citas pasadas a los números nuevos; las que no se vuelven a enseñar se quitan. */
     static String renumbered(String text, Map<Integer, Integer> renumber) {
-        Matcher matcher = Pattern.compile("(\\s?)\\[(\\d+)]").matcher(text);
+        Matcher matcher = Pattern.compile("(\\s?)\\[(\\d{1,4})]").matcher(text);
         StringBuilder out = new StringBuilder();
         while (matcher.find()) {
             Integer number = renumber.get(Integer.parseInt(matcher.group(2)));
@@ -549,7 +554,7 @@ public class ChatService {
      * confundirlos con los números de la búsqueda nueva (que vuelven a empezar en [1]).
      */
     static String withoutCitations(String text) {
-        return text.replaceAll("\\s?\\[\\d+]", "");
+        return text.replaceAll("\\s?\\[\\d{1,4}]", "");
     }
 
     /**

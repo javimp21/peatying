@@ -116,7 +116,7 @@ public class QualityCommand implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (!List.of(args).contains("quality")) {
+        if (args.length == 0 || !"quality".equals(args[0])) {
             return;
         }
         List<QualityQuestion> questions = json.readValue(Path.of("eval", "quality.json").toFile(),

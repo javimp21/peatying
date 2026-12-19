@@ -89,4 +89,14 @@ class RateLimiterTest {
         clock.advance(Duration.ofHours(14));                   // 00:00 UTC: solo han pasado 14 horas
         assertThat(limiter.tryAcquire("2.2.2.2")).isTrue();
     }
+
+    @Test
+    void ipv6AddressesInSameSlash64ShareQuota() {
+        FakeClock clock = new FakeClock();
+        RateLimiter limiter = new RateLimiter(1, Duration.ofMinutes(60), 100, clock);
+
+        assertThat(limiter.tryAcquire("2001:db8:abcd:0012::1")).isTrue();
+        assertThat(limiter.tryAcquire("2001:db8:abcd:0012::ffff")).isFalse();
+        assertThat(limiter.tryAcquire("2001:db8:abcd:0013::1")).isTrue();
+    }
 }

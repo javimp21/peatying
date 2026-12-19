@@ -51,6 +51,7 @@
       <nav class="actions">
         <a href="/en" class="ghost" hreflang="en" lang="en" title="English version">EN</a>
         <a href="/about" class="ghost about-link"><span class="wide-only">Sobre Ray Peat</span><span class="narrow-only">About</span></a>
+        <a href="/productos" class="ghost shop-link">Guía de compra</a>
         <!-- Solo se ve si hay conversaciones guardadas en este navegador (app.js lo muestra) -->
         <button type="button" id="history" class="ghost icon-ghost" aria-label="Historial" title="Historial" hidden>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
@@ -58,7 +59,6 @@
         </button>
         <!-- Solo se ven cuando hay conversación (app.js los muestra) -->
         <button type="button" id="new-chat" class="ghost" hidden>Nueva<span class="wide-only"> conversación</span></button>
-        <a href="/productos" class="ghost shop-link">Guía de compra</a>
       </nav>
     </header>
 
@@ -120,10 +120,11 @@
             <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor"/></svg>
           </button>
           <button type="submit" id="send" class="send" aria-label="Preguntar">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <svg class="icon-send" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
+            <svg class="icon-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor"/></svg>
           </button>
         </div>
         <!-- El aviso va aquí, fijo y una sola vez, en vez de repetirlo el bot en cada respuesta. -->
@@ -166,7 +167,7 @@
 
   <footer class="footer">
     Respuestas generadas por IA a partir de los artículos de
-    <a href="https://raypeat.com/articles/" target="_blank" rel="noopener">raypeat.com</a> y de sus entrevistas de radio.
+    <a href="https://raypeat.com/articles/" target="_blank" rel="noopener">raypeat.com</a>, sus libros, su newsletter y sus entrevistas de radio.
     Pueden contener errores y no son consejo médico.
     Las preguntas se guardan de forma anónima para mejorar el servicio.
     Proyecto independiente, sin relación con Ray Peat ni con raypeat.com.

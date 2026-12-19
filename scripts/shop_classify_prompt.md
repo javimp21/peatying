@@ -22,6 +22,8 @@ Sé MUY estricto: un falso positivo (colar un ultraprocesado o un producto con O
    - Edulcorantes artificiales o polialcoholes (aspartamo, acesulfamo, sucralosa, sacarina, maltitol, sorbitol, stevia en productos que buscan azúcar real), jarabe de glucosa-fructosa, glutamato (E-621).
    - Conservantes agresivos o añadidos innecesarios: nitritos/nitratos (E-250/251/252), sorbato/ácido sórbico (E-200/202), natamicina (E-235), lisozima (E-1105), benzoatos (E-211), sulfitos, EDTA (E-385), fosfatos/polifosfatos (E-450/451/452), hierro añadido.
 
+4. **Azúcar común o de caña:** donde la categoría lo permita, no justifica `con_matiz` por sí solo ni se suma a otros avisos. Puede figurar en la descripción de la receta, nunca como pega en `matiz` o `motivo`. No confundas azúcar con edulcorantes, dextrosa o jarabes. Respeta las exclusiones específicas de cada categoría.
+
 ## Criterios específicos por categoría
 
 ### `natas-mantequilla`
@@ -30,8 +32,8 @@ Sé MUY estricto: un falso positivo (colar un ultraprocesado o un producto con O
 - `descartar`: margarinas, mantequillas light con agua/almidón/emulgentes, natas con cualquier goma, carragenano, E-471, fosfatos o almidón.
 
 ### `leche-yogur`
-- `limpio`: leche de vaca, cabra u oveja (entera, semidesnatada o desnatada) con un solo ingrediente (leche); yogur natural o kéfir solo con leche (y nata) y fermentos lácticos, sea entero o desnatado 0 %.
-- `con_matiz`: leche con `"Vitaminas A/D añadidas"` o `"Sin lactosa (lactasa)"`; yogur natural limpio con `"Lleva leche en polvo añadida"` o `"Lleva proteínas lácteas añadidas"` o `"Con azúcar de caña / fruta simple"` (siempre sin gomas, almidón ni aromas raros).
+- `limpio`: leche de vaca, cabra u oveja (entera, semidesnatada o desnatada) con un solo ingrediente (leche); yogur o kéfir con leche (y nata) y fermentos lácticos, sea entero o desnatado 0 %, con o sin azúcar. En bebidas de yogur se admite fruta real.
+- `con_matiz`: leche con `"Vitaminas A/D añadidas"` o `"Sin lactosa (lactasa)"`; yogur natural o líquido con `"Lleva leche en polvo añadida"` o `"Lleva proteínas lácteas añadidas"` (siempre sin gomas, almidón ni aromas raros).
 - `descartar`: bebidas vegetales (soja, avena, almendra, arroz), productos con fosfatos, estabilizantes, gomas, almidón, edulcorantes o aromas artificiales.
 
 ### `quesos`
@@ -60,8 +62,8 @@ Sé MUY estricto: un falso positivo (colar un ultraprocesado o un producto con O
 
 ### `jamon-embutidos`
 - `limpio`: **solo carne (cerdo, pavo o vacuno) y sal** (p. ej. jamón serrano/ibérico sin conservantes ni azúcares).
-- `con_matiz`: sin nitritos, sin nitratos, sin carragenano, sin fosfatos y sin dextrosa/soja, pero con un matiz menor como `"Lleva antioxidante (E-300 / E-301)"` o `"Lleva especias / pizca de azúcar"`.
-- `descartar`: cualquier producto con E-250, E-251, E-252, nitritos, nitratos, carragenanos, fosfatos, dextrosa, jarabe de glucosa, fécula/almidón, soja o aroma de humo.
+- `con_matiz`: sin nitritos, sin nitratos, sin carragenano, sin fosfatos y sin dextrosa/soja, pero con un matiz menor como `"Lleva antioxidante (E-300 / E-301)"` o `"Lleva especias"`.
+- `descartar`: cualquier producto con E-250, E-251, E-252, nitritos, nitratos, carragenanos, fosfatos, azúcar, dextrosa, jarabe de glucosa, fécula/almidón, soja o aroma de humo.
 
 ### `zumos`
 - `limpio`: **100 % zumo exprimido directo** (no a partir de concentrado), solo fruta (naranja, mandarina, uva, piña, manzana, granada...), con o sin su propia pulpa natural, sin aditivos. La pulpa de la propia fruta NO es un matiz negativo.
@@ -100,6 +102,7 @@ Sé MUY estricto: un falso positivo (colar un ultraprocesado o un producto con O
 - `descartar`: cualquier plato con aceite de girasol, colza, soja, maíz o palma, extracto de levadura, glutamato (E-621/627/631/635), almidón modificado, maltodextrina, dextrosa, gomas/espesantes, nitritos, conservantes, tofu/soja/seitán o ingredientes incompletos/en otro idioma.
 
 ### `salsas`
+- El azúcar añadido **no** es un matiz en ninguna salsa, incluidos sofritos, salsas verdes y chutneys. Revisa el aceite y los aditivos por separado: si pone «virgen» no asumas «virgen extra». Si hay aceite sin especificar como virgen extra y ácido cítrico, indica ambos.
 - `limpio`:
   - Tomate frito, tomate triturado, passata o salsa de tomate solo con tomate, **aceite de oliva virgen extra** (o sin aceite), cebolla/ajo/hierbas, sal y opcionalmente azúcar (el azúcar en tomate frito NO es un matiz negativo).
   - Mostaza simple solo con agua, semillas de mostaza, vinagre, sal y especias (**sin sulfitos / E-224** ni conservantes).

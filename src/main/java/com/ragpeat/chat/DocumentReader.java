@@ -1,8 +1,11 @@
 package com.ragpeat.chat;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.models.messages.Base64ImageSource;
@@ -44,6 +47,20 @@ public class DocumentReader {
     public DocumentReader(AnthropicClient client, @Value("${anthropic.model}") String model) {
         this.client = client;
         this.model = model;
+    }
+
+    /** Límite conservador de páginas en un PDF para acotar el gasto de tokens en Claude. */
+    public static final int MAX_PDF_PAGES = 25;
+    private static final Pattern PDF_PAGE_DICT = Pattern.compile("/Type\\s*/Page(?![a-zA-Z])");
+
+    public static int estimatePdfPages(byte[] data) {
+        String raw = new String(data, StandardCharsets.ISO_8859_1);
+        Matcher m = PDF_PAGE_DICT.matcher(raw);
+        int count = 0;
+        while (m.find()) {
+            count++;
+        }
+        return count;
     }
 
     public static Optional<Kind> detect(byte[] data) {

@@ -38,8 +38,93 @@
       "name": "Carnes bio y sin sulfitos",
       "after_category": "jamon-embutidos",
       "discard_summary": "Bajas en PUFA (priorizar): rumiantes (ternera/vacuno, cordero y cabra), mejor de pasto, cortes con colágeno (morcillo, carrillada, rabo, ossobuco, huesos de caldo) e hígado semanal. Altas en PUFA (limitar o elegir magro): cerdo, pollo, pavo y pato. En etiqueta: cualquier corte fresco sin ingredientes sirve; aquí listamos carnes ecológicas y picadas/hamburguesas sin sulfitos (E-221), evitando «burger meat», marinados y asados con aceite de girasol, fosfatos o nitritos."
+    },
+    {
+      "id": "fruta-preparada",
+      "name": "Compotas y fruta en conserva",
+      "discard_summary": "Descartamos compotas, conservas y fruta deshidratada con sulfitos, sorbatos, aceites de semillas, edulcorantes o jarabe de glucosa y fructosa. Indicamos si la fruta viene en almíbar o en su jugo."
+    },
+    {
+      "id": "conservas-vegetales",
+      "name": "Conservas vegetales",
+      "discard_summary": "Descartamos conservas vegetales con aceites de semillas, sulfitos, benzoatos, sorbatos o potenciadores del sabor. Priorizamos las que solo llevan verdura, agua y sal."
     }
   ],
+  "reviewed_notes": {
+    "salsas:8410300365280:acd0bad6a10f": {
+      "matiz": null,
+      "motivo": "Tomate y seis hortalizas con aceite de oliva virgen extra, azúcar y sal, sin espesantes."
+    },
+    "salsas:8424523030122:b08898698752": {
+      "matiz": null,
+      "motivo": "Tomate, aceite de oliva virgen extra, azúcar y sal, sin espesantes ni conservantes."
+    },
+    "salsas:8431876272741:113263f2ad48": {
+      "matiz": null,
+      "motivo": "Tomate y concentrado de tomate ecológicos con aceite de oliva virgen extra, azúcar y sal."
+    },
+    "salsas:8480000171634:dc7d4b684225": {
+      "matiz": "Aceite de oliva sin especificar si es virgen extra"
+    },
+    "salsas:4335619025080:1440ac7b78f6": {
+      "matiz": "Aceite de oliva sin especificar si es virgen extra",
+      "motivo": "Tomate, aceite de oliva, azúcar, sal y especias, sin espesantes ni conservantes."
+    },
+    "salsas:8480017455000:f0fef575200a": {
+      "matiz": "Aceite de oliva sin especificar si es virgen extra",
+      "motivo": "Tomate y concentrado de tomate con aceite de oliva, azúcar y sal."
+    },
+    "salsas:8414807544834:75edde684f6f": {
+      "matiz": "Aceite de oliva sin grado indicado y ácido cítrico (E-330)",
+      "motivo": "Tomate con aceite de oliva, ajo, azúcar y sal, sin almidones ni aceites de semillas."
+    },
+    "salsas:8431876247022:769d5081aad8": {
+      "matiz": "Aceite de oliva sin grado indicado y ácido cítrico (E-330)",
+      "motivo": "Tomate con aceite de oliva, ajo, azúcar y sal, sin almidones ni aceites de semillas."
+    },
+    "salsas:8414807500236:c7c30f39993f": {
+      "matiz": "Ácido cítrico (E-330)"
+    },
+    "salsas:8437006098519:aa4391d5855a": {
+      "matiz": "Aceite de oliva sin especificar si es virgen extra",
+      "motivo": "Tomate, cebolla, aceite de oliva, azúcar, sal y ajo, sin espesantes ni conservantes."
+    },
+    "platos-preparados:8424523060020:2a95c9aafcb3": {
+      "matiz": null,
+      "motivo": "Tomate, cebolla, pimiento, calabacín y berenjena con aceite de oliva virgen extra, azúcar y sal."
+    },
+    "leche-yogur:8480000205841:30b620101058": {
+      "matiz": "Leche en polvo y proteínas de la leche añadidas",
+      "motivo": "Yogur de leche entera con azúcar de caña y fermentos lácticos, sin almidones ni gomas."
+    },
+    "leche-yogur:2004060002798:25ace09db8ce": {
+      "matiz": "Leche en polvo añadida",
+      "motivo": "Yogur de leche entera y nata con azúcar moreno de caña, sin gomas ni aromas."
+    },
+    "leche-yogur:8433329097734:e4fc3a789467": {
+      "matiz": "Leche en polvo y proteínas de la leche añadidas",
+      "motivo": "Yogur de leche parcialmente desnatada con azúcar y fermentos lácticos, sin gomas, almidón ni aromas."
+    },
+    "zumos:8410171004158:cb4843f2a707": {
+      "motivo": "Zumo de naranja (97 %) y pulpa de la propia naranja (3 %), sin aditivos."
+    },
+    "zumos:8433329017855:91e631950683": {
+      "motivo": "Zumo de pomelo exprimido con un 2 % de pulpa de la propia fruta, sin aditivos."
+    },
+    "chocolate-miel-mermeladas:3560071276539:084af2d2e15f": {
+      "matiz": null,
+      "motivo": "Chocolate negro con pasta de cacao de Perú, manteca de cacao y azúcar de caña, sin emulgentes en la lista de ingredientes."
+    },
+    "congelados:8402001037139:9f592cfe9d7a": {
+      "motivo": "Solo fresa y plátano congelados."
+    },
+    "gazpachos-caldos:8410171004523:ec0abaaea2b5": {
+      "motivo": "Hortalizas, agua, aceite de oliva virgen extra, vinagre de vino y sal, sin pan ni espesantes."
+    },
+    "gazpachos-caldos:8431876273274:85a6a4cf0e97": {
+      "matiz": "Ácido ascórbico (E-300)"
+    }
+  },
   "products": [
     {
       "category_id": "helados",
@@ -3118,9 +3203,9 @@
         "Mercadona"
       ],
       "quantity": "1,2 kg (pack 12)",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "El yogur líquido azucarado limpio de Mercadona: sin almidón modificado, gomas ni sorbato potásico (a diferencia de los de sabores de la misma gama).",
+      "tier": "con_matiz",
+      "matiz": "Leche en polvo añadida",
+      "motivo": "Yogur líquido con azúcar de caña y fermentos lácticos, sin almidón modificado, gomas ni sorbato potásico.",
       "ingredients_text": "Leche pasteurizada parcialmente desnatada, agua, azúcar de caña (7,5 %), sólidos lácteos, leche en polvo desnatada y fermentos lácticos.",
       "ingredients_source": "mercadona_live",
       "image_url": "/productos/img/8402001020568.webp",
@@ -3142,7 +3227,7 @@
       "quantity": "1 kg",
       "tier": "limpio",
       "matiz": null,
-      "motivo": "Solo leche, nata, agua, azúcar y fermentos: sin almidón modificado, pectinas, gomas ni conservadores.",
+      "motivo": "Leche, agua, azúcar, nata, sólidos lácteos y fermentos, sin almidón modificado, pectinas, gomas ni conservantes.",
       "ingredients_text": "Leche desnatada pasteurizada, agua, azúcar (7 %), nata pasteurizada, sólidos lácteos y fermentos lácticos.",
       "ingredients_source": "curated",
       "image_url": "/productos/img/carrefour-741794.webp",
@@ -3162,9 +3247,9 @@
         "Dia"
       ],
       "quantity": "1 kg",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Yogur líquido azucarado sencillo sin almidones modificados, gomas ni conservadores.",
+      "tier": "con_matiz",
+      "matiz": "Proteínas de la leche añadidas",
+      "motivo": "Yogur líquido con azúcar de caña, sin almidones modificados, gomas ni conservantes.",
       "ingredients_text": "Leche parcialmente desnatada, azúcar de caña (7,6 %), lactosa, proteínas de la leche y fermentos lácteos.",
       "ingredients_source": "curated",
       "image_url": "/productos/img/8480017210722.webp",
@@ -3186,9 +3271,9 @@
         "Eroski"
       ],
       "quantity": "550 ml",
-      "tier": "limpio",
-      "matiz": null,
-      "motivo": "Solo 4 ingredientes con leche fresca entera y azúcar integral de caña, sin almidones, aromas ni gomas.",
+      "tier": "con_matiz",
+      "matiz": "Proteínas de la leche añadidas",
+      "motivo": "Leche fresca, azúcar integral de caña, proteínas de leche y fermentos, sin almidones, aromas ni gomas.",
       "ingredients_text": "Leche fresca pasteurizada, azúcar integral de caña (5,5 %), proteínas de leche y fermentos lácticos.",
       "ingredients_source": "curated",
       "image_url": "/productos/img/8424395142138.webp",
@@ -3672,6 +3757,913 @@
       "off_url": "https://es.openfoodfacts.org/producto/8412800006168",
       "store_url": "https://www.compraonline.alcampo.es/products/dhul-flan-de-huevo-al-ba%C3%B1o-maria-sin-lactosa-4-x-110-g/806038",
       "last_modified": "2026-12-12",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8437006958325",
+      "display_name": "Compota de manzana 100 %",
+      "brands": [
+        "Anela"
+      ],
+      "stores": [
+        "Consum",
+        "BM"
+      ],
+      "quantity": "2 x 100 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo manzana, sin azúcares añadidos, concentrados ni espesantes.",
+      "ingredients_text": "Manzana 100%.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8437006958325.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8437006958325",
+      "store_url": "https://tienda.consum.es/es/p/postre-de-manzana-pack-de-2/7102952",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8437006958332",
+      "display_name": "Compota de manzana y pera",
+      "brands": [
+        "Anela"
+      ],
+      "stores": [
+        "Consum",
+        "BM"
+      ],
+      "quantity": "2 x 100 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Dos frutas a partes iguales. La textura procede de la propia pulpa.",
+      "ingredients_text": "Manzana 50%, pera 50%.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8437006958332.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8437006958332",
+      "store_url": "https://tienda.consum.es/es/p/postre-pera-y-manzana-pack-de-2/7102957",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8437006958363",
+      "display_name": "Compota de manzana y mango",
+      "brands": [
+        "Anela"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "2 x 100 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Manzana y mango sin almíbar ni aromas añadidos.",
+      "ingredients_text": "Manzana 80%, mango 20%.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8437006958363.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8437006958363",
+      "store_url": "https://tienda.consum.es/es/p/postre-manzana-y-mango-pack-de-2/7302847",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8410037002274",
+      "display_name": "Piña en su jugo en rodajas",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "3 x 227 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Piña y zumo de piña, sin sirope ni edulcorantes.",
+      "ingredients_text": "Piña, Zumo de piña",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8410037002274.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/15203/pina-jugo-hacendado-rodajas-pack-3",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8480000334404",
+      "display_name": "Piña deshidratada",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "50 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "La etiqueta solo declara piña, sin sulfitos ni aceite de recubrimiento.",
+      "ingredients_text": "Piña deshidratada",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000334404.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/33440/pina-deshidratada-hacendado-100-natural-paquete",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8480000867667",
+      "display_name": "Dulce de membrillo",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "250 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Membrillo, azúcar y limón, sin gelificantes añadidos ni edulcorantes.",
+      "ingredients_text": "Membrillo (58%), azúcar y limón",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000867667.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/86766/dulce-membrillo-taco-hacendado-paquete",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8402001017162",
+      "display_name": "Macedonia de melocotón, pera, piña y uva",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "2 x 210 g",
+      "tier": "con_matiz",
+      "matiz": "Ácidos cítrico y ascórbico",
+      "motivo": "La etiqueta declara zumo de uva como líquido de cobertura, sin edulcorantes.",
+      "ingredients_text": "Frutas (melocotón, pera, piña y uva), zumo de uva, acidulante: ácido cítrico, antioxidante: ácido ascórbico.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001017162.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/52896/macedonia-mix-frutas-almibar-hacendado-pack-2",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8402001014666",
+      "display_name": "Melocotón en almíbar",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "840 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido cítrico",
+      "motivo": "El almíbar se prepara con agua y azúcar, sin jarabe de glucosa y fructosa.",
+      "ingredients_text": "Melocotón, Agua, Azúcar y Ácido Cítrico",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001014666.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/60918/melocoton-almibar-hacendado-bote",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8402001050572",
+      "display_name": "Puré de manzana, mango, frambuesa, plátano y papaya",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "120 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido ascórbico",
+      "motivo": "Cinco frutas y limón, sin almidón ni concentrados para espesar.",
+      "ingredients_text": "Puré de manzana, puré de mango (25%), puré de frambuesa (10%), puré de plátano, puré de papaya (9%), antioxidante (ácido ascórbico) y zumo de limón.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001050572.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16463/papilla-manzana-mango-frambuesa-platano-papaya-hacendado-6-meses",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "fruta-preparada",
+      "code": "8402001009006",
+      "display_name": "Puré de plátano y manzana",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "120 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido ascórbico",
+      "motivo": "Plátano y manzana con zumo de limón, sin azúcar añadido.",
+      "ingredients_text": "Puré de plátano (52%), puré de manzana (46,72%), zumo de limón, antioxidante ( ácido ascórbico)",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001009006.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/22179/papilla-platano-manzana-6-meses-hacendado",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8402001000515",
+      "display_name": "Castañas cocidas y peladas",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "100 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo castañas, listas para tomar o triturar en una crema.",
+      "ingredients_text": "Castañas.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001000515.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/34194/castanas-cocidas-peladas-hacendado-paquete",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8480000163158",
+      "display_name": "Judías verdes redondas al natural",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "660 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Judías cocidas con agua y sal, sin conservantes ni espesantes.",
+      "ingredients_text": "Judia verde, agua y sal",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000163158.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16315/judias-verdes-redondas-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8402001048432",
+      "display_name": "Aceitunas negras naturales de Aragón",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "200 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Con hueso, sal y aceite de oliva virgen extra, sin potenciadores del sabor.",
+      "ingredients_text": "Aceituna negra natural de Aragón con hueso, sal y aceite de oliva virgen extra. Producto pasteurizado.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001048432.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/21791/aceitunas-negras-naturales-aragon-con-hueso-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8480000167378",
+      "display_name": "Macedonia de verduras",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "535 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Zanahoria, patata, guisante y judía verde en agua y sal, sin salsas.",
+      "ingredients_text": "Zanahoria, patata, guisante, judía verde, agua y sal.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000167378.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16737/macedonia-verduras-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8426847100130",
+      "display_name": "Carne de pimiento choricero",
+      "brands": [
+        "Leyenda"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "180 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo pulpa de pimiento para dar sabor a guisos, sin almidón ni aceite añadido.",
+      "ingredients_text": "Pulpa de pimiento",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8426847100130.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8426847100130",
+      "store_url": "https://tienda.consum.es/es/p/carne-pimiento-choricero-frasco/7305584",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8437007259018",
+      "display_name": "Pimientos asados en tiras",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "290 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido cítrico",
+      "motivo": "Pimiento asado con sal, sin aceite añadido.",
+      "ingredients_text": "Pimiento, acidulante (ácido cítrico) y sal.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8437007259018.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16103/pimientos-asados-tiras-hacendado-bandeja",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "7443031440002",
+      "display_name": "Corazones de palmito al natural",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "410 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido cítrico",
+      "motivo": "Palmito en agua y sal, sin aliños preparados.",
+      "ingredients_text": "Corazones de palmito, agua, sal y ácido cítrico como acidulante.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/7443031440002.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16711/palmito-natural-entero-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8402001022074",
+      "display_name": "Corazones de alcachofa al natural",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "290 g",
+      "tier": "con_matiz",
+      "matiz": "Ácidos cítrico y ascórbico",
+      "motivo": "En agua y sal, sin sulfitos ni aceite de semillas.",
+      "ingredients_text": "Alcachofa, agua, sal, acidulante: ácido cítrico, antioxidante: ácido ascórbico.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001022074.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16040/corazones-alcachofa-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8480000164179",
+      "display_name": "Cardo troceado",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "660 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido ascórbico",
+      "motivo": "Cardo cocido en agua y sal, sin harina ni salsa.",
+      "ingredients_text": "Cardo, agua, sal y antioxidante; ácido ascórbico",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000164179.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16417/cardo-troceado-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8480000163141",
+      "display_name": "Acelgas troceadas",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "660 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido ascórbico",
+      "motivo": "Solo acelgas, agua, sal y un antioxidante.",
+      "ingredients_text": "Acelga, agua, sal y antioxidante; ácido ascórbico",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8480000163141.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16314/acelgas-troceadas-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8411916303628",
+      "display_name": "Surtido de seis setas",
+      "brands": [
+        "Celorrio"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "155 g",
+      "tier": "con_matiz",
+      "matiz": "Ácidos cítrico y ascórbico",
+      "motivo": "Mezcla de setas en agua y sal, sin aceites añadidos ni salsas.",
+      "ingredients_text": "Seta ostra cultivada (pleurotus ostreatus), shimeji cultivada (pleurotus cornucopiae), hongo silvestre troceado (suillus luteus), robellón silvestre troceado (lactarius deliciosus), shiitake cultivada (lentinula edodes), nameko cultivada (pholiota nameko), agua, sal, acidulante (ácido cítrico), antioxidante (ácido ascórbico).",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8411916303628.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8411916303628",
+      "store_url": "https://tienda.consum.es/es/p/surtido-de-setas-anfora/7405538",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8411108125137",
+      "display_name": "Espárragos blancos de Navarra",
+      "brands": [
+        "Dantza"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "205 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido cítrico",
+      "motivo": "Espárragos en agua y sal, sin conservantes ni aceites.",
+      "ingredients_text": "Espárragos, agua, sal, acidulante (ácido cítrico).",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8411108125137.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8411108125137",
+      "store_url": "https://tienda.consum.es/es/p/esparrago-6-8-do-navarra-frasco/7208622",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "4008100151611",
+      "display_name": "Chucrut al estilo bávaro",
+      "brands": [
+        "Hengstenberg"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "680 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido ascórbico",
+      "motivo": "Col blanca con vino y sal, sin conservantes. Está pasteurizada.",
+      "ingredients_text": "Col blanca, vino blanco, sal, ácido ascórbico (antioxidante), pasteurizado.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/4008100151611.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16717/chucrut-estilo-bavaro-hengstenberg-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-vegetales",
+      "code": "8410313212427",
+      "display_name": "Ensalada de pimientos del piquillo y cebolla",
+      "brands": [
+        "Cidacos"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "2 x 200 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido cítrico (E-330)",
+      "motivo": "Aliñada con vinagre, sin aceites de semillas.",
+      "ingredients_text": "Pimientos piquillo, cebolla, azúcar, sal, vinagre, acidulante: ácido cítrico.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8410313212427.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/16106/ensalada-pimientos-piquillo-cidacos-pack-2",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8414807543783",
+      "display_name": "Fritada de verduras con AOVE",
+      "brands": [
+        "Consum"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "350 g",
+      "tier": "con_matiz",
+      "matiz": "Ácido cítrico (E-330)",
+      "motivo": "Tomate, cebolla, calabacín y pimiento con aceite de oliva virgen extra, sin espesantes.",
+      "ingredients_text": "Hortalizas en proporción variable (92%) (Tomate, cebolla, calabacín y pimiento rojo); aceite de oliva virgen extra (4,4%), azúcar, sal y acidulante: ácido cítrico. Puede contener trazas de leche y derivados y apio.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8414807543783.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8414807543783",
+      "store_url": "https://tienda.consum.es/es/p/fritada-consum-frasco/7307320",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "platos-preparados",
+      "code": "8001665731508",
+      "display_name": "Ñoquis de patata",
+      "brands": [
+        "Giovanni Rana"
+      ],
+      "stores": [
+        "BM"
+      ],
+      "quantity": "500 g",
+      "tier": "con_matiz",
+      "matiz": "Aroma natural y ácidos cítrico y ascórbico",
+      "motivo": "Puré de patata, almidón de maíz y sémola de trigo, sin conservantes ni aceites añadidos.",
+      "ingredients_text": "Puré de patata 90% (agua, copos de patata), almidón de maíz, sémola de trigo duro 4%, sal, ácido cítrico, ácido ascórbico, aroma natural, especias",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8001665731508.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8001665731508",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/gnocchi-de-patata-500-g/64839",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8437010953101",
+      "display_name": "Arroz con leche y canela",
+      "brands": [
+        "Mahala"
+      ],
+      "stores": [
+        "BM"
+      ],
+      "quantity": "4 x 150 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Leche entera, azúcar, arroz, canela y limón, sin gomas ni almidones añadidos.",
+      "ingredients_text": "Leche entera pasteurizada aromatizada con canela en rama (76,5 %), azúcar, arroz (10 %) y puré de limón.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8437010953101.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8437010953101",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/arroz-con-leche-4x150-g/44843",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8410500016487",
+      "display_name": "Arroz con leche y nata",
+      "brands": [
+        "Danone"
+      ],
+      "stores": [
+        "BM"
+      ],
+      "quantity": "2 x 130 g",
+      "tier": "con_matiz",
+      "matiz": "Aromas",
+      "motivo": "Con leche, nata y canela, sin gomas ni carragenanos.",
+      "ingredients_text": "Leche pasteurizada (68%), azúcar, arroz (9,5%), nata pasteurizada, leche desnatada en polvo rehidratada, aromas y canela en polvo (0,3%).",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8410500016487.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410500016487",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/arroz-con-leche-2x130-g/1406",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "galletas-dulces",
+      "code": "8414807503596",
+      "display_name": "Coco rallado",
+      "brands": [
+        "Consum"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "125 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo coco, sin sulfitos ni azúcar añadido, para postres y yogur.",
+      "ingredients_text": "Coco rallado",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8414807503596.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8414807503596",
+      "store_url": "https://tienda.consum.es/es/p/coco-rallado-bolsa/7056604",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "zumos",
+      "code": "8402001019807",
+      "display_name": "Agua de coco 100 %",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "1 L",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo agua de coco, sin edulcorantes ni aromas.",
+      "ingredients_text": "Agua de coco",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001019807.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/28198/agua-coco-chaokoh-100-natural-brick",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "salsas",
+      "code": "8402001023712",
+      "display_name": "Salsa de tomate datterino y albahaca",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "400 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Tomate datterino, albahaca, hortalizas y aceite de oliva virgen extra, sin almidón.",
+      "ingredients_text": "Tomate datterino 95%, albahaca 2,5%, aceite de oliva virgen extra, sal, zanahoria, cebolla, apio, azúcar. Puede contener trazas de leche, pescado, moluscos y frutos de cáscara.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8402001023712.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/52859/salsa-tomate-con-albahaca-hacendado-tarro",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "gazpachos-caldos",
+      "code": "8410748301000",
+      "display_name": "Caldo natural de verduras",
+      "brands": [
+        "Aneto"
+      ],
+      "stores": [
+        "Consum",
+        "BM"
+      ],
+      "quantity": "1 L",
+      "tier": "con_matiz",
+      "matiz": "Aceite de oliva sin especificar si es virgen",
+      "motivo": "Hortalizas cocidas en agua, sal y un poco de aceite de oliva. Sin extracto de levadura.",
+      "ingredients_text": "Agua, cebolla, zanahoria, puerro, apio, aceite de oliva (0,15 %) y sal marina.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8410748301000.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410748301000",
+      "store_url": "https://tienda.consum.es/es/p/caldo-natural-verduras-brik/7264518",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8437010244797",
+      "display_name": "Miel cruda de romero",
+      "brands": [
+        "Reina Apícola"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "500 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Miel de romero sin jarabes ni otros ingredientes.",
+      "ingredients_text": "Miel 100%.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8437010244797.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8437010244797",
+      "store_url": "https://tienda.consum.es/es/p/miel-cruda-de-romero-tarro/7336287",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8410134026500",
+      "display_name": "Mermelada de naranja amarga de Sevilla",
+      "brands": [
+        "La Vieja Fábrica"
+      ],
+      "stores": [
+        "Consum",
+        "BM"
+      ],
+      "quantity": "290 g",
+      "tier": "con_matiz",
+      "matiz": "Pectina y ácido cítrico",
+      "motivo": "Naranja amarga con azúcar, sin jarabes ni edulcorantes.",
+      "ingredients_text": "Azúcar, naranja amarga de Sevilla, gelificante (pectina de cítricos), corrector de acidez (ácido cítrico).",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8410134026500.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410134026500",
+      "store_url": "https://tienda.consum.es/es/p/mermelada-de-naranja-amarga/7438682",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8410175069443",
+      "display_name": "Confitura de tomate",
+      "brands": [
+        "Hero"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "330 g",
+      "tier": "con_matiz",
+      "matiz": "Pectina y limón concentrado",
+      "motivo": "Tomate y azúcar con limón, sin conservantes ni gomas.",
+      "ingredients_text": "Tomate, azúcar, azúcar de caña, limón concentrado, gelificante (pectina de cítricos).",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8410175069443.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410175069443",
+      "store_url": "https://tienda.consum.es/es/p/confitura-tomate/7014967",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8410175076847",
+      "display_name": "Mermelada de cereza de temporada",
+      "brands": [
+        "Hero"
+      ],
+      "stores": [
+        "Consum",
+        "BM"
+      ],
+      "quantity": "350 g",
+      "tier": "con_matiz",
+      "matiz": "Pectina y limón concentrado",
+      "motivo": "Cerezas con azúcar, sin edulcorantes ni conservantes.",
+      "ingredients_text": "Cereza, azúcar, agua, concentrado de limón, gelificante (pectina de frutas).",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8410175076847.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410175076847",
+      "store_url": "https://tienda.consum.es/es/p/mermelada-de-cereza-de-temporada/7403389",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8410175032935",
+      "display_name": "Mermelada de higos de temporada",
+      "brands": [
+        "Hero"
+      ],
+      "stores": [
+        "BM"
+      ],
+      "quantity": "350 g",
+      "tier": "con_matiz",
+      "matiz": "Pectina y limón concentrado",
+      "motivo": "Higos y azúcar con pectina de frutas, sin jarabe de glucosa y fructosa.",
+      "ingredients_text": "Higo, azúcar, gelificante (pectina de frutas), zumo de limón a partir de concentrado.",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8410175032935.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410175032935",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/mermelada-de-higos-350-g/79423",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8410500032517",
+      "display_name": "Kéfir bebible de fresa",
+      "brands": [
+        "Activia"
+      ],
+      "stores": [
+        "BM"
+      ],
+      "quantity": "280 ml",
+      "tier": "con_matiz",
+      "matiz": "Aromas naturales y zumo de limón concentrado",
+      "motivo": "Leche fermentada con nata y puré de fresa, sin carragenanos ni edulcorantes.",
+      "ingredients_text": "Leche desnatada pasteurizada, nata pasteurizada, azúcar, puré de fresa (1%), leche desnatada en polvo, concentrado de zanahoria y de zanahoria negra, zumo de limón concentrado, aromas naturales, bifidobacterias y otros fermentos lácticos y bacterias y levaduras propias del kéfir. Puede contener trazas de cereales con gluten (trigo, avena, cebada y centeno)",
+      "ingredients_source": "off",
+      "image_url": "/productos/img/8410500032517.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8410500032517",
+      "store_url": "https://www.online.bmsupermercados.es/es/p/kefir-de-fresa-280-ml/34142",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "conservas-mar",
+      "code": "8410155024004",
+      "display_name": "Melva canutera con pimiento del piquillo",
+      "brands": [
+        "Hacendado"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "90 g",
+      "tier": "con_matiz",
+      "matiz": "Pescado azul y aceite de oliva no virgen extra",
+      "motivo": "Melva, aceite de oliva, piquillo y sal. No lleva aceite de semillas.",
+      "ingredients_text": "Melva canutera (55%), aceite de oliva (27%), pimiento del piquillo (17%) y sal",
+      "ingredients_source": "mercadona_live",
+      "image_url": "/productos/img/8410155024004.webp",
+      "off_url": null,
+      "store_url": "https://tienda.mercadona.es/product/18114/filetes-melva-canutera-con-pimientos-piquillo-hacendado-aceite-oliva-lata",
+      "last_modified": "2026-12-13",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "chocolate-miel-mermeladas",
+      "code": "8437017728382",
+      "display_name": "Azúcar de flor de coco bio (Eco Wassy)",
+      "brands": [
+        "Eco Wassy"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "300 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo azúcar de la savia de la flor del coco. En 2025, la AESAN alertó de sulfitos no declarados en algunos lotes (ES2025/627). Si tienes intolerancia a los sulfitos, comprueba el lote y evita los afectados. El código de barras no identifica el lote.",
+      "ingredients_text": "100 % azúcar de savia de la flor del coco.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/8437017728382.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/8437017728382",
+      "store_url": "https://tienda.consum.es/es/p/azucar-de-coco-bio/7329774",
+      "last_modified": "2026-12-17",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "carnes",
+      "code": "4335619107366",
+      "display_name": "Carne picada de vacuno 99 % (Realvalle)",
+      "brands": [
+        "Realvalle"
+      ],
+      "stores": [
+        "Lidl"
+      ],
+      "quantity": "400 g",
+      "tier": "con_matiz",
+      "matiz": "Lleva aroma y antioxidantes · puede contener trazas de sulfitos",
+      "motivo": "99 % de vacuno, sin agua ni cereales añadidos. Los sulfitos solo figuran como posibles trazas. La foto muestra un envase anterior (recorte de Open Food Facts, CC BY-SA 3.0).",
+      "ingredients_text": "Carne de vacuno (99 %), aroma, antioxidantes: citratos de sodio y ascorbato sódico. Puede contener trazas de sulfitos.",
+      "ingredients_source": "curated",
+      "image_url": "/productos/img/4335619107366.webp",
+      "off_url": "https://es.openfoodfacts.org/producto/4335619107366",
+      "store_url": null,
+      "last_modified": "2026-12-17",
       "unique_scans_n": 0
     }
   ]

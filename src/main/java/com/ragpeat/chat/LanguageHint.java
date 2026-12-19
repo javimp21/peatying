@@ -70,10 +70,11 @@ public class LanguageHint {
         try {
             Message response = client.messages().create(MessageCreateParams.builder()
                     .model(model)
-                    .maxTokens(20L)
+                    .maxTokens(200L)
                     .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
                     .addUserMessage(PROMPT + own)
                     .build(), AnthropicConfig.WEB_REQUEST);
+            AnswerUsage.logUsage("language_hint", model, response);
             String name = response.content().stream()
                     .flatMap(block -> block.text().stream())
                     .map(TextBlock::text)

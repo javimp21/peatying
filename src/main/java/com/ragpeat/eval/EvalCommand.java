@@ -53,7 +53,7 @@ public class EvalCommand implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (!List.of(args).contains("eval")) {
+        if (args.length == 0 || !"eval".equals(args[0])) {
             return;
         }
         List<EvalQuestion> questions = json.readValue(Path.of("eval", "questions.json").toFile(),
