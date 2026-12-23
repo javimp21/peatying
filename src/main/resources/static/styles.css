@@ -1249,7 +1249,7 @@ li .source-panel { margin: 8px 0 4px; }
   .js .reveal { opacity: 1; filter: none; transform: none; }   /* sin animaciones: el texto se ve ya */
 }
 
-/* --- Página 404 (static/error/404.html): la mascota leyendo, buscando la página ------------------- */
+/* --- Página 404 (static/error/404.html): la mascota con las manos en la cara ------------------- */
 .not-found { max-width: 520px; margin: 0 auto; padding: 48px 20px; text-align: center; }
 .not-found h1 { margin: 18px 0 8px; font: 400 2.6rem/1 var(--display); text-transform: uppercase; }
 .not-found p { color: var(--text-soft); }
@@ -1385,6 +1385,11 @@ li .source-panel { margin: 8px 0 4px; }
   border-bottom: 1px solid var(--shop-border);
 }
 .shop-item, .shop-head-title { min-width: 0; }
+/* La mascota con el carro ocupa lo que dejan el título y los países; si no queda sitio para verla bien, no sale. */
+.shop-head-title { container-type: inline-size; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.shop-head-title > div { flex: none; max-width: 100%; }
+.shop-head-mascot { flex: 0 1 128px; min-width: 0; height: auto; }
+@container (max-width: 325px) { .shop-head-mascot { display: none; } }
 .shop-head h1 { margin: 4px 0 6px; font: 400 clamp(1.85rem, 4vw, 2.55rem)/1.1 var(--slab); letter-spacing: -0.01em; text-transform: none; color: var(--ink); font-size: clamp(1.7rem, 3.2vw, 2.25rem); line-height: 1.08; }
 .shop-variants-hint { font-size: 0.76rem; font-weight: 600; color: var(--text-soft); }
 .shop-variant-tabs { width: 100%; margin: 0 0 12px; }
@@ -1639,6 +1644,16 @@ li .source-panel { margin: 8px 0 4px; }
 }
 .verdict > strong { font-size: clamp(1.2rem, 5vw, 1.5rem); letter-spacing: -0.025em; line-height: 1.15; }
 .verdict p, .verdict a, .shop-scan-flags { grid-column: 2; }
+.verdict:has(.verdict-mascot) { grid-template-columns: 38px minmax(0, 1fr) auto; }
+.verdict-mascot { grid-column: 3; grid-row: 1 / span 3; align-self: center; margin-block: -4px; }
+/* Con tres motivos o más, o en un móvil estrecho, la lista va por debajo de la mascota: a su lado partiría palabras. */
+.verdict:has(.verdict-mascot):has(li:nth-child(3)) .shop-scan-flags { grid-column: 2 / -1; }
+.verdict:has(li:nth-child(3)) .verdict-mascot { grid-row: 1 / span 2; }
+@media (max-width: 380px) {
+  .verdict-mascot { width: 84px; height: auto; }
+  .verdict:has(.verdict-mascot) .shop-scan-flags { grid-column: 2 / -1; }
+  .verdict:has(.shop-scan-flags) .verdict-mascot { grid-row: 1 / span 2; }
+}
 .verdict p { color: var(--text-soft); font-size: 0.95rem; }
 .verdict .shop-why-link { color: inherit; margin-left: 0; justify-self: start; }
 .shop-scan-flags { margin: 0; padding-left: 1.2em; font-size: 1rem; font-weight: 700; }

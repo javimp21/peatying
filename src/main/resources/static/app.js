@@ -456,8 +456,13 @@ function elementOf(node) {
 // --- Easter egg: pulsar la mascota exprime una naranja -------------------------------
 const juicer = document.getElementById("juicer");
 const mascot = document.getElementById("mascot");
+const mascotImage = mascot.querySelector("img");
+const MASCOT_HELLO = mascotImage.src;
+const MASCOT_DRINKING = "/img/mascota/drinking.webp";   // mismo lienzo que hello.webp: al cambiarla no da un salto
 let juicerTimer;
 mascot.addEventListener("click", () => {
+  closeJuicer();                                     // por si se estaba bebiendo el anterior
+  new Image().src = MASCOT_DRINKING;                 // que esté descargada cuando le toque
   juicer.hidden = false;
   // Al lado de la mascota: a la derecha si cabe en la pantalla y si no a la izquierda, a la altura de sus pies.
   const rect = mascot.getBoundingClientRect();
@@ -472,14 +477,18 @@ mascot.addEventListener("click", () => {
   juicer.classList.remove("play");
   void juicer.offsetWidth;
   juicer.classList.add("play");
-  clearTimeout(juicerTimer);
-  juicerTimer = setTimeout(closeJuicer, 4300);   // cuando ya se ha desvanecido (ver juicer-out en el CSS)
+  juicerTimer = setTimeout(() => {                   // cuando ya se ha desvanecido (ver juicer-out en el CSS)
+    closeJuicer();
+    mascotImage.src = MASCOT_DRINKING;               // y se bebe el zumo
+    juicerTimer = setTimeout(closeJuicer, 3500);
+  }, 4300);
 });
 
 function closeJuicer() {
   clearTimeout(juicerTimer);
   juicer.hidden = true;
   juicer.classList.remove("play");
+  mascotImage.src = MASCOT_HELLO;
 }
 
 // --- La mascota, un tentetieso: si le pasas el ratón rápido por encima, se balancea ---------

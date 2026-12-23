@@ -342,6 +342,11 @@ function verdictPanel(kind, label, detail) {
   if (detail) panel.append(el("p", null, detail));
   return panel;
 }
+function verdictMascot(pose, width, height) {
+  const img = el("img", "verdict-mascot");
+  Object.assign(img, { src: `/img/mascota/${pose}.webp`, alt: "", width, height });
+  return img;
+}
 const storePill = (name) => el("span", name === "Amazon" ? "shop-store shop-store--amazon" : "shop-store", name);
 
 const STORE_BY_HOST = {
@@ -1845,6 +1850,8 @@ function renderScanResult(code, data, reviewed = false) {
     ? verdictPanel("avoid", T.scanAvoidTitle, T.scanAvoidSub)
     : reviewed ? verdictPanel("reviewed", T.scanReviewedTitle, T.scanReviewedSub)
     : verdictPanel("limpio", T.scanCleanTitle, T.scanCleanSub);
+  // The mascot tells the verdict before it is read. A label typed by hand is not a verdict on the product.
+  if (avoid || !reviewed) panel.append(avoid ? verdictMascot("disappointed", 83, 96) : verdictMascot("cheering", 108, 99));
   if (avoid) {
     const list = el("ul", "shop-scan-flags");
     const reasons = data.matches?.length ? data.matches : data.flags;
