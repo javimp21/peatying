@@ -41,12 +41,16 @@ final class BarcodeIngredientChecker {
             Pattern.compile("\\b(?:palm\\s+oil|nitrite|nitrate|preservative|soy|carrageenan|gum|msg|seed\\s+oil)[- ]free\\b", FLAGS),
             Pattern.compile("\\bwithout\\s+(?:preservatives?|nitrites?|nitrates?|palm\\s+oil|soy\\s+lecithin|carrageenan|gums?|artificial\\s+sweeteners?)", FLAGS));
 
+    /** "Aceite vegetal" sin más suele ser de semillas; si la etiqueta dice que es solo de coco, oliva o cacao, no cuenta. */
+    private static final String NAMED_GOOD_FAT = "(?!\\s*\\(\\s*(?:de\\s+)?(?:coco|oliva|cacao)[\\s\\d.,%]*\\)"
+            + "|\\s+de\\s+(?:coco|oliva|cacao)\\b(?!\\s+[ye]\\s))";
+
     private static final List<Family> FAMILIES = List.of(
             new Family("Aceite de semillas o palma", "Seed oil or palm oil", Pattern.compile(
                     "aceite\\s+de\\s+girasol|(?<!lecitina de )girasol|sunflower\\s+oil|tournesol|colza|nabina|rapeseed|canola"
                             + "|aceite\\s+de\\s+soja|soybean\\s+oil|aceite\\s+de\\s+maiz|corn\\s+oil|aceite\\s+de\\s+palma"
                             + "|grasas?(?:\\s+vegetal(?:es)?)?\\s+de\\s+palma|\\bpalma\\b|\\bpalmiste\\b|palm\\s+oil"
-                            + "|aceites?\\s+vegetales?|grasas?\\s+vegetales?|algodon|cartamo|margarina", FLAGS), Set.of()),
+                            + "|(?:aceites?|grasas?)\\s+vegetal(?:es)?" + NAMED_GOOD_FAT + "|algodon|cartamo|margarina", FLAGS), Set.of()),
             new Family("Carragenanos o gomas espesantes", "Carrageenan or thickening gums", Pattern.compile(
                     "carragen|" + e("407a?|412|415|410|414|417|418|466|460") + "|goma\\s+guar|goma\\s+xant|goma\\s+garrofin"
                             + "|goma\\s+arabiga|goma\\s+tara|goma\\s+gellan|carboximetilcelulosa|celulosa\\s+microcristalina", FLAGS),

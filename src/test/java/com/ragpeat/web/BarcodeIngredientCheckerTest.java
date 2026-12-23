@@ -87,6 +87,24 @@ class BarcodeIngredientCheckerTest {
     }
 
     @Test
+    void vegetableOilInSingularIsFlaggedLikeInPlural() {
+        var nutella = check("Azúcar, ACEITE VEGETAL, avellanas 13%, cacao desgrasado 7,4%, leche desnatada en polvo 6,6%.");
+        assertThat(nutella.verdict()).isEqualTo("avoid");
+        assertThat(nutella.flags()).containsExactly("Aceite de semillas o palma");
+        assertThat(nutella.matches()).containsExactly("ACEITE VEGETAL");
+        assertThat(check("Harina, grasa vegetal, sal").verdict()).isEqualTo("avoid");
+        assertThat(check("Harina, aceites vegetales, sal").verdict()).isEqualTo("avoid");
+        assertThat(check("Harina, grasas vegetales (coco, palma)").verdict()).isEqualTo("avoid");
+    }
+
+    @Test
+    void vegetableFatNamedAsCoconutOliveOrCocoaIsNotSeedOil() {
+        assertThat(check("Azúcar, grasa vegetal de coco, cacao").verdict()).isEqualTo("clean_candidate");
+        assertThat(check("Patata, aceite vegetal (oliva 30 %), sal").verdict()).isEqualTo("clean_candidate");
+        assertThat(check("Azúcar, grasa vegetal de coco y maíz").verdict()).isEqualTo("avoid");
+    }
+
+    @Test
     void sixFamiliesAreDetected() {
         assertThat(check("Azúcar, aceite de girasol alto oleico").flags()).containsExactly("Aceite de semillas o palma");
         assertThat(check("Leche, carragenanos, sal").flags()).containsExactly("Carragenanos o gomas espesantes");
