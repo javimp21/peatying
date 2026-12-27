@@ -798,6 +798,21 @@
             "label": "Con sal"
           }
         ]
+      },
+      {
+        "category_id": "leche-yogur",
+        "primary_code": "8480000213587",
+        "name": "Griego ligero natural (Mercadona)",
+        "variants": [
+          {
+            "code": "8480000213587",
+            "label": "1 kg"
+          },
+          {
+            "code": "8402001012051",
+            "label": "6 × 125 g"
+          }
+        ]
       }
     ],
     "store_overrides": {

@@ -4665,6 +4665,50 @@
       "store_url": null,
       "last_modified": "2026-12-17",
       "unique_scans_n": 0
+    },
+    {
+      "category_id": "jamon-embutidos",
+      "code": "8410320427074",
+      "display_name": "Jamón gran reserva Cuatro Estaciones (Navidul)",
+      "brands": [
+        "Navidul"
+      ],
+      "stores": [
+        "Consum"
+      ],
+      "quantity": "124 g",
+      "tier": "limpio",
+      "matiz": null,
+      "motivo": "Solo jamón de cerdo y sal, con 15 meses de curación y sin aditivos ni conservantes.",
+      "ingredients_text": "Jamón de cerdo y sal.",
+      "ingredients_source": "curated",
+      "image_url": "https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7477938_001.jpg?t=20260506041501",
+      "off_url": "https://es.openfoodfacts.org/producto/8410320427074",
+      "store_url": "https://tienda.consum.es/es/p/jamon-gran-reserva-cuatro-estaciones/7477938",
+      "last_modified": "2026-12-27",
+      "unique_scans_n": 0
+    },
+    {
+      "category_id": "leche-yogur",
+      "code": "8402001012051",
+      "display_name": "Griego ligero natural (Mercadona)",
+      "brands": [
+        "Mercadona"
+      ],
+      "stores": [
+        "Mercadona"
+      ],
+      "quantity": "750 g (6 × 125 g)",
+      "tier": "con_matiz",
+      "matiz": "Lleva leche en polvo y proteínas de leche añadidas",
+      "motivo": "Yogur natural con leche parcialmente desnatada, pero incluye leche en polvo desnatada y proteínas de la leche añadidas, sin gomas, almidón ni aditivos.",
+      "ingredients_text": "Leche pasteurizada parcialmente desnatada (Origen: España), leche en polvo desnatada, proteínas de la leche y fermentos lácticos.",
+      "ingredients_source": "mercadona_live",
+      "image_url": "https://prod-mercadona.imgix.net/images/0a3eaf2ca80673e13e3d473d3c3ba197.jpg?fit=crop&h=600&w=600",
+      "off_url": "https://es.openfoodfacts.org/producto/8402001012051",
+      "store_url": "https://tienda.mercadona.es/product/52421/yogur-griego-ligero-natural-hacendado-pack-6",
+      "last_modified": "2026-12-27",
+      "unique_scans_n": 0
     }
   ]
 }
